@@ -2,8 +2,11 @@ import { useState } from 'react'
 import { employees } from '../data/organization'
 
 const RoomInvite = ({ room, canSetLimit, onApply, onClose }) => {
-  const memberIds = room.memberIds ?? [room.employee.id]
-  const currentCount = memberIds.length + 1 // 로그인한 나까지 포함
+// 본인을 포함한 전체 참여자 ID
+const memberIds = room.memberIds
+
+// 현재 참여 인원
+const currentCount = memberIds.length
   const initialLimit = room.type === 'group' ? room.maxMembers : 3
   const [limit, setLimit] = useState(String(initialLimit))
   const [selectedIds, setSelectedIds] = useState([])
@@ -40,6 +43,7 @@ const RoomInvite = ({ room, canSetLimit, onApply, onClose }) => {
       <label>
         최대 인원 (나 포함)
         <input
+          type="number"
           disabled={!canSetLimit}
           min={minimum}
           step="1"

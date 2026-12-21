@@ -4,11 +4,14 @@ import { RelationContext } from '../context/RelationContext'
 import '../styles/Chat.css'
 import chatBgUrban from '../assets/chat-bg-urban.jpg'
 import RoomInvite from './RoomInvite'
+import RoomMembers from './RoomMember'
 
 
 const Chat = ({
     employee,
     room,
+    currentUser,
+    onMemberAction,
     canInvite,
     canSetLimit,
     onApplyInvite,
@@ -115,7 +118,7 @@ const Chat = ({
                     {isGroup ? room.name : `${employee.name} ${employee.position}님`}
                     <span>
                         {isGroup
-                            ? ` · ${room.memberIds.length + 1}/${room.maxMembers}명`
+                            ? ` · ${room.members.length}/${room.maxMembers}명`
                             : ` · ${employee.department}`}
                     </span>
                 </h1>
@@ -127,6 +130,14 @@ const Chat = ({
                 >
                     관계 말투 {toneEnabled ? 'ON' : 'OFF'}
                 </button>
+                {isGroup && (
+                    <RoomMembers
+                        room={room}
+                        currentUser={currentUser}
+                        onOpen={() => setInviteOpen(false)}
+                        onMemberAction={onMemberAction}
+                    />
+                )}
                 {canInvite && (
                     <button
                         type="button"
@@ -148,7 +159,7 @@ const Chat = ({
                     }}
                 />
             )}
-            
+
             {(notice || canManageNotice) && (
                 <section className="room-notice" aria-label="채팅방 공지">
                     {canManageNotice && editingNotice ? (

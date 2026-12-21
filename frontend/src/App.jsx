@@ -63,10 +63,7 @@ function App() {
     (member) => member.userId
   )
 
-  // 나를 제외한 참여자 ID
-  const otherIds = memberIds.filter(
-    (id) => id !== demoUser.id
-  )
+
   const [draftsByRoom, setDraftsByRoom] = useState({})
   const [noticesByRoom, setNoticesByRoom] = useState({})
 
@@ -124,14 +121,54 @@ function App() {
     }))
   }
   // 참여자 권한 위임, 회수, 강제 퇴장
+  // 참여자 관리 및 채팅방 나가기
   const handleMemberAction = (targetId, action) => {
-    setRooms((prev) =>
-      prev.map((room) =>
-        room.id === roomId
-          ? changeRoomMember(room, demoUser.id, targetId, action)
-          : room
+    if (!myRole) return
+
+    // 채팅방 나가기
+    if (action === 'leave') {
+      if (targetId !== demoUser.id) return
+
+      // 방장은 다른 참여자가 있으면 먼저 방장을 넘겨야 함
+      if (myRole === 'owner' && currentMembers.length > 1) return
+
+      setRooms((prev) =>
+        prev.filter((room) => room.id !== roomId)
       )
-    )
+
+      setRoomId(null)
+      return
+    }
+
+    // 참여자 권한 변경 및 방장 위임
+    setRooms((prev) => prev.map((room) => {
+      if (room.id !== roomId) return room
+
+      const next = changeRoomMember(
+        room,
+        demoUser.id,
+        targetId,
+        action
+      )
+
+      // 자동으로 만든 방 이름만 새 방장 이름으로 변경
+      if (next.ownerId !== room.ownerId &&
+        room.name === `${demoUser.name}님의 단체방`) {
+
+        const owner = employees.find(
+          (person) => person.id === next.ownerId
+        )
+
+        if (owner) {
+          return {
+            ...next,
+            name: `${owner.name}님의 단체방`
+          }
+        }
+      }
+
+      return next
+    }))
   }
 
   // 채팅방 초대 및 최대 인원 설정
@@ -395,7 +432,7 @@ function App() {
               selectedRoom ? (
                 <Chat
                   key={roomId}
-                  room={{ ...selectedRoom, memberIds: otherIds }}
+                  room={{ ...selectedRoom, memberIds }}
                   currentUser={demoUser}
                   onMemberAction={handleMemberAction}
                   canInvite={canInvite}
