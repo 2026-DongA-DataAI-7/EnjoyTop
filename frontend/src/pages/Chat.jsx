@@ -9,6 +9,8 @@ import RoomInvite from './RoomInvite'
 const Chat = ({
     employee,
     room,
+    canInvite,
+    canSetLimit,
     onApplyInvite,
     messages,
     onSendMessage,
@@ -125,17 +127,20 @@ const Chat = ({
                 >
                     관계 말투 {toneEnabled ? 'ON' : 'OFF'}
                 </button>
-                <button
-                    type="button"
-                    aria-expanded={inviteOpen}
-                    onClick={() => setInviteOpen((prev) => !prev)}
-                >
-                    초대 · 인원 설정
-                </button>
+                {canInvite && (
+                    <button
+                        type="button"
+                        aria-expanded={inviteOpen}
+                        onClick={() => setInviteOpen((prev) => !prev)}
+                    >
+                        {canSetLimit ? '초대 · 인원 설정' : '초대'}
+                    </button>
+                )}
             </header>
-            {inviteOpen && (
+            {canInvite && inviteOpen && (
                 <RoomInvite
                     room={room}
+                    canSetLimit={canSetLimit}
                     onClose={() => setInviteOpen(false)}
                     onApply={(ids, max) => {
                         onApplyInvite(ids, max)
@@ -143,6 +148,7 @@ const Chat = ({
                     }}
                 />
             )}
+            
             {(notice || canManageNotice) && (
                 <section className="room-notice" aria-label="채팅방 공지">
                     {canManageNotice && editingNotice ? (
@@ -221,7 +227,7 @@ const Chat = ({
                     </li>
                 ))}
             </ul>
-            {toneEnabled && relation && (
+            {toneEnabled && relation != null && (
                 <section className="tone-preview" aria-label="말투 미리보기">
                     <strong>{relation} · {toneLevel} · 말투 예시</strong>
                     <p>{previewText}</p>

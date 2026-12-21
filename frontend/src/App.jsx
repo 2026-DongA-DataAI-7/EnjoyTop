@@ -14,6 +14,7 @@ import AccountPanel from './pages/AccountPanel'
 import Board from './pages/Board'
 
 const demoUser = {
+  id: 3,
   name: '홍수환',
   department: '기획팀',
   position: '팀장',
@@ -34,6 +35,12 @@ function App() {
 
   const selectedRoom = rooms.find((room) => room.id === roomId)
   const selectedEmployee = selectedRoom?.employee ?? null
+  const canSetLimit = Boolean(selectedRoom) && (
+    selectedRoom.type !== 'group' ||
+    selectedRoom.ownerId === demoUser.id
+  )
+
+  const canInvite = canSetLimit || selectedRoom?.myRmPermission === true
   const [draftsByRoom, setDraftsByRoom] = useState({})
   const [noticesByRoom, setNoticesByRoom] = useState({})
 
@@ -91,12 +98,15 @@ function App() {
     }))
   }
   const applyRoomInvite = (selectedIds, maxMembers) => {
-    if (!selectedRoom) return
+    if (!selectedRoom || !canInvite) return
+
+    if (!canSetLimit && maxMembers !== selectedRoom.maxMembers) return
 
     const previousIds = selectedRoom.memberIds ?? [selectedRoom.employee.id]
     const memberIds = [...new Set([...previousIds, ...selectedIds])]
 
-    if (!Number.isSafeInteger(maxMembers) || memberIds.length + 1 > maxMembers) return
+    if (!Number.isSafeInteger(maxMembers) ||
+      maxMembers < Math.max(3, memberIds.length + 1)) return
 
     if (selectedRoom.type === 'group') {
       setRooms((prev) => prev.map((room) =>
@@ -110,11 +120,12 @@ function App() {
     const group = {
       id: crypto.randomUUID(),
       type: 'group',
-      name: `${selectedRoom.employee.name}님의 단체방`,
+      name: `${demoUser.name}님의 단체방`,
+      ownerId: demoUser.id,
+      myRmPermission: false,
       memberIds,
       maxMembers,
     }
-
     setRooms((prev) => [group, ...prev])
     setRoomId(group.id)
   }
@@ -321,6 +332,8 @@ function App() {
                 <Chat
                   key={roomId}
                   room={selectedRoom}
+                  canInvite={canInvite}
+                  canSetLimit={canSetLimit}
                   onApplyInvite={applyRoomInvite}
                   notice={noticesByRoom[roomId] ?? ''}
                   canManageNotice={demoUser.isAdmin}
