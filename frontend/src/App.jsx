@@ -13,6 +13,13 @@ import { RelationContext } from './context/RelationContext'
 import AccountPanel from './pages/AccountPanel'
 import Board from './pages/Board'
 
+import { employees } from './data/organization'
+import {
+  getRoomMembers,
+  getRoomRole,
+  changeRoomMember
+} from './data/roomMembers'
+
 const demoUser = {
   id: 3,
   name: '홍수환',
@@ -35,12 +42,31 @@ function App() {
 
   const selectedRoom = rooms.find((room) => room.id === roomId)
   const selectedEmployee = selectedRoom?.employee ?? null
+  // 현재 로그인한 사용자의 채팅방 역할
+  const myRole = getRoomRole(selectedRoom, demoUser.id)
+
+  // 최대 인원 설정 권한
   const canSetLimit = Boolean(selectedRoom) && (
-    selectedRoom.type !== 'group' ||
-    selectedRoom.ownerId === demoUser.id
+    selectedRoom.type !== 'group' || myRole === 'owner'
   )
 
-  const canInvite = canSetLimit || selectedRoom?.myRmPermission === true
+  // 초대 권한
+  const canInvite = canSetLimit || myRole === 'manager'
+
+  // 현재 채팅방 참여자 목록
+  const currentMembers = selectedRoom
+    ? getRoomMembers(selectedRoom, demoUser.id)
+    : []
+
+  // 전체 참여자 ID
+  const memberIds = currentMembers.map(
+    (member) => member.userId
+  )
+
+  // 나를 제외한 참여자 ID
+  const otherIds = memberIds.filter(
+    (id) => id !== demoUser.id
+  )
   const [draftsByRoom, setDraftsByRoom] = useState({})
   const [noticesByRoom, setNoticesByRoom] = useState({})
 
@@ -97,35 +123,70 @@ function App() {
       [roomId]: [...(prev[roomId] ?? []), newMessage]
     }))
   }
+  // 참여자 권한 위임, 회수, 강제 퇴장
+  const handleMemberAction = (targetId, action) => {
+    setRooms((prev) =>
+      prev.map((room) =>
+        room.id === roomId
+          ? changeRoomMember(room, demoUser.id, targetId, action)
+          : room
+      )
+    )
+  }
+
+  // 채팅방 초대 및 최대 인원 설정
   const applyRoomInvite = (selectedIds, maxMembers) => {
+
     if (!selectedRoom || !canInvite) return
 
-    if (!canSetLimit && maxMembers !== selectedRoom.maxMembers) return
-
-    const previousIds = selectedRoom.memberIds ?? [selectedRoom.employee.id]
-    const memberIds = [...new Set([...previousIds, ...selectedIds])]
-
-    if (!Number.isSafeInteger(maxMembers) ||
-      maxMembers < Math.max(3, memberIds.length + 1)) return
-
-    if (selectedRoom.type === 'group') {
-      setRooms((prev) => prev.map((room) =>
-        room.id === selectedRoom.id ? { ...room, memberIds, maxMembers } : room
-      ))
+    if (!canSetLimit && maxMembers !== selectedRoom.maxMembers) {
       return
     }
 
-    if (memberIds.length === previousIds.length) return
+    // 기존 참여자를 제외하고 새로 초대할 직원 찾기
+    const newMembers = employees
+      .filter((person) =>
+        selectedIds.includes(person.id) &&
+        !memberIds.includes(person.id)
+      )
+      .map((person) => ({
+        userId: person.id,
+        rmPermission: false,
+      }))
 
+    // 기존 참여자와 신규 참여자 합치기
+    const members = [...currentMembers, ...newMembers]
+
+    // 최대 인원 검증
+    if (
+      !Number.isSafeInteger(maxMembers) ||
+      maxMembers < Math.max(3, members.length)
+    ) return
+
+    // 기존 단체방에 직원 추가
+    if (selectedRoom.type === 'group') {
+      setRooms((prev) =>
+        prev.map((room) =>
+          room.id === roomId
+            ? { ...room, members, maxMembers }
+            : room
+        )
+      )
+      return
+    }
+
+    if (newMembers.length === 0) return
+
+    // 새로운 단체 채팅방 생성
     const group = {
       id: crypto.randomUUID(),
       type: 'group',
       name: `${demoUser.name}님의 단체방`,
       ownerId: demoUser.id,
-      myRmPermission: false,
-      memberIds,
+      members,
       maxMembers,
     }
+
     setRooms((prev) => [group, ...prev])
     setRoomId(group.id)
   }
@@ -331,7 +392,9 @@ function App() {
               selectedRoom ? (
                 <Chat
                   key={roomId}
-                  room={selectedRoom}
+                  room={{ ...selectedRoom, memberIds: otherIds }}
+                  currentUser={demoUser}
+                  onMemberAction={handleMemberAction}
                   canInvite={canInvite}
                   canSetLimit={canSetLimit}
                   onApplyInvite={applyRoomInvite}

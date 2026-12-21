@@ -1,0 +1,155 @@
+/* 제목이 긴 단체방에서는 버튼을 다음 줄에 배치해요. */
+.chat-header:has(.room-members) {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chat-header:has(.room-members) h1 {
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+
+.chat-header:has(.room-members) button {
+  white-space: nowrap;
+}
+
+/* 참여자 창의 최대 너비는 440px이에요. 명단이 길면 창 안에서 스크롤해요. */
+.room-members {
+  box-sizing: border-box;
+  width: min(440px, calc(100% - 28px));
+  max-height: 80dvh;
+  overflow-y: auto;
+  padding: 20px;
+  border: 1px solid var(--urban-border);
+  border-radius: 20px;
+  background: var(--urban-surface);
+  color: var(--urban-ink);
+  box-shadow: 0 20px 70px #17295626;
+  text-align: left;
+  line-height: 1.5;
+  overscroll-behavior: contain;
+}
+
+/* showModal()로 창을 열면 뒤의 채팅 화면이 조금 어두워져요. */
+.room-members::backdrop {
+  background: rgb(17 27 53 / 34%);
+}
+
+.members-heading,
+.room-members li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.members-heading {
+  justify-content: space-between;
+}
+
+.members-heading h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--urban-ink);
+}
+
+.members-heading span {
+  margin-left: 6px;
+  font-size: 14px;
+  color: var(--urban-accent);
+}
+
+.room-members p {
+  margin: 10px 0 16px;
+  font-size: 13px;
+  color: var(--urban-muted);
+  word-break: keep-all;
+}
+
+.room-members ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.room-members li {
+  flex-wrap: wrap;
+  padding: 14px 0;
+  border-top: 1px solid var(--urban-border);
+}
+
+.room-members li:last-child {
+  padding-bottom: 0;
+}
+
+/* 이름의 첫 글자를 동그란 배경 가운데에 표시해요. */
+.members-avatar {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--urban-accent-soft);
+  color: var(--urban-accent);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.members-person {
+  display: grid;
+  flex: 1 1 78px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+
+.members-person span {
+  font-size: 12px;
+  color: var(--urban-muted);
+}
+
+/* JSX에서 전달한 data-role 값에 따라 역할에 색을 지정해요. */
+.members-person [data-role="owner"],
+.members-person [data-role="manager"] {
+  color: var(--urban-accent);
+  font-weight: 700;
+}
+
+/* 기존 채팅창 버튼과 구분해서 참여자 창 안의 버튼만 꾸며요. */
+.chat-header .room-members button {
+  padding: 8px 11px;
+  border-radius: 10px;
+  min-height: 36px;
+}
+
+.room-members .members-permission {
+  background: var(--urban-accent-soft);
+  border-color: transparent;
+  color: #2448c7;
+}
+
+.room-members .members-remove {
+  background: #fff;
+  border-color: #f3d2d2;
+  color: #ae3030;
+}
+
+.room-members button:hover {
+  filter: brightness(.96);
+}
+
+.room-members button:focus-visible {
+  outline: 2px solid var(--urban-accent);
+  outline-offset: 2px;
+}
+
+/* 화면이 좁으면 이름 아래에 관리 버튼을 배치해요. */
+@media (max-width: 390px) {
+  .members-person {
+    flex-basis: calc(100% - 48px);
+  }
+
+  .room-members li {
+    justify-content: flex-end;
+  }
+}

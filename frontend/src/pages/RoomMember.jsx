@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { employees } from '../data/organization'
 import { getMemberActions, getRoomRole } from '../data/roomMembers'
+import '../styles/RoomMembers.css'
 
 // 채팅방 역할 이름
 const roleNames = {
