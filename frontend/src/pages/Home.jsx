@@ -4,23 +4,37 @@ import '../styles/Home.css'
 const Home = ({ onEnterOrganization, onGoSignup }) => {
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
 
-  const handleEnter = (e) => {
+  const handleEnter = async (e) => {
     e.preventDefault()
 
     const organizationCode = code.trim().toUpperCase()
 
     if (organizationCode === '') {
-      setError('조직 코드를 입력해 주세요.')
+      setError('회사 코드를 입력해 주세요.')
       return
     }
 
-    if (organizationCode !== '엔조이팀') {
-      setError('조직 코드를 확인해 주세요.')
-      return
-    }
+    try {
+      setLoading(true)
+      setError('')
 
-    onEnterOrganization(organizationCode)
+      const response = await fetch(
+        `http://localhost:3000/auth/organization?code=${encodeURIComponent(organizationCode)}`
+      )
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.message || '회사 코드를 확인해 주세요.')
+      }
+
+      onEnterOrganization(organizationCode)
+    } catch (err) {
+      setError(err.message || '회사 코드를 확인해 주세요.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -28,14 +42,14 @@ const Home = ({ onEnterOrganization, onGoSignup }) => {
       <div className="home-brand">WORKFIT</div>
 
       <section className="home-entry">
-        <h1>조직 코드를 입력해 주세요.</h1>
+        <h1>회사 코드를 입력해 주세요.</h1>
 
         <form onSubmit={handleEnter}>
-          <label htmlFor="organizationCode">조직 코드</label>
+          <label htmlFor="organizationCode">회사 코드</label>
           <input
             id="organizationCode"
             type="text"
-            placeholder="예: 엔조이팀"
+            placeholder="회사 코드를 입력하세요"
             value={code}
             onChange={(e) => {
               setCode(e.target.value)
@@ -45,11 +59,19 @@ const Home = ({ onEnterOrganization, onGoSignup }) => {
             aria-describedby="codeHint"
             aria-invalid={Boolean(error)}
           />
-          <p id="codeHint">코드를 입력한 뒤 Enter를 누르면 로그인 화면으로 이동해요.</p>
+          <p id="codeHint">
+            코드를 입력한 뒤 Enter를 누르면 로그인 화면으로 이동해요.
+          </p>
+          {loading && <p>회사 코드를 확인하고 있습니다.</p>}
           {error && <p className="home-error" role="alert">{error}</p>}
         </form>
 
-        <button type="button" onClick={onGoSignup}>회원가입</button>
+        <button
+          type="button"
+          onClick={() => onGoSignup(code.trim().toUpperCase())}
+        >
+          회원가입
+        </button>
       </section>
     </main>
   )
