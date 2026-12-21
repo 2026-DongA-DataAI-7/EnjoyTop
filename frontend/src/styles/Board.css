@@ -1,40 +1,217 @@
+/* 기존 왼쪽 메뉴 옆의 두 칸을 게시판 하나로 사용해요. */
+.workfit-shell:has(.board-page) {
+  grid-template-columns: 220px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  height: 100dvh;
+  min-height: 0;
+}
+
+.workfit-shell:has(.board-page) > .workfit-nav { overflow-y: auto; }
+
 .board-page {
+  --blue: #3058df;
+  --line: #e2e7f0;
+  --ink: #182438;
+  --muted: #5a687e;
   grid-column: 2 / -1;
   min-width: 0;
-  padding: clamp(20px, 3vw, 44px);
+  min-height: 0;
   overflow-y: auto;
+  padding: clamp(20px, 4vw, 56px);
+  color-scheme: light;
   background: #f5f7fb;
-  color: #1e293b;
+  color: var(--ink);
+  font: 15px/1.55 var(--sans, sans-serif);
   text-align: left;
+  word-break: keep-all;
 }
 
-.board-page h1 {
-  margin: 0 0 20px;
-  font-size: 26px;
-}
+.board-wrap { max-width: 1060px; margin: 0 auto; }
+.board-page :is(h1, h2, p, ul) { margin: 0; color: inherit; }
+.board-page :is(button, input, textarea) { font: inherit; color: inherit; }
+.board-page :focus-visible { outline: 3px solid #7897fa; outline-offset: 2px; }
+.board-page h1:focus { outline: none; }
 
-.board-page > p,
-.board-list {
-  margin: 0;
-  padding: 20px;
-  border: 1px solid #dce2eb;
-  border-radius: 14px;
+.board-page button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid #d4dce9;
+  border-radius: 10px;
+  padding: 9px 16px;
+  min-height: 40px;
   background: white;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
 }
-
-.board-list {
-  list-style: none;
+.board-page button:hover:not(:disabled) { background: #f0f4fb; }
+.board-page button:disabled { opacity: .55; cursor: default; }
+.board-page .board-primary {
+  border-color: transparent;
+  background: var(--blue);
+  color: white;
+  padding-inline: 20px;
 }
+.board-page .board-primary:hover:not(:disabled) { background: #2545bf; }
+.board-page .board-danger { color: #b12931; border-color: #efc6cb; }
+.board-page .board-danger:hover:not(:disabled) { background: #fff1f2; }
 
-.board-list li {
+.board-heading, .board-tools, .board-actions, .board-pager, .board-meta {
   display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 12px 0;
+  align-items: center;
+  gap: 10px;
+}
+.board-heading, .board-tools { justify-content: space-between; }
+.board-heading { margin-bottom: 22px; }
+.board-heading h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -.04em;
+}
+.board-heading h1 span {
+  border-radius: 18px;
+  padding: 3px 10px;
+  background: #e4ebff;
+  color: #294fc9;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.board-heading button span { font-size: 19px; line-height: 1; }
+.board-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 5px 18px rgb(35 54 88 / 4%);
 }
 
-.board-list li + li {
-  border-top: 1px solid #e4e8ef;
+.board-tools { padding: 20px 24px; }
+.board-search { position: relative; width: min(350px, 100%); min-width: 0; }
+.board-page svg {
+  stroke: currentColor;
+  stroke-width: 1.8;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.board-search svg {
+  position: absolute;
+  top: 50%;
+  left: 13px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.board-page input, .board-page textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #d6deeb;
+  background: white;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+.board-search input { padding: 9px 10px 9px 39px; font-size: 14px; background: #fafbfd; }
+.board-page input::placeholder, .board-page textarea::placeholder { color: #68758a; }
+.board-page .board-list { list-style: none; padding: 0; }
+.board-page .board-row {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr) minmax(78px, 14%) 108px;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 17px 22px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 500;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.board-page .board-columns { padding-block: 11px; font-weight: 700; background: #f7f9fc; }
+.board-row :is(strong, .board-author) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board-row strong { font-size: 16px; font-weight: 700; color: var(--ink); }
+.board-row:hover strong { color: var(--blue); }
+.board-row > :first-child { text-align: center; }
+.board-list li:last-child button { border-radius: 0 0 18px 18px; }
+.board-pager { justify-content: center; padding: 16px; border-top: 1px solid var(--line); font-size: 14px; }
+.board-pager span { min-width: 62px; text-align: center; }
+
+.board-empty {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 7px;
+  padding: clamp(42px, 10vh, 104px) 24px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  color: var(--muted);
+}
+.board-empty svg { margin-bottom: 8px; color: var(--blue); fill: #f1f5ff; }
+.board-empty strong { color: var(--ink); font-size: 18px; }
+.board-page .board-local { margin-top: 14px; font-size: 13px; color: var(--muted); }
+.board-page [role="status"], .board-page [role="alert"] {
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  border-radius: 9px;
+  background: #e6f4ef;
+  color: #116545;
+  overflow-wrap: anywhere;
+}
+.board-page [role="alert"] { background: #fff0f0; color: #a32734; }
+
+.board-form, .board-detail { padding: clamp(18px, 3vw, 36px); }
+.board-form label { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 8px; }
+.board-form label span { font-size: 13px; color: var(--muted); font-weight: 500; }
+.board-form input { margin-bottom: 22px; }
+.board-form textarea { display: block; resize: vertical; min-height: 180px; height: 34dvh; line-height: 1.8; }
+.board-form [role="alert"] { margin-top: 14px; }
+.board-page h2 { font-size: 22px; line-height: 1.45; font-weight: 700; overflow-wrap: anywhere; }
+.board-meta { margin: 12px 0 22px; color: var(--muted); font-size: 14px; flex-wrap: wrap; }
+.board-meta strong { color: var(--ink); }
+.board-page .board-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  border-top: 1px solid var(--line);
+  padding: 25px 0;
+  min-height: 26dvh;
+  font-size: 16px;
+  line-height: 1.85;
+}
+.board-actions { justify-content: flex-end; margin-top: 20px; flex-wrap: wrap; }
+.board-detail > .board-actions { border-top: 1px solid var(--line); padding-top: 20px; }
+.board-detail > .board-actions button:first-child { margin-right: auto; }
+.board-confirm {
+  color: var(--ink);
+  background: white;
+  border: none;
+  width: min(390px, calc(100% - 30px));
+  padding: 26px;
+  border-radius: 18px;
+  box-shadow: 0 20px 60px #14264226;
+}
+.board-confirm::backdrop { background: rgb(16 29 55 / 35%); }
+.board-confirm p { color: var(--muted); margin-top: 8px; }
+.board-confirm .board-danger { color: #fff; border-color: #b12931; background: #b12931; }
+.board-confirm .board-danger:hover:not(:disabled) { background: #921d28; }
+
+@media (max-width: 940px) {
+  .board-page .board-columns, .board-row .board-number { display: none; }
+  .board-page button.board-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 15px 18px;
+    gap: 5px 12px;
+    font-size: 13px;
+  }
+  .board-row strong { grid-column: 1 / -1; }
 }
 
 @media (max-width: 720px) {
@@ -42,8 +219,27 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
   }
-
-  .board-page {
-    grid-column: 1;
+  .workfit-shell:has(.board-page) > .workfit-nav {
+    flex-direction: row;
+    align-items: center;
+    overflow-x: auto;
+    padding: 9px;
+    gap: 3px;
+    border-bottom: 1px solid var(--line, #e2e7f0);
   }
+  .workfit-shell:has(.board-page) .workfit-nav > strong,
+  .workfit-shell:has(.board-page) .sidebar-account span:last-child { display: none; }
+  .workfit-shell:has(.board-page) .workfit-nav > button {
+    flex: none;
+    width: auto;
+    padding: 10px 8px;
+    white-space: nowrap;
+  }
+  .workfit-shell:has(.board-page) .workfit-nav .sidebar-account { padding: 0; margin: 0 0 0 auto; }
+  .board-page { grid-column: 1; padding: 22px 14px; }
+  .board-heading { margin-bottom: 15px; }
+  .board-heading h1 { font-size: 23px; }
+  .board-tools { padding: 14px; }
+  .board-page button { padding-inline: 12px; }
+  .board-page .board-row { padding-inline: 14px; }
 }

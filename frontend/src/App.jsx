@@ -323,7 +323,10 @@ function App() {
         </button>
       </nav>
       {page === 'board' ? (
-        <Board />
+        <Board
+          currentUser={demoUser}
+          organizationCode={organizationCode}
+        />
       ) : page === 'more' || page === 'admin' ? (
         <AccountPanel
           key={page}
