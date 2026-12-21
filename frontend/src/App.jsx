@@ -28,6 +28,7 @@ const demoUser = {
   email: 'admin@example.com',
   isAdmin: true,
 }
+
 function App() {
   const [page, setPage] = useState('home')
   const [organizationCode, setOrganizationCode] = useState('')
@@ -68,7 +69,6 @@ function App() {
   const [noticesByRoom, setNoticesByRoom] = useState({})
 
   const saveRoomNotice = (text) => {
-
     const notice = text.trim()
     if (!demoUser.isAdmin || !roomId || !notice) return
 
@@ -79,6 +79,7 @@ function App() {
   }
 
   const [toneEnabledByRoom, setToneEnabledByRoom] = useState({})
+
   const removeRoomNotice = () => {
     if (!demoUser.isAdmin || !roomId) return
 
@@ -102,6 +103,7 @@ function App() {
       [roomId]: text
     }))
   }
+
   const { relationsByEmployee, changeRelation } = useContext(RelationContext)
   const [toneLevelsByRoom, setToneLevelsByRoom] = useState({})
 
@@ -111,8 +113,6 @@ function App() {
       [selectedEmployee.Id]: level
     }))
   }
-
-
 
   const addMessage = (newMessage) => {
     setMessagesByRoom((prev) => ({
@@ -227,8 +227,11 @@ function App() {
     setRooms((prev) => [group, ...prev])
     setRoomId(group.id)
   }
+
   const openEmployeeChat = (employee) => {
-    const existingRoom = rooms.find((room) => room.type !== 'group' && room.employee?.id === employee.id)
+    const existingRoom = rooms.find(
+      (room) => room.type !== 'group' && room.employee?.id === employee.id
+    )
 
     if (existingRoom) {
       setRooms((prev) => [
@@ -241,6 +244,7 @@ function App() {
         id: crypto.randomUUID(),
         employee,
       }
+
       if (import.meta.env.DEV) {
         const incomingMessage = {
           id: crypto.randomUUID(),
@@ -257,19 +261,21 @@ function App() {
           [newRoom.id]: [incomingMessage],
         }))
       }
+
       setRooms((prev) => [newRoom, ...prev])
       setRoomId(newRoom.id)
     }
 
     setPage('chat')
-
   }
+
   const [policy, setPolicy] = useState({
     company: '엔조이탑',
     companyType: '일반기업',
     defaultTone: '해요체',
     approval: '관리자 승인',
   })
+
   const [requests, setRequests] = useState([])
 
   const addSignupRequest = (applicant) => {
@@ -280,16 +286,21 @@ function App() {
       createdAt: new Date().toISOString(),
       status,
     }
+
     setRequests((prev) => [request, ...prev])
     return status
   }
 
   const reviewRequest = (id, status) => {
     if (!demoUser.isAdmin) return
+
     setRequests((prev) => prev.map((item) =>
-      item.id === id && item.status === '대기' ? { ...item, status } : item
+      item.id === id && item.status === '대기'
+        ? { ...item, status }
+        : item
     ))
   }
+
   if (page === 'home') {
     return (
       <Home
@@ -297,7 +308,10 @@ function App() {
           setOrganizationCode(code)
           setPage('login')
         }}
-        onGoSignup={() => setPage('signup')}
+        onGoSignup={(code) => {
+          if (typeof code === 'string') setOrganizationCode(code)
+          setPage('signup')
+        }}
       />
     )
   }
@@ -316,6 +330,7 @@ function App() {
   if (page === 'signup') {
     return (
       <Signup
+        organizationCode={organizationCode}
         onGoHome={() => setPage('home')}
         onGoLogin={() => setPage(organizationCode ? 'login' : 'home')}
         onRequestSignup={addSignupRequest}
@@ -329,6 +344,7 @@ function App() {
     { id: 'employees', label: '조직도' },
     { id: 'settings', label: '관계 설정' },
   ]
+
   return (
     <main className="workfit-shell">
       <nav className="workfit-nav" aria-label="워크스페이스 메뉴">
@@ -344,6 +360,7 @@ function App() {
             {menu.label}
           </button>
         ))}
+
         <button
           type="button"
           className="sidebar-account"
@@ -359,6 +376,7 @@ function App() {
           </span>
         </button>
       </nav>
+
       {page === 'board' ? (
         <Board
           currentUser={demoUser}
@@ -422,7 +440,10 @@ function App() {
                 selectedEmployee={profileEmployee}
                 rooms={rooms}
                 draftsByRoom={draftsByRoom}
-                recentEmployees={rooms.filter((room) => room.employee).slice(0, 4).map((room) => room.employee)}
+                recentEmployees={rooms
+                  .filter((room) => room.employee)
+                  .slice(0, 4)
+                  .map((room) => room.employee)}
               />
             )}
           </aside>
@@ -467,14 +488,20 @@ function App() {
                   >
                     ×
                   </button>
-                  <div className="profile-avatar">{profileEmployee.name.slice(0, 1)}</div>
+
+                  <div className="profile-avatar">
+                    {profileEmployee.name.slice(0, 1)}
+                  </div>
+
                   <h2>{profileEmployee.name}</h2>
                   <p>{profileEmployee.department} · {profileEmployee.position}</p>
 
                   {page === 'employees' && (
                     <dl>
-                      <dt>이메일</dt><dd>{profileEmployee.email || '미등록'}</dd>
-                      <dt>연락처</dt><dd>{profileEmployee.loginId || '미등록'}</dd>
+                      <dt>이메일</dt>
+                      <dd>{profileEmployee.email || '미등록'}</dd>
+                      <dt>연락처</dt>
+                      <dd>{profileEmployee.loginId || '미등록'}</dd>
                     </dl>
                   )}
 
@@ -482,8 +509,9 @@ function App() {
                   <select
                     id="profileRelation"
                     value={relationsByEmployee[profileEmployee.id] ?? ''}
-                    onChange={(e) => changeRelation(profileEmployee.id, e.target.value)}
-
+                    onChange={(e) =>
+                      changeRelation(profileEmployee.id, e.target.value)
+                    }
                   >
                     <option value="" disabled>관계를 선택하세요</option>
                     {['상사', '동료', '후배'].map((item) => (
@@ -505,7 +533,10 @@ function App() {
                     ))}
                   </select>
 
-                  <button type="button" onClick={() => openEmployeeChat(profileEmployee)}>
+                  <button
+                    type="button"
+                    onClick={() => openEmployeeChat(profileEmployee)}
+                  >
                     1:1 대화 시작
                   </button>
                 </article>
@@ -519,7 +550,5 @@ function App() {
     </main>
   )
 }
-
-
 
 export default App
