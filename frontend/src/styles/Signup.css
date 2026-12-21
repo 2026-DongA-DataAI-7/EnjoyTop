@@ -1,0 +1,219 @@
+/* 페이지 배경과 카드 위 로고 */
+#root:has(.signup-page) {
+  display: block;
+  min-height: 100dvh;
+  padding: 0;
+  background: linear-gradient(145deg, #edf2ff, #f7f8fb 58%, #eff4fa);
+}
+
+.signup-page {
+  box-sizing: border-box;
+  width: min(100%, 560px);
+  margin: 0 auto;
+  padding: 24px 16px 32px;
+  color-scheme: light;
+}
+
+.signup-brand {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  color: #17233c;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+}
+
+.signup-brand span {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: #365fd7;
+  color: white;
+  font-size: 22px;
+  letter-spacing: 0;
+}
+
+/* 카드와 입력칸 배치 */
+.signup-page .signup-card {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 12px;
+  max-width: none;
+  padding: clamp(24px, 5vw, 36px);
+  border: 1px solid #dce2ec;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 12px 36px rgb(36 53 86 / 8%);
+}
+
+.signup-card > .signup-heading,
+.signup-card > .signup-wide,
+.signup-card > .terms-row,
+.signup-card > .signup-error,
+.signup-card > .primary-button,
+.signup-card > .signup-footer {
+  grid-column: 1 / -1;
+}
+
+.signup-heading h1 {
+  margin: 0 0 8px;
+  color: #17233c;
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: -0.05em;
+}
+
+.signup-heading p {
+  margin: 0 0 4px;
+  color: #59677b;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.signup-page .signup-card label {
+  margin: 0 0 7px;
+  color: #46546a;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.signup-card input:not([type="checkbox"]),
+.signup-card select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #cbd3df;
+  border-radius: 10px;
+  background: #fff;
+  color: #17233c;
+  font-size: 16px;
+}
+
+.signup-card input::placeholder {
+  color: #788598;
+}
+
+.signup-card :is(input, select, button):focus-visible {
+  outline: 3px solid #a9bdfc;
+  outline-offset: 2px;
+  border-color: #365fd7;
+}
+
+/* 체크박스, 가입 신청 버튼, 하단 이동 */
+.signup-page .signup-card label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  font-weight: 500;
+}
+
+.signup-card input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: #365fd7;
+}
+
+.signup-page .signup-card .primary-button {
+  min-height: 44px;
+  margin: 0;
+  border: 1px solid #365fd7;
+  border-radius: 10px;
+  background: #365fd7;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.signup-page .signup-card .primary-button:hover {
+  background: #294eb9;
+}
+
+.signup-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 10px;
+  color: #59677b;
+  font-size: 14px;
+}
+
+.signup-card .signup-footer button {
+  width: auto;
+  min-height: 32px;
+  margin: 0;
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  color: #3056c5;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* 좁은 화면에서는 입력 순서대로 한 칸씩 표시 */
+@media (max-width: 560px) {
+  .signup-page {
+    padding: 24px 12px;
+  }
+
+  .signup-page .signup-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+    padding: 22px 18px;
+    border-radius: 18px;
+  }
+}
+
+@media (max-height: 900px) {
+  .signup-page {
+    padding-block: 6px;
+  }
+
+  .signup-brand {
+    margin-bottom: 4px;
+    font-size: 20px;
+  }
+
+  .signup-brand span {
+    width: 30px;
+    height: 30px;
+    font-size: 18px;
+  }
+
+  .signup-page .signup-card {
+    padding-block: 12px;
+    row-gap: 5px;
+  }
+
+  .signup-card .signup-heading h1 {
+    margin-bottom: 4px;
+    font-size: 22px;
+  }
+
+  .signup-heading p {
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  .signup-page .signup-card label {
+    margin-bottom: 3px;
+  }
+
+  .signup-page .signup-card input:not([type="checkbox"]),
+  .signup-page .signup-card select {
+    min-height: 40px;
+    padding-block: 6px;
+  }
+
+  .signup-page .signup-card .terms-row {
+    margin: 2px 0;
+  }
+}

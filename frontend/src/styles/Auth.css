@@ -1,0 +1,162 @@
+/* styles/Auth.css — Urban Modern Auth Stylesheet */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Noto+Sans+KR:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap');
+
+#root:has(> .auth-card) {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background-color: #F4F5F7;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 32px;
+  background-color: #FFFFFF;
+  border: 1px solid #E3E6EC;
+  border-radius: 12px;
+  color: #111318;
+  font-family: "Plus Jakarta Sans", "Noto Sans KR", sans-serif;
+}
+
+.auth-card > h1 {
+  margin: 0 0 10px;
+  font-family: "Space Grotesk", "Noto Sans KR", sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 34px;
+  letter-spacing: -0.03em;
+  color: #111318;
+}
+
+.auth-card > p {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 24px;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  background-color: #EEF2FF;
+  color: #2F54EB;
+  font-family: "JetBrains Mono", "Noto Sans KR", monospace;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.auth-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-card form > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auth-card label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #111318;
+}
+
+.auth-card label:has(input[type="checkbox"]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #5F6672;
+  cursor: pointer;
+}
+
+.auth-card input[type="text"],
+.auth-card input[type="password"],
+.auth-card input[type="email"],
+.auth-card select {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid #E3E6EC;
+  border-radius: 6px;
+  background-color: #F8F9FB;
+  color: #111318;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.auth-card input[type="text"]:focus,
+.auth-card input[type="password"]:focus,
+.auth-card input[type="email"]:focus,
+.auth-card select:focus {
+  border-color: #2F54EB;
+  background-color: #FFFFFF;
+}
+
+.auth-card input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #2F54EB;
+  cursor: pointer;
+}
+
+.auth-card [role="alert"] {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background-color: #FEE2E2;
+  color: #991B1B;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.auth-card button[type="submit"] {
+  margin-top: 6px;
+  width: 100%;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 9999px;
+  background-color: #141821;
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.auth-card button[type="submit"]:hover {
+  background-color: #262C3A;
+}
+
+.auth-links {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #E3E6EC;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.auth-links button {
+  padding: 8px 16px;
+  border: 1px solid #E3E6EC;
+  border-radius: 9999px;
+  background-color: #FFFFFF;
+  color: #141821;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.auth-links button:hover {
+  background-color: #F8F9FB;
+}

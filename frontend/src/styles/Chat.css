@@ -1,0 +1,395 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Noto+Sans+KR:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap');
+
+:root {
+  --urban-ground: #F4F5F7;
+  --urban-surface: #FFFFFF;
+  --urban-surface-subtle: #F8F9FB;
+  --urban-ink: #111318;
+  --urban-muted: #5F6672;
+  --urban-border: #E3E6EC;
+  --urban-primary: #141821;
+  --urban-on-primary: #FFFFFF;
+  --urban-accent: #2F54EB;
+  --urban-accent-soft: #EEF2FF;
+}
+
+.chat-window {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 100vh;
+  background-color: var(--urban-ground);
+  color: var(--urban-ink);
+  font-family: "Plus Jakarta Sans", "Noto Sans KR", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  max-width: none;
+  width: 100%;
+}
+
+/* Header */
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px;
+  background-color: var(--urban-surface);
+  border-bottom: 1px solid var(--urban-border);
+}
+
+.chat-header h1 {
+  margin: 0;
+  font-family: "Space Grotesk", "Noto Sans KR", sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--urban-ink);
+}
+
+.chat-header h1 span {
+  font-family: "Plus Jakarta Sans", "Noto Sans KR", sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--urban-muted);
+}
+
+.chat-header button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  border: 1px solid var(--urban-border);
+  background-color: var(--urban-surface-subtle);
+  color: var(--urban-muted);
+  font-family: "Plus Jakarta Sans", "Noto Sans KR", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 120ms ease;
+}
+
+.chat-header button[aria-pressed="true"] {
+  background-color: var(--urban-accent-soft);
+  border-color: rgba(47, 84, 235, 0.3);
+  color: var(--urban-accent);
+}
+
+/* Message List */
+.workfit-detail .chat-window .chat-list {
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0;
+  border-radius: 0;
+  overflow-y: auto;
+  background-size: 100% 165%;
+  background-position: center top;
+  background-repeat: no-repeat;
+}
+
+.chat-empty {
+  margin: auto;
+  padding: 20px 24px;
+  border-radius: 12px;
+  background-color: var(--urban-surface);
+  border: 1px solid var(--urban-border);
+  font-size: 14px;
+  color: var(--urban-muted);
+  text-align: center;
+}
+
+.chat-date {
+  align-self: center;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  background-color: var(--urban-surface);
+  border: 1px solid var(--urban-border);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--urban-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-message {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 72%;
+  align-items: flex-start;
+}
+
+.chat-message.me {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.chat-bubble {
+  padding: 12px 16px;
+  border-radius: 14px;
+  background-color: var(--urban-surface);
+  border: 1px solid var(--urban-border);
+  color: var(--urban-ink);
+  font-size: 14px;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+
+.chat-bubble.me {
+  background-color: var(--urban-primary);
+  border-color: var(--urban-primary);
+  color: var(--urban-on-primary);
+}
+
+.chat-time {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--urban-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tone Preview Box */
+.tone-preview {
+  margin: 0 24px 12px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background-color: var(--urban-surface);
+  border: 1px solid var(--urban-border);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "title btn"
+    "text btn";
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 4px;
+}
+
+.tone-preview strong {
+  grid-area: title;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--urban-accent);
+}
+
+.tone-preview p {
+  grid-area: text;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--urban-ink);
+}
+
+.tone-preview button {
+  grid-area: btn;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  background-color: var(--urban-surface-subtle);
+  border: 1px solid var(--urban-border);
+  font-family: "Plus Jakarta Sans", "Noto Sans KR", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--urban-ink);
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.tone-preview button:hover {
+  border-color: var(--urban-ink);
+  background-color: var(--urban-surface);
+}
+
+/* Compose Form */
+.chat-compose {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 24px;
+  background-color: var(--urban-surface);
+  border-top: 1px solid var(--urban-border);
+}
+
+.chat-compose label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.draft-status {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--urban-accent);
+  white-space: nowrap;
+}
+
+.chat-compose input {
+  flex: 1;
+  padding: 11px 16px;
+  border-radius: 9999px;
+  border: 1px solid var(--urban-border);
+  background-color: var(--urban-surface-subtle);
+  font-family: "Plus Jakarta Sans", "Noto Sans KR", sans-serif;
+  font-size: 14px;
+  color: var(--urban-ink);
+  outline: none;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.chat-compose input:focus {
+  border-color: var(--urban-accent);
+  background-color: var(--urban-surface);
+}
+
+.chat-compose input::placeholder {
+  color: var(--urban-muted);
+}
+
+.chat-compose button[type="submit"] {
+  padding: 11px 22px;
+  border-radius: 9999px;
+  border: none;
+  background-color: var(--urban-primary);
+  color: var(--urban-on-primary);
+  font-family: "Plus Jakarta Sans", "Noto Sans KR", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms ease, opacity 120ms ease;
+}
+
+.chat-compose button[type="submit"]:hover:not(:disabled) {
+  background-color: var(--urban-accent);
+}
+
+.chat-compose button[type="submit"]:disabled {
+  background-color: var(--urban-border);
+  color: var(--urban-muted);
+  cursor: not-allowed;
+}
+
+/* 채팅방을 열었을 때 화면 높이 안에 세 칸을 배치 */
+.workfit-shell:has(.chat-window) {
+  height: 100dvh;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.workfit-shell:has(.chat-window)>.workfit-nav,
+.workfit-shell:has(.chat-window)>.workfit-list {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* 오른쪽 채팅창의 헤더와 입력칸은 제자리에 유지 */
+.workfit-detail:has(.chat-window) {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.workfit-detail>.chat-window {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.chat-window>.chat-header,
+.chat-window>.tone-preview,
+.chat-window>.chat-compose {
+  flex: 0 0 auto;
+}
+
+/* 남은 높이를 말풍선 목록에 주고 이 안에서 스크롤 */
+.workfit-detail .chat-list {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  scrollbar-color: #94a3b8 #edf1f5;
+}
+
+.workfit-detail .chat-list>li {
+  flex-shrink: 0;
+}
+
+.room-notice {
+  flex: 0 0 auto;
+  padding: 8px 16px;
+  border-bottom: 1px solid #dce4f3;
+  background: #f1f5ff;
+  color: #263a60;
+  font-size: 14px;
+}
+
+.room-notice-bar,
+.room-notice form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.room-notice strong,
+.room-notice label {
+  flex-shrink: 0;
+  font-weight: 700;
+}
+
+.room-notice span,
+.room-notice input {
+  flex: 1;
+  min-width: 0;
+}
+
+.room-notice span {
+  max-height: 4.5em;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.room-notice input,
+.room-notice button {
+  padding: 6px 9px;
+  border: 1px solid #c8d4eb;
+  border-radius: 8px;
+  background: white;
+  color: inherit;
+  font: inherit;
+}
+
+.room-notice button {
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.room-invite {
+  flex: 0 0 auto;
+  display: grid;
+  gap: 10px;
+  max-height: 40dvh;
+  overflow-y: auto;
+  padding: 14px 18px;
+  border-bottom: 1px solid #dce2eb;
+  background: #f6f8ff;
+  color: #263550;
+}
+
+.room-invite label,
+.room-invite > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.room-invite input[type="number"] {
+  width: 70px;
+  padding: 5px 8px;
+}
+
+.room-invite fieldset {
+  margin: 0;
+  border: 1px solid #d5deec;
+  border-radius: 8px;
+}

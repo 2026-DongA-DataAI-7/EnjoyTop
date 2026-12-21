@@ -1,0 +1,310 @@
+/* styles/Messenger.css — Urban Modern 3-Column Shell for App.jsx */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Noto+Sans+KR:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap');
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  display: block;
+  background-color: #F4F5F7;
+  color: #111318;
+  font-family: "Plus Jakarta Sans", "Noto Sans KR", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 3-Column Workspace Shell */
+.workfit-shell {
+  display: grid;
+  grid-template-columns: 220px 320px 1fr;
+  width: 100%;
+  min-height: 100vh;
+  background-color: #F4F5F7;
+}
+
+/* Left Sidebar Navigation */
+.workfit-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 24px 16px;
+  background-color: #FFFFFF;
+  border-right: 1px solid #E3E6EC;
+}
+
+.workfit-nav strong {
+  display: block;
+  padding: 0 10px 18px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #E3E6EC;
+  font-family: "Space Grotesk", "Noto Sans KR", sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #111318;
+}
+
+.workfit-nav button {
+  width: 100%;
+  text-align: left;
+  padding: 11px 14px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #5F6672;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.workfit-nav button:hover {
+  background-color: #F8F9FB;
+  color: #111318;
+}
+
+.workfit-nav button[aria-pressed="true"] {
+  background-color: #EEF2FF;
+  color: #2F54EB;
+}
+
+/* Middle List Pane (채팅 목록 / 조직도) */
+.workfit-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: #FFFFFF;
+  border-right: 1px solid #E3E6EC;
+  overflow-y: auto;
+}
+
+.workfit-list>h2 {
+  margin: 0;
+  padding: 24px 20px 16px;
+  border-bottom: 1px solid #E3E6EC;
+  font-family: "Space Grotesk", "Noto Sans KR", sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #111318;
+}
+
+.workfit-list>button:not(.room-row) {
+  margin: 16px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px dashed #CBD5E1;
+  background-color: #F8F9FB;
+  color: #2F54EB;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.workfit-list>button:not(.room-row):hover {
+  border-color: #2F54EB;
+  background-color: #EEF2FF;
+}
+
+.room-row {
+  width: calc(100% - 24px);
+  margin: 6px 12px 0;
+  padding: 12px 14px;
+  text-align: left;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.room-row:hover {
+  background-color: #F8F9FB;
+}
+
+.room-row[aria-pressed="true"] {
+  background-color: #EEF2FF;
+  border-color: rgba(47, 84, 235, 0.25);
+}
+
+.room-row strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111318;
+}
+
+.room-row[aria-pressed="true"] strong {
+  color: #2F54EB;
+}
+
+.room-row small {
+  font-size: 12px;
+  color: #5F6672;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Right Detail Pane */
+.workfit-detail {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: #F4F5F7;
+}
+
+.workfit-empty {
+  margin: auto;
+  padding: 16px 24px;
+  border-radius: 12px;
+  background-color: #FFFFFF;
+  border: 1px solid #E3E6EC;
+  font-size: 14px;
+  color: #5F6672;
+}
+
+/* Employee Profile & Relationship Card */
+.employee-profile {
+  width: 100%;
+  max-width: 380px;
+  margin: auto;
+  padding: 28px 24px;
+  border-radius: 14px;
+  background-color: #FFFFFF;
+  border: 1px solid #E3E6EC;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.profile-avatar {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto;
+  border-radius: 9999px;
+  background-color: #2F54EB;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Space Grotesk", "Noto Sans KR", sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.employee-profile h2 {
+  margin: 0;
+  text-align: center;
+  font-family: "Space Grotesk", "Noto Sans KR", sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #111318;
+}
+
+.employee-profile>p {
+  margin: -6px 0 4px;
+  text-align: center;
+  font-size: 13px;
+  color: #5F6672;
+}
+
+.employee-profile dl {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background-color: #F8F9FB;
+  border: 1px solid #E3E6EC;
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  row-gap: 8px;
+  font-size: 13px;
+}
+
+.employee-profile dt {
+  color: #5F6672;
+}
+
+.employee-profile dd {
+  margin: 0;
+  text-align: right;
+  font-family: "JetBrains Mono", "Plus Jakarta Sans", monospace;
+  color: #111318;
+}
+
+.employee-profile label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #5F6672;
+  margin-bottom: -8px;
+}
+
+.employee-profile select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #E3E6EC;
+  background-color: #FFFFFF;
+  font-family: inherit;
+  font-size: 14px;
+  color: #111318;
+  outline: none;
+}
+
+.employee-profile select:focus {
+  border-color: #2F54EB;
+}
+
+.employee-profile button {
+  margin-top: 6px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: none;
+  background-color: #2F54EB;
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.employee-profile button:hover {
+  background-color: #141821;
+}
+
+.employee-profile {
+  position: relative;
+}
+
+.employee-profile .profile-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #59677a;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.employee-profile .profile-close:hover {
+  background: #edf1f6;
+}

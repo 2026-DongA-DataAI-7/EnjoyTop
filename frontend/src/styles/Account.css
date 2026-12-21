@@ -1,0 +1,155 @@
+.workfit-nav .sidebar-account {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #edf2fa;
+}
+
+.sidebar-account strong,
+.sidebar-account small {
+  display: block;
+}
+
+.account-online {
+  color: #137454;
+}
+
+.account-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #3864d9;
+  color: white;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.account-area {
+  grid-column: 2 / -1;
+  min-width: 0;
+  overflow: auto;
+  padding: clamp(16px, 3vw, 44px);
+  background: #f5f7fb;
+  color: #1e293b;
+}
+
+.account-content {
+  display: grid;
+  gap: 16px;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.account-content h1,
+.account-content h2,
+.account-content p {
+  margin: 0;
+}
+
+.account-content h1 { font-size: 26px; }
+.account-content h2 { font-size: 19px; }
+.account-content small { color: #54657b; }
+
+.account-card {
+  display: grid;
+  gap: 16px;
+  padding: clamp(16px, 2vw, 26px);
+  border: 1px solid #dce2eb;
+  border-radius: 16px;
+  background: white;
+}
+
+.account-identity {
+  display: flex;
+  align-items: center;
+}
+
+.account-identity .account-avatar {
+  width: 64px;
+  height: 64px;
+  font-size: 28px;
+}
+
+.account-links { gap: 0; }
+
+.account-links button {
+  display: grid;
+  gap: 4px;
+  padding: 14px 0;
+  border: 0;
+  background: white;
+  text-align: left;
+  cursor: pointer;
+}
+
+.account-links button + button {
+  border-top: 1px solid #e4e8ef;
+}
+
+.policy-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.policy-fields label { display: grid; gap: 6px; }
+
+.policy-fields input,
+.policy-fields select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  background: white;
+  color: inherit;
+  font: inherit;
+}
+
+
+.account-primary,
+.account-back,
+.approval-actions button {
+  justify-self: start;
+  padding: 8px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: white;
+  color: #243653;
+  cursor: pointer;
+}
+
+.account-primary {
+  justify-self: end;
+  background: #365fd7;
+  color: white;
+}
+
+.approval-scroll { overflow-x: auto; }
+.approval-scroll table { width: 100%; border-collapse: collapse; }
+.approval-scroll th,
+.approval-scroll td {
+  padding: 10px;
+  border-bottom: 1px solid #e1e6ef;
+  text-align: left;
+  white-space: nowrap;
+}
+.approval-actions { display: flex; gap: 6px; }
+
+@media (max-width: 720px) {
+  .workfit-shell:has(.account-area) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .account-area { grid-column: 1; }
+  .policy-fields { grid-template-columns: 1fr; }
+  .workfit-nav .sidebar-account { margin: 0 0 0 auto; }
+  .sidebar-account small { display: none; }
+}

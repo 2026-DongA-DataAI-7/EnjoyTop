@@ -1,0 +1,209 @@
+/* styles/Organization.css — Urban Modern Style for EmployeeList.jsx */
+.org-panel.directory {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 100vh;
+  background-color: #FFFFFF;
+  border-right: 1px solid #E3E6EC;
+  color: #111318;
+  font-family: "Plus Jakarta Sans", "Noto Sans KR", sans-serif;
+}
+
+.directory-header {
+  padding: 24px 20px 16px;
+  border-bottom: 1px solid #E3E6EC;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.directory-header h1 {
+  margin: 0;
+  font-family: "Space Grotesk", "Noto Sans KR", sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #111318;
+}
+
+.directory-header input[type="search"] {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 6px;
+  border: 1px solid #E3E6EC;
+  background-color: #F8F9FB;
+  font-family: inherit;
+  font-size: 13px;
+  color: #111318;
+  outline: none;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.directory-header input[type="search"]:focus {
+  border-color: #2F54EB;
+  background-color: #FFFFFF;
+}
+
+.directory-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #E3E6EC;
+  background-color: #F8F9FB;
+}
+
+.directory-tabs button {
+  padding: 7px 10px;
+  border-radius: 9999px;
+  border: 1px solid #E3E6EC;
+  background-color: #FFFFFF;
+  color: #5F6672;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 120ms ease;
+}
+
+.directory-tabs button[aria-pressed="true"] {
+  background-color: #141821;
+  border-color: #141821;
+  color: #FFFFFF;
+}
+
+.directory-list {
+  flex: 1;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+}
+
+.directory-group {
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  margin-top: 4px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #5F6672;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.directory-group:hover:not(:disabled) {
+  background-color: #F4F5F7;
+  color: #111318;
+}
+
+.directory-row {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.directory-row:hover {
+  background-color: #F8F9FB;
+}
+
+.directory-row[aria-pressed="true"] {
+  background-color: #EEF2FF;
+  border-color: rgba(47, 84, 235, 0.25);
+}
+
+.directory-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  background-color: #141821;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.directory-row[aria-pressed="true"] .directory-avatar {
+  background-color: #2F54EB;
+}
+
+.directory-person {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.directory-person strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111318;
+}
+
+.directory-person small {
+  font-size: 12px;
+  color: #5F6672;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+
+.directory-recent {
+  padding: 12px 16px;
+  border-top: 1px solid #E3E6EC;
+  background-color: #F8F9FB;
+  font-size: 12px;
+  color: #5F6672;
+}
+
+.directory-recent summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.directory-recent button {
+  margin: 4px 6px 0 0;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  border: 1px solid #E3E6EC;
+  background-color: #FFFFFF;
+  color: #111318;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.directory-home {
+  margin: 12px 16px 16px;
+  padding: 10px 14px;
+  border-radius: 9999px;
+  border: 1px solid #E3E6EC;
+  background-color: #FFFFFF;
+  color: #111318;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.directory-home:hover {
+  border-color: #111318;
+}

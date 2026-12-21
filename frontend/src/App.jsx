@@ -1,0 +1,409 @@
+import { useContext, useState } from 'react'
+import heroImg from './assets/hero.png'
+import reactLogo from './assets/react.svg'
+import viteLogo from './assets/vite.svg'
+import './App.css'
+import './styles/Messenger.css'
+import Home from './pages/Home'
+import Login from './pages/Login'
+import Signup from './pages/Signup'
+import Chat from './pages/Chat'
+import EmployeeList from './pages/EmployeeList'
+import { RelationContext } from './context/RelationContext'
+import AccountPanel from './pages/AccountPanel'
+import Board from './pages/Board'
+
+const demoUser = {
+  name: '홍수환',
+  department: '기획팀',
+  position: '팀장',
+  email: 'admin@example.com',
+  isAdmin: true,
+}
+function App() {
+  const [page, setPage] = useState('home')
+  const [organizationCode, setOrganizationCode] = useState('')
+  const [rooms, setRooms] = useState([])
+  const [profileEmployee, setProfileEmployee] = useState(null)
+  const [roomId, setRoomId] = useState(null)
+  const [messagesByRoom, setMessagesByRoom] = useState({
+    preview: [
+      { id: 1, sender: 'other', text: '오늘 오후 4시까지 자료 공유 가능할까요?', time: '오전 10:14' }
+    ]
+  })
+
+  const selectedRoom = rooms.find((room) => room.id === roomId)
+  const selectedEmployee = selectedRoom?.employee ?? null
+  const [draftsByRoom, setDraftsByRoom] = useState({})
+  const [noticesByRoom, setNoticesByRoom] = useState({})
+
+  const saveRoomNotice = (text) => {
+
+    const notice = text.trim()
+    if (!demoUser.isAdmin || !roomId || !notice) return
+
+    setNoticesByRoom((prev) => ({
+      ...prev,
+      [roomId]: notice,
+    }))
+  }
+
+  const [toneEnabledByRoom, setToneEnabledByRoom] = useState({})
+  const removeRoomNotice = () => {
+    if (!demoUser.isAdmin || !roomId) return
+
+    setNoticesByRoom((prev) => {
+      const next = { ...prev }
+      delete next[roomId]
+      return next
+    })
+  }
+
+  const toggleRoomTone = () => {
+    setToneEnabledByRoom((prev) => ({
+      ...prev,
+      [roomId]: !(prev[roomId] ?? true),
+    }))
+  }
+
+  const changeDraft = (text) => {
+    setDraftsByRoom((prev) => ({
+      ...prev,
+      [roomId]: text
+    }))
+  }
+  const { relationsByEmployee, changeRelation } = useContext(RelationContext)
+  const [toneLevelsByRoom, setToneLevelsByRoom] = useState({})
+
+  const changeToneLevel = (level) => {
+    setToneLevelsByRoom((prev) => ({
+      ...prev,
+      [selectedEmployee.Id]: level
+    }))
+  }
+
+
+
+  const addMessage = (newMessage) => {
+    setMessagesByRoom((prev) => ({
+      ...prev,
+      [roomId]: [...(prev[roomId] ?? []), newMessage]
+    }))
+  }
+  const applyRoomInvite = (selectedIds, maxMembers) => {
+    if (!selectedRoom) return
+
+    const previousIds = selectedRoom.memberIds ?? [selectedRoom.employee.id]
+    const memberIds = [...new Set([...previousIds, ...selectedIds])]
+
+    if (!Number.isSafeInteger(maxMembers) || memberIds.length + 1 > maxMembers) return
+
+    if (selectedRoom.type === 'group') {
+      setRooms((prev) => prev.map((room) =>
+        room.id === selectedRoom.id ? { ...room, memberIds, maxMembers } : room
+      ))
+      return
+    }
+
+    if (memberIds.length === previousIds.length) return
+
+    const group = {
+      id: crypto.randomUUID(),
+      type: 'group',
+      name: `${selectedRoom.employee.name}님의 단체방`,
+      memberIds,
+      maxMembers,
+    }
+
+    setRooms((prev) => [group, ...prev])
+    setRoomId(group.id)
+  }
+  const openEmployeeChat = (employee) => {
+    const existingRoom = rooms.find((room) => room.type !== 'group' && room.employee?.id === employee.id)
+
+    if (existingRoom) {
+      setRooms((prev) => [
+        existingRoom,
+        ...prev.filter((room) => room.id !== existingRoom.id),
+      ])
+      setRoomId(existingRoom.id)
+    } else {
+      const newRoom = {
+        id: crypto.randomUUID(),
+        employee,
+      }
+      if (import.meta.env.DEV) {
+        const incomingMessage = {
+          id: crypto.randomUUID(),
+          sender: 'other',
+          text: '오늘 회의가 몇 시에 시작하나요?',
+          time: new Date().toLocaleTimeString('ko-KR', {
+            hour: 'numeric',
+            minute: '2-digit',
+          }),
+        }
+
+        setMessagesByRoom((prev) => ({
+          ...prev,
+          [newRoom.id]: [incomingMessage],
+        }))
+      }
+      setRooms((prev) => [newRoom, ...prev])
+      setRoomId(newRoom.id)
+    }
+
+    setPage('chat')
+
+  }
+  const [policy, setPolicy] = useState({
+    company: '엔조이탑',
+    companyType: '일반기업',
+    defaultTone: '해요체',
+    approval: '관리자 승인',
+  })
+  const [requests, setRequests] = useState([])
+
+  const addSignupRequest = (applicant) => {
+    const status = policy.approval === '자동 승인' ? '승인' : '대기'
+    const request = {
+      ...applicant,
+      id: crypto.randomUUID(),
+      createdAt: new Date().toISOString(),
+      status,
+    }
+    setRequests((prev) => [request, ...prev])
+    return status
+  }
+
+  const reviewRequest = (id, status) => {
+    if (!demoUser.isAdmin) return
+    setRequests((prev) => prev.map((item) =>
+      item.id === id && item.status === '대기' ? { ...item, status } : item
+    ))
+  }
+  if (page === 'home') {
+    return (
+      <Home
+        onEnterOrganization={(code) => {
+          setOrganizationCode(code)
+          setPage('login')
+        }}
+        onGoSignup={() => setPage('signup')}
+      />
+    )
+  }
+
+  if (page === 'login') {
+    return (
+      <Login
+        organizationCode={organizationCode}
+        onGoHome={() => setPage('home')}
+        onGoSignup={() => setPage('signup')}
+        onLogin={() => setPage('chat')}
+      />
+    )
+  }
+
+  if (page === 'signup') {
+    return (
+      <Signup
+        onGoHome={() => setPage('home')}
+        onGoLogin={() => setPage(organizationCode ? 'login' : 'home')}
+        onRequestSignup={addSignupRequest}
+      />
+    )
+  }
+
+  const menus = [
+    { id: 'chat', label: '채팅' },
+    { id: 'board', label: '게시판' },
+    { id: 'employees', label: '조직도' },
+    { id: 'settings', label: '관계 설정' },
+  ]
+  return (
+    <main className="workfit-shell">
+      <nav className="workfit-nav" aria-label="워크스페이스 메뉴">
+        <strong>work-fit</strong>
+
+        {menus.map((menu) => (
+          <button
+            key={menu.id}
+            type="button"
+            aria-pressed={page === menu.id}
+            onClick={() => setPage(menu.id)}
+          >
+            {menu.label}
+          </button>
+        ))}
+        <button
+          type="button"
+          className="sidebar-account"
+          aria-label={`${demoUser.name} 내 프로필 열기`}
+          aria-pressed={page === 'more' || page === 'admin'}
+          onClick={() => setPage('more')}
+        >
+          <span className="account-avatar">{demoUser.name.slice(0, 1)}</span>
+          <span>
+            <strong>{demoUser.name}</strong>
+            <small>{demoUser.department} · {demoUser.position}</small>
+            <small className="account-online">● 온라인</small>
+          </span>
+        </button>
+      </nav>
+      {page === 'board' ? (
+        <Board />
+      ) : page === 'more' || page === 'admin' ? (
+        <AccountPanel
+          key={page}
+          page={page}
+          setPage={setPage}
+          user={demoUser}
+          policy={policy}
+          onSavePolicy={setPolicy}
+          requests={requests}
+          onReview={reviewRequest}
+          onLogout={() => {
+            setOrganizationCode('')
+            setRoomId(null)
+            setProfileEmployee(null)
+            setPage('home')
+          }}
+        />
+      ) : (
+        <>
+          <aside className="workfit-list">
+            {page === 'chat' ? (
+              <>
+                <h2>채팅</h2>
+
+                {rooms.length === 0 && (
+                  <button type="button" onClick={() => setPage('employees')}>
+                    조직도에서 첫 대화 시작하기
+                  </button>
+                )}
+
+                {rooms.map(({ id, employee, name }) => {
+                  const messages = messagesByRoom[id] ?? []
+                  const lastMessage = messages[messages.length - 1]
+                  const draft = draftsByRoom[id]?.trim()
+
+                  return (
+                    <button
+                      className="room-row"
+                      key={id}
+                      type="button"
+                      aria-pressed={roomId === id}
+                      onClick={() => setRoomId(id)}
+                    >
+                      <strong>{name ?? employee?.name}</strong>
+                      <small>
+                        {draft ? `작성 중 · ${draft}` : lastMessage?.text || '새 대화'}
+                      </small>
+                    </button>
+                  )
+                })}
+              </>
+            ) : (
+              <EmployeeList
+                onGoHome={() => setPage('home')}
+                onSelectEmployee={setProfileEmployee}
+                selectedEmployee={profileEmployee}
+                rooms={rooms}
+                draftsByRoom={draftsByRoom}
+                recentEmployees={rooms.filter((room) => room.employee).slice(0, 4).map((room) => room.employee)}
+              />
+            )}
+          </aside>
+
+          <section className="workfit-detail" aria-label="상세 화면">
+            {page === 'chat' && (
+              selectedRoom ? (
+                <Chat
+                  key={roomId}
+                  room={selectedRoom}
+                  onApplyInvite={applyRoomInvite}
+                  notice={noticesByRoom[roomId] ?? ''}
+                  canManageNotice={demoUser.isAdmin}
+                  onSaveNotice={saveRoomNotice}
+                  onRemoveNotice={removeRoomNotice}
+                  toneEnabled={toneEnabledByRoom[roomId] ?? true}
+                  onToggleTone={toggleRoomTone}
+                  employee={selectedEmployee}
+                  messages={messagesByRoom[roomId] ?? []}
+                  onSendMessage={addMessage}
+                  toneLevel={toneLevelsByRoom[selectedEmployee?.id] ?? '균형'}
+                  inputText={draftsByRoom[roomId] ?? ''}
+                  onDraftChange={changeDraft}
+                />
+              ) : (
+                <p className="workfit-empty">대화방을 선택해 주세요.</p>
+              )
+            )}
+
+            {page !== 'chat' && (
+              profileEmployee ? (
+                <article className="employee-profile">
+                  <button
+                    type="button"
+                    className="profile-close"
+                    aria-label="직원 프로필 닫기"
+                    onClick={() => setProfileEmployee(null)}
+                  >
+                    ×
+                  </button>
+                  <div className="profile-avatar">{profileEmployee.name.slice(0, 1)}</div>
+                  <h2>{profileEmployee.name}</h2>
+                  <p>{profileEmployee.department} · {profileEmployee.position}</p>
+
+                  {page === 'employees' && (
+                    <dl>
+                      <dt>이메일</dt><dd>{profileEmployee.email || '미등록'}</dd>
+                      <dt>연락처</dt><dd>{profileEmployee.loginId || '미등록'}</dd>
+                    </dl>
+                  )}
+
+                  <label htmlFor="profileRelation">이 사람과 나의 관계</label>
+                  <select
+                    id="profileRelation"
+                    value={relationsByEmployee[profileEmployee.id] ?? ''}
+                    onChange={(e) => changeRelation(profileEmployee.id, e.target.value)}
+
+                  >
+                    <option value="" disabled>관계를 선택하세요</option>
+                    {['상사', '동료', '후배'].map((item) => (
+                      <option key={item}>{item}</option>
+                    ))}
+                  </select>
+
+                  <label htmlFor="profileTone">말투 강도</label>
+                  <select
+                    id="profileTone"
+                    value={toneLevelsByRoom[profileEmployee.id] ?? '균형'}
+                    onChange={(e) => setToneLevelsByRoom({
+                      ...toneLevelsByRoom,
+                      [profileEmployee.id]: e.target.value,
+                    })}
+                  >
+                    {['격식 강조', '균형', '부드럽게'].map((item) => (
+                      <option key={item}>{item}</option>
+                    ))}
+                  </select>
+
+                  <button type="button" onClick={() => openEmployeeChat(profileEmployee)}>
+                    1:1 대화 시작
+                  </button>
+                </article>
+              ) : (
+                <p className="workfit-empty">목록에서 직원을 선택해 주세요.</p>
+              )
+            )}
+          </section>
+        </>
+      )}
+    </main>
+  )
+}
+
+
+
+export default App
