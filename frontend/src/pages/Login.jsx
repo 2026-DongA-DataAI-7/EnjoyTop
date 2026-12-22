@@ -8,7 +8,7 @@ const Login = ({ organizationCode, onGoHome, onGoSignup, onLogin }) => {
     const [showPassword, setShowPassword] = useState(false)
     const [loginError, setLoginError] = useState('')
 
-    const handleLogin = (e) => {
+    const handleLogin = async (e) => {
         e.preventDefault()
         if (loginId.trim() === '') {
             setLoginError('아이디를 입력해 주세요.')
@@ -18,15 +18,26 @@ const Login = ({ organizationCode, onGoHome, onGoSignup, onLogin }) => {
             setLoginError('비밀번호를 입력해 주세요.')
             return
         }
-        if (loginId.trim() !== 'enjoy' || password !== '1234') {
-            setLoginError('아이디 또는 비밀번호가 올바르지 않습니다.')
-            return
-        }
-        setLoginError('')
-        onLogin()
-    }
-    return (
 
+        try {
+            // Node 서버로 로그인 정보 전송
+            const response = await fetch('http://localhost:3000/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ loginId, password }),
+            })
+            const data = await response.json()
+            if (!response.ok) throw new Error(data.message)
+
+            setLoginError('')
+            onLogin(data.user)
+        } catch (err) {
+            setLoginError(err.message || '아이디 또는 비밀번호가 올바르지 않습니다.')
+        }
+    }
+
+    return (
         <main className='auth-card'>
             <h1>로그인</h1>
             {organizationCode && <p>{organizationCode} 워크스페이스</p>}
@@ -42,8 +53,7 @@ const Login = ({ organizationCode, onGoHome, onGoSignup, onLogin }) => {
                         if (loginError === '아이디를 입력해 주세요.' && e.target.value.trim() !== '') {
                             setLoginError('')
                         }
-                    }
-                    } />
+                    }} />
                 <div>
                     <label htmlFor="password">비밀번호</label>
                     <input id="password" type={showPassword ? 'text' : 'password'}

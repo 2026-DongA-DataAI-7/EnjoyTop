@@ -124,6 +124,23 @@ const RoomMembers = ({
                   </button>
                 )}
 
+                {/* 방장 넘기기 */}
+                {actions.transfer && (
+                  <button
+                    type="button"
+                    className="members-permission"
+                    aria-label={`${name}님에게 방장 넘기기`}
+                    onClick={() => {
+                      if (window.confirm(
+                        `${name}님에게 방장을 넘기면 나는 일반 참여자가 돼요. 계속할까요?`
+                      )) {
+                        onMemberAction(userId, 'transfer')
+                      }
+                    }}
+                  >
+                    방장 넘기기
+                  </button>
+                )}
                 {/* 강제 퇴장 */}
                 {actions.remove && (
                   <button
@@ -140,7 +157,22 @@ const RoomMembers = ({
             )
           })}
         </ul>
-
+        {/* 채팅방 나가기 */}
+        {room.ownerId === currentUser.id && room.members.length > 1 ? (
+          <p>나가려면 먼저 다른 참여자에게 방장을 넘겨주세요.</p>
+        ) : (
+          <button
+            type="button"
+            className="members-remove"
+            onClick={() => {
+              if (window.confirm('이 단체방에서 나갈까요?')) {
+                onMemberAction(currentUser.id, 'leave')
+              }
+            }}
+          >
+            채팅방 나가기
+          </button>
+        )}
       </dialog>
     </>
   )

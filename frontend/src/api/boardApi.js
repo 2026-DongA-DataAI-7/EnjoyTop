@@ -1,0 +1,110 @@
+// 주소를 지정하면 서버만 사용해요. 서버 오류가 나도 로컬에 따로 저장하지 않아요.
+const endpoint = (import.meta.env.VITE_BOARD_API_URL || '').trim().replace(/\/+$/, '')
+const isLocalBoard = !endpoint
+
+const request = async (path = '', method = 'GET', body) => {
+  const response = await fetch(endpoint + path, {
+    method,
+    credentials: 'include',
+    cache: 'no-store',
+    headers: {
+      'X-Workfit-Board': '1',
+      ...(body ? { 'Content-Type': 'application/json' } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  })
+  if (response.status === 204) return
+  const data = await response.json().catch(() => null)
+  if (!response.ok) throw new Error(data?.message || '요청을 처리하지 못했어요.')
+  if (data == null) throw new Error('게시판 API 주소와 응답을 확인해 주세요.')
+  return data
+}
+
+const serverBoard = {
+  list: () => request(),
+  read: (id) => request('/' + id),
+  create: (draft) => request('', 'POST', draft),
+  update: (post, draft) => request('/' + post.id, 'PUT', { ...draft, version: post.version }),
+  remove: (post) => request('/' + post.id, 'DELETE', { version: post.version }),
+}
+
+// 개발용 IndexedDB. 한 브라우저에서도 조직 코드별로 글을 구분해요.
+const resultOf = (operation) => new Promise((resolve, reject) => {
+  operation.onsuccess = () => resolve(operation.result)
+  operation.onerror = () => reject(operation.error)
+})
+
+const openStore = async (code, mode, operation) => {
+  if (!code) throw new Error('먼저 조직에 로그인해 주세요.')
+  if (!window.indexedDB) throw new Error('브라우저의 사이트 데이터 저장을 허용해 주세요.')
+
+  const opening = window.indexedDB.open('workfit.board.' + code, 1)
+  opening.onupgradeneeded = () => {
+    opening.result.createObjectStore('posts', { keyPath: 'id', autoIncrement: true })
+  }
+
+  const db = await resultOf(opening)
+  try {
+    const tx = db.transaction('posts', mode)
+    const committed = new Promise((resolve, reject) => {
+      tx.oncomplete = () => resolve()
+      tx.onabort = () => reject(tx.error || new Error('글을 저장하지 못했어요.'))
+    })
+    const [result] = await Promise.all([operation(tx.objectStore('posts')), committed])
+    return result
+  } finally {
+    db.close()
+  }
+}
+
+const localBoard = (code, user) => {
+  const withStore = (mode, operation) => openStore(code, mode, operation)
+  const present = (post) => ({ ...post, canManage: post.authorId === user.id })
+
+  const find = async (store, id) => {
+    const post = await resultOf(store.get(id))
+    if (!post) throw new Error('이미 삭제된 글이에요. 목록을 새로고침해 주세요.')
+    return post
+  }
+
+  const change = (selected, draft) => withStore('readwrite', async (store) => {
+    const post = await find(store, selected.id)
+    if (post.authorId !== user.id) throw new Error('작성자만 변경할 수 있어요.')
+    if (post.version !== selected.version) {
+      throw new Error('다른 창에서 수정한 글이에요. 목록에서 다시 열어 주세요.')
+    }
+    if (!draft) {
+      await resultOf(store.delete(post.id))
+      return
+    }
+    const next = {
+      ...post, title: draft.title, content: draft.content,
+      updatedAt: new Date().toISOString(), version: post.version + 1,
+    }
+    await resultOf(store.put(next))
+    return present(next)
+  })
+
+  return {
+    list: () => withStore('readonly', async (store) => {
+      const posts = await resultOf(store.getAll())
+      return posts.reverse().map(present)
+    }),
+    read: (id) => withStore('readonly', async (store) => present(await find(store, id))),
+    create: (draft) => withStore('readwrite', async (store) => {
+      const post = {
+        title: draft.title, content: draft.content,
+        authorId: user.id, authorName: user.name,
+        createdAt: new Date().toISOString(), updatedAt: null, version: 1,
+      }
+      const id = await resultOf(store.add(post))
+      return present({ ...post, id })
+    }),
+    update: (post, draft) => change(post, draft),
+    remove: (post) => change(post, null),
+  }
+}
+
+const createBoardApi = (code, user) => isLocalBoard ? localBoard(code, user) : serverBoard
+
+export { createBoardApi, isLocalBoard }

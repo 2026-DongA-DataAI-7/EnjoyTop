@@ -37,6 +37,7 @@ const getMemberActions = (room, myId, targetId) => {
   const canManage = myRole === 'owner' && isOtherMember
 
   return {
+    transfer: canManage,
     grant: canManage && targetRole === 'member',
     revoke: canManage && targetRole === 'manager',
     remove: canManage ||
@@ -49,6 +50,18 @@ const changeRoomMember = (room, myId, targetId, action) => {
   const allowed = getMemberActions(room, myId, targetId)
 
   if (allowed[action] !== true) return room
+  // 방장 변경
+  if (action === 'transfer') {
+    return {
+      ...room,
+      ownerId: targetId,
+      members: room.members.map((member) =>
+        member.userId === myId || member.userId === targetId
+          ? { ...member, rmPermission: false }
+          : member
+      ),
+    }
+  }
 
   // 강제 퇴장
   if (action === 'remove') {
