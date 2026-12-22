@@ -68,9 +68,9 @@ const EmployeeList = ({
     }
 
     return (
-        <section className="org-panel directory" aria-label="조직도">
+        <section className="org-panel directory" aria-label="임직원조회">
             <header className="directory-header">
-                <h1>조직도</h1>
+                <h1>임직원조회</h1>
                 <input
                     type="search"
                     aria-label="이름, 부서, 직급 검색"
@@ -80,7 +80,7 @@ const EmployeeList = ({
                 />
             </header>
 
-            <div className="directory-tabs" role="group" aria-label="조직도 보기">
+            <div className="directory-tabs" role="group" aria-label="임직원조회 보기">
                 {tabs.map((item) => (
                     <button
                         key={item}

@@ -53,7 +53,7 @@ const PostForm = ({ post, busy, onSave, onCancel }) => {
   )
 }
 
-const CommentForm = ({ initial = '', onSave, onCancel, busy }) => {
+const CommentForm = ({ initial = '', hint = '댓글을 입력하세요', onSave, onCancel, busy }) => {
   const [value, setValue] = useState(initial)
   return (
     <form className="comment-form" onSubmit={async (event) => {
@@ -61,7 +61,7 @@ const CommentForm = ({ initial = '', onSave, onCancel, busy }) => {
       if (!busy && value.trim() && await onSave(value.trim())) setValue('')
     }}>
       <textarea rows={2} aria-label={onCancel ? '댓글 수정' : '새 댓글'} maxLength={500}
-        placeholder="댓글을 입력하세요" value={value} disabled={busy}
+        placeholder={hint} value={value} disabled={busy}
         onChange={(event) => setValue(event.target.value)} />
       <div>
         <small>{value.length} / 500</small>
@@ -74,7 +74,7 @@ const CommentForm = ({ initial = '', onSave, onCancel, busy }) => {
   )
 }
 
-const Comments = ({ post, api, onUpdate }) => {
+const Comments = ({ post, api, onUpdate, hint }) => {
   const [editing, setEditing] = useState(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -128,16 +128,20 @@ const Comments = ({ post, api, onUpdate }) => {
         </div>
       ))}
       {error && <p role="alert">{error}</p>}
-      <CommentForm busy={saving} onSave={(text) => save(() => api.addComment(post.id, text))} />
+      <CommentForm hint={hint} busy={saving} onSave={(text) => save(() => api.addComment(post.id, text))} />
     </section>
   )
 }
 
-const Board = ({ currentUser, organizationCode }) => {
+const Board = ({ currentUser, organizationCode, section = 'board', sectionTitle = '게시판' }) => {
   const api = useMemo(
-    () => createBoardApi(organizationCode, currentUser),
-    [organizationCode, currentUser]
+    () => createBoardApi(organizationCode, currentUser, section),
+    [organizationCode, currentUser, section]
   )
+  const commentHint = {
+    celebrations: '축하의 마음을 댓글로 남겨 주세요.',
+    condolences: '위로의 마음을 댓글로 남겨 주세요.',
+  }[section]
   const [expanded, setExpanded] = useState(null)
   const updatePost = (updated) => {
     setPosts((prev) => prev.map((item) => item.id === updated.id ? updated : item))
@@ -233,7 +237,7 @@ const Board = ({ currentUser, organizationCode }) => {
   const pageCount = Math.max(1, Math.ceil(matches.length / pageSize))
   const currentPage = Math.min(page, pageCount)
   const start = (currentPage - 1) * pageSize
-  const titles = { list: '게시판', detail: '게시글', create: '글쓰기', edit: '글 수정' }
+  const titles = { list: sectionTitle, detail: '게시글', create: '글쓰기', edit: '글 수정' }
 
   return (
     <section className="board-page" aria-labelledby="boardTitle">
@@ -302,9 +306,9 @@ const Board = ({ currentUser, organizationCode }) => {
                         <button className="post-title" type="button" disabled={busy}
                           onClick={() => openPost(post.id)}>{post.title}</button>
                         <button type="button" className="comment-toggle" aria-expanded={expanded === post.id}
-                          aria-label={post.title + ' 댓글 ' + (post.comments?.length ?? 0) + '개'}
+                          aria-label={post.title + (commentHint && !post.comments?.length ? ' 댓글 쓰기' : ' 댓글 ' + (post.comments?.length ?? 0) + '개')}
                           disabled={busy} onClick={() => setExpanded(expanded === post.id ? null : post.id)}>
-                          댓글 {post.comments?.length ?? 0}
+                          {commentHint && !post.comments?.length ? '댓글 쓰기' : '댓글 ' + (post.comments?.length ?? 0)}
                         </button>
                         <span className="board-author">{post.authorName}</span>
                         <time dateTime={post.createdAt}>{dateText(post.createdAt)}</time>
@@ -322,7 +326,7 @@ const Board = ({ currentUser, organizationCode }) => {
                           )}
                         </div>
                       </div>
-                      {expanded === post.id && <Comments post={post} api={api} onUpdate={updatePost} />}
+                      {expanded === post.id && <Comments hint={commentHint} post={post} api={api} onUpdate={updatePost} />}
                     </li>
                   ))}
                 </ul>
@@ -365,7 +369,7 @@ const Board = ({ currentUser, organizationCode }) => {
                 </>
               )}
             </div>
-            <Comments post={selected} api={api} onUpdate={updatePost} />
+            <Comments hint={commentHint} post={selected} api={api} onUpdate={updatePost} />
           </article>
         )}
       <dialog ref={deleteDialog} className="board-confirm" aria-labelledby="deleteTitle">

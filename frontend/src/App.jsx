@@ -30,6 +30,7 @@ import {
 function App() {
   const [loginUser, setLoginUser] = useState(null)
 
+  const [boardsOpen, setBoardsOpen] = useState(false)
   const [page, setPage] = useState('home')
   const [organizationCode, setOrganizationCode] = useState('')
   const [rooms, setRooms] = useState([])
@@ -389,25 +390,46 @@ function App() {
 
   const menus = [
     { id: 'chat', label: '채팅' },
-    { id: 'employees', label: '조직도' },
+    { id: 'employees', label: '임직원조회' },
     { id: 'schedule', label: '일정 관리' },
-    { id: 'board', label: '게시판' }
-   
+    { id: 'boardToggle', label: '게시판' },
+    { id: 'board', label: '일반게시판', board: true, child: true },
+    { id: 'celebrations', label: '경사/희사', board: true, child: true },
+    { id: 'condolences', label: '조사/애사', board: true, child: true },
+    { id: 'manual', label: '업무매뉴얼', planned: true },
+    { id: 'approval', label: '전자결재', planned: true }
   ]
+  const activeMenu = menus.find((menu) => menu.id === page)
 
   return (
-    <main className={menus.some((menu) => menu.id === page) ? "workfit-shell workspace" : "workfit-shell"} data-page={page}>
+    <main className={activeMenu ? "workfit-shell workspace" : "workfit-shell"} data-page={page}>
       <nav className="workfit-nav" aria-label="워크스페이스 메뉴">
         <strong>work-fit</strong>
 
-        {menus.map((menu) => (
+        {menus.filter((menu) => !menu.child || boardsOpen).map((menu) => menu.id === 'boardToggle' ? (
           <button
             key={menu.id}
+            type="button"
+            className="board-toggle"
+            aria-expanded={boardsOpen}
+            data-current={Boolean(activeMenu?.board)}
+            onClick={() => setBoardsOpen((open) => !open)}
+          >
+            {menu.label}
+            <span aria-hidden="true" />
+          </button>
+        ) : (
+          <button
+            key={menu.id}
+            className={menu.child ? 'board-child' : menu.planned ? 'menu-planned' : undefined}
+            aria-label={menu.child ? '게시판 하위 메뉴 ' + menu.label : undefined}
+            disabled={menu.planned}
             type="button"
             aria-pressed={page === menu.id}
             onClick={() => menu.id === 'schedule' ? openSchedule(null) : setPage(menu.id)}
           >
             {menu.label}
+            {menu.planned && <small>(추후 업데이트)</small>}
           </button>
         ))}
 
@@ -429,8 +451,11 @@ function App() {
 
       {page === 'schedule' ? (
         <Schedule initialDate={calendarDate} key={loginUser.companyId + '-' + loginUser.id} user={loginUser} />
-      ) : page === 'board' ? (
+      ) : activeMenu?.board ? (
         <Board
+          key={page}
+          section={page}
+          sectionTitle={activeMenu.label}
           currentUser={loginUser}
           organizationCode={organizationCode}
         />
@@ -452,6 +477,7 @@ function App() {
           requests={requests}
           onReview={reviewRequest}
           onLogout={() => {
+            setBoardsOpen(false)
             setRelationsByEmployee({})
             setToneLevelsByRoom({})
             setCalendarDate(null)
@@ -472,7 +498,7 @@ function App() {
 
                 {rooms.length === 0 && (
                   <button type="button" onClick={() => setPage('employees')}>
-                    조직도에서 첫 대화 시작하기
+                    임직원조회에서 첫 대화 시작하기
                   </button>
                 )}
 

@@ -739,3 +739,79 @@
   opacity: 0.55;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
+
+/* Keep the chat mounted so its scroll position and draft survive. */
+#root .chat-window:has(> .invite-view) {
+  position: relative;
+  overflow: hidden;
+  background: var(--wf-paper, white);
+}
+#root .chat-window:has(> .invite-view) > :not(.invite-view) {
+  visibility: hidden;
+}
+#root .chat-window > .invite-view {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--wf-paper, white);
+  text-align: left;
+}
+#root .invite-view .invite-panel {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  margin: 0;
+  padding: clamp(16px, 4vw, 24px);
+  border: none;
+  box-shadow: none;
+}
+.invite-view .invite-header { padding-right: 38px; }
+.invite-view .invite-member-list { max-height: none; padding: 3px; }
+#root .invite-view .invite-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  font-size: 22px;
+  cursor: pointer;
+}
+.invite-view .member-card:focus-within { outline: 2px solid #7555ca; }
+
+.invite-filters, .invite-results, .invite-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.invite-filters :is(input, select) {
+  box-sizing: border-box;
+  min-width: 0;
+  height: 40px;
+  border: 1px solid #d9d6eb;
+  border-radius: 11px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 13px;
+}
+.invite-filters input { flex: 2 1 175px; }
+.invite-filters select { flex: 1 1 110px; }
+.invite-results { justify-content: space-between; font-size: 12px; color: #57506d; }
+.invite-results button, .invite-chips button {
+  border: 0;
+  padding: 6px 10px;
+  border-radius: 16px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+#root .invite-chips button { background: var(--wf-active); color: #423b7c; }
+.invite-results button:disabled { cursor: default; }

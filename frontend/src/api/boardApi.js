@@ -21,15 +21,18 @@ const request = async (path = '', method = 'GET', body) => {
 }
 
 // 서버 모드에서는 댓글 변경 후 comments가 포함된 게시글 전체를 반환해요.
-const serverBoard = {
-  addComment: (id, content) => request('/' + id + '/comments', 'POST', { content }),
-  editComment: (id, cid, content) => request('/' + id + '/comments/' + cid, 'PUT', { content }),
-  removeComment: (id, cid) => request('/' + id + '/comments/' + cid, 'DELETE'),
-  list: () => request(),
-  read: (id) => request('/' + id),
-  create: (draft) => request('', 'POST', draft),
-  update: (post, draft) => request('/' + post.id, 'PUT', { ...draft, version: post.version }),
-  remove: (post) => request('/' + post.id, 'DELETE', { version: post.version }),
+const serverBoard = (prefix) => {
+  const call = (path = '', ...args) => request(prefix + path, ...args)
+  return {
+    addComment: (id, content) => call('/' + id + '/comments', 'POST', { content }),
+    editComment: (id, cid, content) => call('/' + id + '/comments/' + cid, 'PUT', { content }),
+    removeComment: (id, cid) => call('/' + id + '/comments/' + cid, 'DELETE'),
+    list: () => call(),
+    read: (id) => call('/' + id),
+    create: (draft) => call('', 'POST', draft),
+    update: (post, draft) => call('/' + post.id, 'PUT', { ...draft, version: post.version }),
+    remove: (post) => call('/' + post.id, 'DELETE', { version: post.version }),
+  }
 }
 
 // 개발용 IndexedDB. 한 브라우저에서도 조직 코드별로 글을 구분해요.
@@ -139,6 +142,10 @@ const localBoard = (code, user) => {
   }
 }
 
-const createBoardApi = (code, user) => isLocalBoard ? localBoard(code, user) : serverBoard
+const createBoardApi = (code, user, section = 'board') => {
+  if (!['board', 'celebrations', 'condolences'].includes(section)) throw new Error('잘못된 게시판입니다.')
+  if (!isLocalBoard) return serverBoard(section === 'board' ? '' : '/sections/' + section)
+  return localBoard(!code || section === 'board' ? code : section + ':' + code, user)
+}
 
 export { createBoardApi, isLocalBoard }

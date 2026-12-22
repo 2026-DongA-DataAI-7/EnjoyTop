@@ -168,7 +168,7 @@ const Chat = ({
             onDrop={(e) => {
                 if (!e.dataTransfer.types.includes('Files')) return
                 e.preventDefault()
-                pickFiles(e.dataTransfer.files)
+                if (!inviteOpen) pickFiles(e.dataTransfer.files)
             }}
         >
             <header className="chat-header">
