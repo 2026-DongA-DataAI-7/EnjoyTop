@@ -1,0 +1,115 @@
+/* Workfit pastel theme. Keep sizing, scrolling and layout in page styles. */
+:root {
+  color-scheme: light;
+  --text: #514f69;
+  --text-h: #282947;
+  --border: #e3e2f3;
+  --bg: #f6f6ff;
+  --accent: #6050b8;
+  --wf-sky: radial-gradient(ellipse at 95% 5%, #dbf7f4, transparent 46%),
+    radial-gradient(ellipse at 8% 98%, #fce7f0, transparent 48%),
+    linear-gradient(125deg, #eeebff, #f7f9ff);
+  --wf-paper: linear-gradient(135deg, #fff 40%, #faf9ff);
+  --wf-soft: linear-gradient(115deg, #f2edff, #e8f5ff);
+  --wf-active: linear-gradient(110deg, #e1d9ff, #d7eefc 70%, #d9f6ef);
+  --wf-action: linear-gradient(115deg, #7351c3, #4564be);
+  --wf-shadow: 0 7px 24px #4d427810;
+}
+body, #root, #root:has(.home-page), #root :where(.workfit-shell,.signup-page,.auth-page,.board-page,.schedule,.account-area,.workfit-empty) {
+  background: var(--wf-sky);
+}
+#root :where(.workfit-nav,.workfit-list,.org-panel,.directory-header,.chat-header,.chat-compose,.food-tools,.food-tools dialog,.room-notice-bar) {
+  background: linear-gradient(150deg,#fff,#f5f4ff);
+  border-color: var(--border);
+}
+#root :where(.auth-card,.signup-card,.board-card,.sc-card,.account-card,.employee-profile,.invite-panel,.relation-modal,.message-dialog,.board-confirm,.message-menu,dialog) {
+  background: var(--wf-paper);
+  border-color: var(--border);
+  box-shadow: var(--wf-shadow);
+}
+#root dialog::backdrop { background: #31294652; }
+#root :where(h1,h2,h3,.workfit-nav > strong) { color: #333257; }
+#root :where(.sc-month,.board-columns,.directory-tabs,.post-comments,.attachment-card,.chat-date,.food-row) {
+  background: var(--wf-soft);
+  color: #45416a;
+  border-color: var(--border);
+}
+#root :where(.tone-preview,.room-notice) {
+  background: linear-gradient(110deg,#fff4d8,#ffecef);
+  border-color: #f3ddcf;
+  color: #67413c;
+}
+#root :where(input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=color],[type=hidden]),textarea,select) {
+  color: #34304e;
+  background-color: #fcfbff;
+  border-color: #d9d6eb;
+  caret-color: #6947c1;
+}
+#root :where(input,textarea)::placeholder { color: #76748c; }
+#root input { accent-color: #6953bf; }
+#root :is(button,input,textarea,select,a):focus-visible {
+  outline: 2px solid #7555ca;
+  outline-offset: 2px;
+}
+#root button {
+  background: var(--wf-soft);
+  color: #494273;
+  border-color: #dfdaf5;
+}
+#root :where(.workfit-nav button,.account-links button,.room-row,.directory-row,.member-card,.sc-day,.board-row,.post-title,.message-tools button,.auth-links button,.signup-footer button,.comment-meta button) {
+  background: transparent;
+}
+#root :where(.workfit-nav .sidebar-account,.sc-agenda button,.board-row:hover,.directory-row:hover,.room-row:hover) {
+  background: var(--wf-soft);
+}
+#root :where(button[aria-pressed=true],button[aria-expanded=true],button.active,.member-card[data-selected=true],.sc-day[aria-pressed=true]) {
+  background: var(--wf-active);
+  color: #403585;
+  border-color: #c6bcee;
+  box-shadow: inset 0 0 0 1px #9685d344;
+}
+#root :where(.workfit-nav > strong)::before,
+#root :where(.account-avatar,.profile-avatar,.room-avatar,.directory-avatar,.member-avatar,.members-avatar,.sc-day[aria-current] span,.lux-btn-cobalt,.lux-btn-obsidian,button[type=submit],.primary-button,.board-primary,.sc-primary,.account-primary,.btn-create,.message-buttons .save,.employee-profile button,.comment-form button,.approval-actions button:first-child) {
+  background: var(--wf-action);
+  border-color: transparent;
+  color: white;
+  box-shadow: 0 3px 9px #5144ac24;
+}
+#root :where(.room-avatar.is-group,.food-open,.sc-day em,.home-brand) {
+  background: linear-gradient(110deg,#ccf2e9,#dceffc);
+  color: #205a60;
+  border-color: #bde2de;
+}
+#root :where(.board-danger,.sc-delete,.message-buttons .remove,.message-menu button:last-child,.approval-actions button:last-child,button[aria-label*="삭제"]) {
+  background: linear-gradient(115deg,#ffe4ec,#ffede3);
+  color: #992d50;
+  border-color: #f5cad5;
+}
+#root :where(.chat-bubble) {
+  background: var(--wf-paper);
+  border-color: #e1def4;
+  color: #292943;
+  box-shadow: var(--wf-shadow);
+}
+#root :where(.chat-bubble.me,.chat-message.me .chat-bubble) {
+  background: var(--wf-active);
+  color: #292552;
+  border-color: #c9c4ed;
+}
+#root .chat-bubble a { color: #49329e; }
+#root button:disabled {
+  background: #ebeaf3;
+  color: #777589;
+  box-shadow: none;
+}
+@media (hover:hover) {
+  #root button:enabled:hover { filter: brightness(.96) saturate(1.12); }
+  #root :where(.workfit-nav,.account-links,.sc-grid) button:not([aria-pressed=true]):hover { background: var(--wf-soft); }
+}
+#root button:enabled:active { filter: brightness(.91); }
+@media (prefers-reduced-motion:no-preference) {
+  #root button { transition: filter .16s ease, box-shadow .16s ease, border-color .16s ease; }
+}
+#root .sc-grid > :nth-child(7n+1) { color: #ad3557; }
+#root .sc-grid > :nth-child(7n) { color: #3659b3; }
+#root .sc-grid .sc-day[aria-pressed=true] { box-shadow: inset 0 0 0 2px #8370c8; }

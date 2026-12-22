@@ -193,11 +193,13 @@ const Board = ({ currentUser, organizationCode }) => {
     setNotice('최신 목록을 불러왔어요.')
   })
 
-  const openPost = (id) => run(async () => {
+  const [editFromList, setEditFromList] = useState(false)
+  const openPost = (id, editing = false) => run(async () => {
     const post = await api.read(id)
     setSelected(post)
     setPosts((prev) => prev.map((item) => item.id === id ? post : item))
-    moveTo('detail')
+    setEditFromList(editing && Boolean(post.canManage))
+    moveTo(editing && post.canManage ? 'edit' : 'detail')
   })
 
   const savePost = (draft) => run(async () => {
@@ -205,7 +207,7 @@ const Board = ({ currentUser, organizationCode }) => {
       const updated = await api.update(selected, draft)
       setPosts((prev) => prev.map((post) => post.id === updated.id ? updated : post))
       setSelected(updated)
-      moveTo('detail', '글을 수정했어요.')
+      moveTo(editFromList ? 'list' : 'detail', '글을 수정했어요.')
     } else {
       const created = await api.create(draft)
       setPosts((prev) => [created, ...prev])
@@ -216,6 +218,7 @@ const Board = ({ currentUser, organizationCode }) => {
   })
 
   const removePost = () => run(async () => {
+    if (!selected?.canManage) return
     deleteDialog.current.close()
     await api.remove(selected)
     setPosts((prev) => prev.filter((post) => post.id !== selected.id))
@@ -289,7 +292,7 @@ const Board = ({ currentUser, organizationCode }) => {
             ) : (
               <>
                 <div className="board-row board-columns" aria-hidden="true">
-                  <span>번호</span><span>제목</span><span>댓글</span><span>작성자</span><span>등록일</span>
+                  <span>번호</span><span>제목</span><span>댓글</span><span>작성자</span><span>등록일</span><span>관리</span>
                 </div>
                 <ul className="board-list">
                   {matches.slice(start, start + pageSize).map((post) => (
@@ -305,6 +308,19 @@ const Board = ({ currentUser, organizationCode }) => {
                         </button>
                         <span className="board-author">{post.authorName}</span>
                         <time dateTime={post.createdAt}>{dateText(post.createdAt)}</time>
+                        <div className="post-actions">
+                          {post.canManage && (
+                            <>
+                              <button type="button" disabled={busy} aria-label={post.title + ' 수정'}
+                                onClick={() => openPost(post.id, true)}>수정</button>
+                              <button type="button" className="board-danger" disabled={busy}
+                                aria-label={post.title + ' 삭제'} onClick={() => {
+                                  setSelected(post)
+                                  deleteDialog.current.showModal()
+                                }}>삭제</button>
+                            </>
+                          )}
+                        </div>
                       </div>
                       {expanded === post.id && <Comments post={post} api={api} onUpdate={updatePost} />}
                     </li>
@@ -326,7 +342,7 @@ const Board = ({ currentUser, organizationCode }) => {
 
         {(view === 'create' || view === 'edit') && (
           <PostForm post={selected} busy={busy} onSave={savePost}
-            onCancel={() => moveTo(view === 'edit' ? 'detail' : 'list')} />
+            onCancel={() => moveTo(view === 'edit' && !editFromList ? 'detail' : 'list')} />
         )}
 
         {view === 'detail' && selected && (
@@ -345,23 +361,22 @@ const Board = ({ currentUser, organizationCode }) => {
                   <button type="button" className="board-danger" disabled={busy}
                     onClick={() => deleteDialog.current.showModal()}>삭제</button>
                   <button type="button" className="board-primary" disabled={busy}
-                    onClick={() => moveTo('edit')}>수정</button>
+                    onClick={() => { setEditFromList(false); moveTo('edit') }}>수정</button>
                 </>
               )}
             </div>
-            {selected.canManage && (
-              <dialog ref={deleteDialog} className="board-confirm" aria-labelledby="deleteTitle">
-                <h2 id="deleteTitle">이 글을 삭제할까요?</h2>
-                <p>게시글과 댓글이 함께 삭제되며 복구할 수 없어요.</p>
-                <div className="board-actions">
-                  <button type="button" onClick={() => deleteDialog.current.close()}>취소</button>
-                  <button type="button" className="board-danger" onClick={removePost}>삭제하기</button>
-                </div>
-              </dialog>
-            )}
             <Comments post={selected} api={api} onUpdate={updatePost} />
           </article>
         )}
+      <dialog ref={deleteDialog} className="board-confirm" aria-labelledby="deleteTitle">
+          <h2 id="deleteTitle">이 글을 삭제할까요?</h2>
+          <strong>{selected?.title}</strong>
+          <p>게시글과 댓글이 함께 삭제되며 복구할 수 없어요.</p>
+          <div className="board-actions">
+            <button type="button" onClick={() => deleteDialog.current.close()}>취소</button>
+            <button type="button" className="board-danger" onClick={removePost}>삭제하기</button>
+          </div>
+        </dialog>
         {isLocalBoard && <p className="board-local">연습용 게시판 · 이 브라우저에만 저장돼요.</p>}
       </div>
     </section>

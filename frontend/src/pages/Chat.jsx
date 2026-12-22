@@ -4,6 +4,7 @@ import '../styles/Chat.css'
 import chatBgUrban from '../assets/chat-bg-urban.jpg'
 import RoomInvite from './RoomInvite'
 import RoomMembers from './RoomMember'
+import NearbyRestaurants from './NearbyRestaurants'
 import ChatMessage from './ChatMessage'
 import { AttachButton, ChatAttachments } from './ChatAttachments'
 import { prepareAttachments } from '../data/attachments'
@@ -176,8 +177,9 @@ const Chat = ({
                 </button>
                 <button
                     type="button"
-                    className="lux-btn lux-btn-soft"
-                    aria-pressed={listHidden}
+                    className="lux-btn lux-btn-soft chat-list-toggle"
+                    aria-controls="workspace-list"
+                    aria-expanded={!listHidden}
                     onClick={() => setListHidden((prev) => !prev)}
                 >
                     {listHidden ? '목록 열기' : '목록 닫기'}
@@ -355,6 +357,14 @@ const Chat = ({
             {fileError && <p className="attachment-error" role="alert">{fileError}</p>}
             <ChatAttachments items={pendingFiles} onRemove={removeFile} />
 
+            <NearbyRestaurants
+                draft={inputText}
+                limit={MESSAGE_LIMIT}
+                onPick={(value) => {
+                    setInputText(value)
+                    inputRef.current?.focus({ preventScroll: true })
+                }}
+            />
             <form className="chat-compose" onSubmit={handleSend}>
                 <AttachButton onPick={pickFiles} />
                 <label htmlFor="chatInput">메시지</label>

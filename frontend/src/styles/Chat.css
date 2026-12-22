@@ -739,24 +739,3 @@
   opacity: 0.55;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
-
-/* 상단 버튼으로 목록을 닫았을 때: 가운데 목록만 숨기고 왼쪽 메뉴와 대화창을 바로 붙임 */
-/* 목록 닫기 시: 가운데 목록 숨기고 [왼쪽 메뉴 + 대화창]을 붙여서 중앙 배치 */
-.workfit-shell:has(.chat-window.chat-focused) {
-  grid-template-columns: 220px minmax(0, 860px);
-  justify-content: center;
-  background-color: var(--urban-ground);
-}
-
-.workfit-shell:has(.chat-window.chat-focused) > .workfit-list {
-  display: none;
-}
-
-.workfit-shell:has(.chat-window.chat-focused) > .workfit-nav {
-  border-left: 1px solid var(--urban-border);
-}
-
-.workfit-shell:has(.chat-window.chat-focused) > .workfit-detail {
-  grid-column: 2;
-  border-right: 1px solid var(--urban-border);
-}

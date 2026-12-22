@@ -15,6 +15,7 @@ import Board from './pages/Board'
 import { registerMeeting } from './data/chatSchedule'
 import Schedule from './pages/Schedule'
 import './styles/ChatLayout.css'
+import './styles/Workspace.css'
 
 import { employees } from './data/organization'
 import { changeMessage, messagePreview } from './data/messages'
@@ -388,14 +389,14 @@ function App() {
 
   const menus = [
     { id: 'chat', label: '채팅' },
-    { id: 'board', label: '게시판' },
+    { id: 'employees', label: '조직도' },
     { id: 'schedule', label: '일정 관리' },
-    { id: 'employees', label: '조직도' }
+    { id: 'board', label: '게시판' }
    
   ]
 
   return (
-    <main className="workfit-shell" data-page={page}>
+    <main className={menus.some((menu) => menu.id === page) ? "workfit-shell workspace" : "workfit-shell"} data-page={page}>
       <nav className="workfit-nav" aria-label="워크스페이스 메뉴">
         <strong>work-fit</strong>
 
@@ -464,7 +465,7 @@ function App() {
         />
       ) : (
         <>
-          <aside className="workfit-list">
+          <aside className="workfit-list" id="workspace-list">
             {page === 'chat' ? (
               <>
                 <h2>채팅</h2>

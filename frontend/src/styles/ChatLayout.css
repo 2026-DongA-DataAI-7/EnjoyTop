@@ -43,20 +43,21 @@ body:has(.workfit-shell[data-page="chat"]),
   background: white;
 }
 
-[data-page="chat"] .workfit-nav > strong {
+/* 전체 메뉴 공통 로고 */
+.workfit-nav > strong {
   gap: 10px;
-  margin: 0 -12px 6px;
 }
 
-[data-page="chat"] .workfit-nav > strong::before {
+.workfit-nav > strong::before {
   content: "W";
   display: grid;
   place-items: center;
   width: 32px;
   height: 32px;
+  flex-shrink: 0;
   border-radius: 10px;
   font: 700 19px/1 sans-serif;
-  background: var(--urban-accent);
+  background: #2F54EB;
   color: white;
 }
 

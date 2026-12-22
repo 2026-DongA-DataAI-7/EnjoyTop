@@ -333,3 +333,16 @@
   .board-row time { grid-area: 2 / 2; }
   .post-comments { padding: 12px; }
 }
+
+/* Inline post management */
+.board-page .board-row {
+  grid-template-columns: 44px minmax(0,1fr) 68px minmax(70px,12%) 104px 100px;
+}
+.post-actions { display: flex; gap: 5px; justify-content: center; }
+.board-page .post-actions button { min-height: 28px; padding: 4px 9px; font-size: 12px; white-space: nowrap; }
+.board-columns > :last-child { text-align: center; }
+.board-confirm strong { display: block; overflow-wrap: anywhere; }
+@media (max-width: 940px) {
+  .post-actions { grid-column: 1 / -1; justify-content: end; }
+  .post-actions:empty { display: none; }
+}
