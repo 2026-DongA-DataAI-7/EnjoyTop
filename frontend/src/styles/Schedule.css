@@ -1,0 +1,77 @@
+.workfit-shell[data-page="schedule"] {
+  grid-template-columns: 220px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  height: 100dvh;
+  min-height: 0;
+}
+[data-page="schedule"] .workfit-nav { overflow: auto; }
+.schedule {
+  padding: 24px clamp(16px, 3vw, 48px);
+  background: #f5f7fb;
+  color: #182438;
+  overflow: auto;
+  color-scheme: light;
+  font: 14px/1.5 var(--sans, sans-serif);
+}
+.sc-wrap { max-width: 1280px; margin: auto; }
+.schedule h1, .schedule h2 { margin: 0; color: inherit; font-size: 18px; }
+.schedule h1 { font-size: 24px; }
+.schedule p { color: #586981; font-size: 13px; }
+.schedule [role="alert"] { color: #b12931; }
+.sc-bar { display: flex; align-items: center; gap: 8px; }
+.sc-bar h1, .sc-month button:last-child, .sc-delete { margin-right: auto; }
+.sc-month button:last-child { margin: 0 0 0 auto; }
+.schedule button {
+  background: white; color: inherit; border: 1px solid #dce3ee;
+  border-radius: 9px; font: inherit; padding: 8px 14px; cursor: pointer;
+}
+.schedule button:hover { background: #eef3ff; }
+.schedule button:focus-visible { outline: 2px solid #325de3; outline-offset: -2px; }
+.schedule .sc-primary { background: #315bdf; color: white; border-color: transparent; font-weight: 700; }
+.schedule .sc-primary:hover { background: #2345ba; }
+.sc-layout { margin: 18px 0; display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 18px; align-items: start; }
+.sc-card { background: white; border: 1px solid #dfe6ef; border-radius: 16px; overflow: hidden; }
+.sc-month { padding: 16px; }
+.sc-month button[aria-label] { font-size: 22px; padding: 0 11px; }
+.sc-grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 1px; background: #e7edf5; }
+.sc-grid > strong, .sc-grid > div { text-align: center; background: #f8faff; padding-block: 8px; }
+.sc-grid > :nth-child(7n+1) { color: #bc404d; }
+.sc-grid > :nth-child(7n) { color: #2955bf; }
+.schedule .sc-day { display: flex; flex-direction: column; gap: 3px; min-width: 0; height: clamp(92px, 11vh, 125px); padding: 5px; border: 0; border-radius: 0; text-align: left; }
+.sc-day[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #3967eb; background: #f1f6ff; }
+.sc-day span { width: 24px; line-height: 24px; text-align: center; border-radius: 50%; }
+.sc-day[aria-current] span { color: white; background: #315bdf; }
+.sc-day em { font: 11px sans-serif; color: #475673; }
+.schedule [data-kind] { background: #e7efff; color: #2248a5; border-radius: 5px; padding: 1px 5px; font-size: 12px; }
+.schedule [data-kind="회의"] { background: #dff6ef; color: #076959; }
+.schedule [data-kind="마감"] { background: #ffebec; color: #a32539; }
+.schedule [data-kind="개인"] { background: #f2eaff; color: #6e36ad; }
+.sc-day small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-agenda { padding: 18px; }
+.sc-agenda button { width: 100%; text-align: left; margin-top: 12px; overflow-wrap: anywhere; }
+.sc-agenda strong, .sc-agenda span { display: block; margin-top: 6px; }
+.sc-agenda span { color: #5b6a80; white-space: pre-wrap; font-size: 13px; }
+.schedule dialog { width: min(420px,94vw); margin: auto; border: 0; border-radius: 16px; padding: 22px; color: inherit; background: white; max-height: 90dvh; }
+.schedule dialog::backdrop { background: #14274666; }
+.schedule form, .schedule label { display: grid; gap: 12px; }
+.schedule label { gap: 5px; }
+.schedule :is(input,textarea,select) { width: 100%; padding: 9px; font: inherit; border: 1px solid #ccd7e4; border-radius: 8px; background: white; color: inherit; }
+.schedule form .sc-bar { justify-content: flex-end; }
+.schedule .sc-delete { color: #b12931; }
+@media(max-width: 1100px) {
+  .sc-layout { grid-template-columns: minmax(0,1fr); }
+}
+@media(max-width: 800px) {
+  .workfit-shell[data-page="schedule"] { grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr); }
+  [data-page="schedule"] .workfit-nav { flex-direction: row; padding: 8px; align-items: center; }
+  [data-page="schedule"] .workfit-nav button { flex: none; width: auto; padding: 9px; }
+  [data-page="schedule"] .workfit-nav > strong, [data-page="schedule"] .sidebar-account span:last-child { display: none; }
+  [data-page="schedule"] .workfit-nav .sidebar-account { margin: 0 0 0 auto; padding: 0; }
+  .schedule { padding: 12px; }
+}
+@media(max-width: 580px) {
+  .schedule .sc-day { height: 62px; flex-flow: row wrap; align-content: start; justify-content: center; padding: 4px 0; }
+  .sc-day span { margin-inline: calc(50% - 12px); }
+  .sc-day [data-kind] { padding: 0; height: 6px; width: 6px; font-size: 0; background: currentColor; }
+  .sc-month { padding: 12px 8px; }
+}

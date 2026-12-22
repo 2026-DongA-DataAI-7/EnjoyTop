@@ -1,11 +1,22 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import '../styles/Account.css'
 
 const AccountPanel = ({
+  employees, relations, tones, onSaveRelations,
   page, setPage, user, policy, onSavePolicy, requests, onReview, onLogout,
 }) => {
   const [draft, setDraft] = useState(policy)
   const [notice, setNotice] = useState('')
+  const dialogRef = useRef(null)
+  const [nextRelations, setNextRelations] = useState({})
+  const [nextTones, setNextTones] = useState({})
+  const openRelations = () => {
+    setNextRelations(relations)
+    setNextTones(tones)
+    dialogRef.current.showModal()
+  }
+  const closeRelations = () => dialogRef.current.close()
+
   const pending = requests.filter((item) => item.status === '대기')
 
   const update = (key, value) => {
@@ -17,12 +28,12 @@ const AccountPanel = ({
     return (
       <section className="account-area">
         <div className="account-content">
-          <h1>더보기</h1>
+          <h1>내 프로필</h1>
 
           <article className="account-card account-identity">
             <span className="account-avatar">{user.name.slice(0, 1)}</span>
             <div>
-              <small>내 프로필</small>
+              <small>내 계정</small>
               <h2>{user.name}</h2>
               <p>{policy.company} · {user.department} · {user.position}</p>
               <p>{user.email}</p>
@@ -30,7 +41,7 @@ const AccountPanel = ({
           </article>
 
           <div className="account-card account-links">
-            <button type="button" onClick={() => setPage('settings')}>
+            <button type="button" aria-haspopup="dialog" onClick={openRelations}>
               <strong>관계 설정</strong>
               <small>직원별 관계와 말투 강도</small>
             </button>
@@ -42,6 +53,51 @@ const AccountPanel = ({
               </button>
             )}
           </div>
+
+          <dialog ref={dialogRef} className="relation-modal" aria-labelledby="relation-heading">
+            <form onSubmit={(event) => {
+              event.preventDefault()
+              onSaveRelations(nextRelations, nextTones)
+              dialogRef.current.close()
+            }}>
+              <header>
+                <div>
+                  <h2 id="relation-heading">관계 설정</h2>
+                  <small>직원별 관계와 말투 강도를 선택하세요.</small>
+                </div>
+                <button type="button" aria-label="닫기" onClick={closeRelations}>×</button>
+              </header>
+              <div className="relation-list">
+                {employees.length === 0 && <p>표시할 직원이 없습니다.</p>}
+                {employees.map(({ id, name }) => (
+                  <div key={id} className="relation-person" role="group" aria-label={name}>
+                    <strong>{name}</strong>
+                    <label>관계
+                      <select value={nextRelations[id] ?? ''} onChange={(event) => {
+                        const value = event.target.value
+                        setNextRelations({ ...nextRelations, [id]: value || null })
+                      }}>
+                        <option value="">미설정</option>
+                        {['상사', '동료', '후배'].map((item) => <option key={item}>{item}</option>)}
+                      </select>
+                    </label>
+                    <label>말투 강도
+                      <select value={nextTones[id] ?? '균형'} onChange={(event) =>
+                        setNextTones({ ...nextTones, [id]: event.target.value })
+                      }>
+                        {['격식 강조', '균형', '부드럽게'].map((item) => <option key={item}>{item}</option>)}
+                      </select>
+                    </label>
+                  </div>
+                ))}
+              </div>
+              <footer>
+                <small>새로고침하면 설정이 초기화됩니다.</small>
+                <button type="button" className="account-back" onClick={closeRelations}>취소</button>
+                <button type="submit" className="account-primary">저장</button>
+              </footer>
+            </form>
+          </dialog>
 
           <button className="account-back" type="button" onClick={onLogout}>
             로그아웃

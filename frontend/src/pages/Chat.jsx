@@ -9,7 +9,6 @@ import { AttachButton, ChatAttachments } from './ChatAttachments'
 import { prepareAttachments } from '../data/attachments'
 import { MESSAGE_LIMIT, messageText } from '../data/messages'
 
-
 const Chat = ({
     employee,
     room,
@@ -21,6 +20,7 @@ const Chat = ({
     onApplyInvite,
     messages,
     onSendMessage,
+    onOpenSchedule,
     onChangeMessage,
     notice,
     canManageNotice,
@@ -38,10 +38,12 @@ const Chat = ({
     const [noticeDraft, setNoticeDraft] = useState('')
     const [inviteOpen, setInviteOpen] = useState(false)
     const [fileError, setFileError] = useState('')
+    const [listHidden, setListHidden] = useState(false)
+
     const isGroup = room.type === 'group'
     const { relationsByEmployee } = useContext(RelationContext)
-    const relation = employee ? relationsByEmployee[employee.id] : null
-
+    const selectedRelation = employee ? relationsByEmployee[employee.id] : null
+    const relation = selectedRelation === '상사' ? '직속 상사' : selectedRelation
 
     const previewByRelation = {
         '직속 상사': '네, 오늘 오후 4시까지 자료를 공유드리겠습니다.',
@@ -95,7 +97,6 @@ const Chat = ({
         setFileError('')
     }
 
-    // 텍스트 붙여넣기는 기존 입력창이 그대로 처리해요.
     const handlePaste = (event) => {
         if (!event.clipboardData.files.length) return
         event.preventDefault()
@@ -150,14 +151,16 @@ const Chat = ({
         setInputText('')
         inputRef.current?.focus()
     }
+
     const today = new Date().toLocaleDateString('ko-KR', {
         year: 'numeric',
         month: '2-digit',
         day: '2-digit'
     })
+
     return (
         <div
-            className="chat-window"
+            className={`chat-window ${listHidden ? 'chat-focused' : ''}`}
             onDragOver={(e) => {
                 if (e.dataTransfer.types.includes('Files')) e.preventDefault()
             }}
@@ -168,8 +171,16 @@ const Chat = ({
             }}
         >
             <header className="chat-header">
-                <button type="button" className="chat-back" onClick={onBackToList}>
+                <button type="button" className="chat-back lux-btn lux-btn-soft" onClick={onBackToList}>
                     ‹ 목록
+                </button>
+                <button
+                    type="button"
+                    className="lux-btn lux-btn-soft"
+                    aria-pressed={listHidden}
+                    onClick={() => setListHidden((prev) => !prev)}
+                >
+                    {listHidden ? '목록 열기' : '목록 닫기'}
                 </button>
                 <h1>
                     {isGroup ? room.name : `${employee.name} ${employee.position}님`}
@@ -181,6 +192,7 @@ const Chat = ({
                 </h1>
                 <button
                     type="button"
+                    className={`lux-btn ${toneEnabled ? 'lux-btn-cobalt' : 'lux-btn-soft'}`}
                     aria-label="관계 말투"
                     aria-pressed={toneEnabled}
                     onClick={onToggleTone}
@@ -198,6 +210,7 @@ const Chat = ({
                 {canInvite && (
                     <button
                         type="button"
+                        className="lux-btn lux-btn-soft"
                         aria-expanded={inviteOpen}
                         onClick={() => setInviteOpen((prev) => !prev)}
                     >
@@ -205,6 +218,7 @@ const Chat = ({
                     </button>
                 )}
             </header>
+
             {canInvite && inviteOpen && (
                 <RoomInvite
                     room={room}
@@ -236,11 +250,16 @@ const Chat = ({
                                 placeholder="채팅방에 알릴 내용을 입력하세요"
                                 onChange={(e) => setNoticeDraft(e.target.value)}
                             />
-                            <button type="submit" disabled={!noticeDraft.trim()}>저장</button>
-                            <button type="button" onClick={() => setEditingNotice(false)}>취소</button>
+                            <button type="submit" className="lux-btn lux-btn-alabaster" disabled={!noticeDraft.trim()}>
+                                저장
+                            </button>
+                            <button type="button" className="lux-btn lux-btn-soft" onClick={() => setEditingNotice(false)}>
+                                취소
+                            </button>
                             {notice && (
                                 <button
                                     type="button"
+                                    className="lux-btn lux-btn-soft"
                                     onClick={() => {
                                         if (!window.confirm('이 채팅방의 공지를 내릴까요?')) return
                                         onRemoveNotice()
@@ -260,6 +279,7 @@ const Chat = ({
                             {canManageNotice && (
                                 <button
                                     type="button"
+                                    className="lux-btn lux-btn-soft"
                                     onClick={() => {
                                         setNoticeDraft(notice)
                                         setEditingNotice(true)
@@ -280,7 +300,6 @@ const Chat = ({
                 ref={chatListRef}
                 onScroll={handleChatScroll}
             >
-
                 {messages.length === 0 ? (
                     <li className="chat-empty">
                         {employee ? `${employee.name} ${employee.position}님에게` : '상대에게'} 첫 메시지를 보내보세요.
@@ -293,17 +312,19 @@ const Chat = ({
                         key={item.id}
                         item={item}
                         myId={currentUser.id}
+                        onOpenSchedule={onOpenSchedule}
                         onChange={onChangeMessage}
                     />
                 ))}
             </ul>
+
             {toneEnabled && relation != null && (
                 <section className="tone-preview" aria-label="말투 미리보기">
                     <strong>{relation} · {toneLevel} · 말투 예시</strong>
                     <p>{previewText}</p>
-
                     <button
                         type="button"
+                        className="lux-btn lux-btn-alabaster"
                         onClick={() => {
                             setInputText(previewText)
                             inputRef.current?.focus()
@@ -313,13 +334,14 @@ const Chat = ({
                     </button>
                 </section>
             )}
+
             {suggestedReply && (
                 <section className="tone-preview" aria-label="추천 답장">
                     <strong>추천 답장 · 테스트</strong>
                     <p>{suggestedReply}</p>
-
                     <button
                         type="button"
+                        className="lux-btn lux-btn-alabaster"
                         onClick={() => {
                             setInputText(suggestedReply)
                             inputRef.current?.focus()
@@ -329,8 +351,10 @@ const Chat = ({
                     </button>
                 </section>
             )}
+
             {fileError && <p className="attachment-error" role="alert">{fileError}</p>}
             <ChatAttachments items={pendingFiles} onRemove={removeFile} />
+
             <form className="chat-compose" onSubmit={handleSend}>
                 <AttachButton onPick={pickFiles} />
                 <label htmlFor="chatInput">메시지</label>
@@ -350,13 +374,30 @@ const Chat = ({
                     placeholder="메시지를 입력하세요"
                     ref={inputRef}
                 />
-                <button type="submit" disabled={!canSend}>
-                    전송
+                <button
+                    type="submit"
+                    className="lux-btn lux-btn-obsidian chat-send-btn"
+                    disabled={!canSend}
+                >
+                    <span>전송</span>
+                    <svg
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="M12 19V5" />
+                        <path d="m5 12 7-7 7 7" />
+                    </svg>
                 </button>
             </form>
-
-        </div >
+        </div>
     )
-
 }
+
 export default Chat

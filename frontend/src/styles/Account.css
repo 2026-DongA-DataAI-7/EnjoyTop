@@ -153,3 +153,53 @@
   .workfit-nav .sidebar-account { margin: 0 0 0 auto; }
   .sidebar-account small { display: none; }
 }
+
+.relation-modal {
+  box-sizing: border-box;
+  width: min(580px, 94vw);
+  max-width: 94vw;
+  max-height: 90dvh;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  color: #192942;
+  background: white;
+  box-shadow: 0 22px 70px #12234133;
+}
+.relation-modal:not([open]) { display: none; }
+.relation-modal::backdrop { background: rgb(18 34 60 / 42%); }
+.relation-modal form { display: flex; flex-direction: column; max-height: 90dvh; }
+.relation-modal header, .relation-modal footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 20px;
+}
+.relation-modal header { justify-content: space-between; }
+.relation-modal header button {
+  border: 0; border-radius: 50%; width: 34px; height: 34px;
+  background: #f0f4fa; font-size: 22px; color: #33455f; cursor: pointer;
+}
+.relation-list { overflow-y: auto; padding: 0 20px; }
+.relation-person {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid #e5eaf3;
+  padding: 14px 0;
+}
+.relation-person label { display: grid; gap: 5px; color: #53627a; font-size: 13px; }
+.relation-person select {
+  width: 100%; min-width: 0; padding: 10px 8px; border: 1px solid #d5deeb;
+  border-radius: 9px; background: white; color: #15273f; font-size: 14px;
+}
+.relation-modal footer { border-top: 1px solid #e5eaf3; justify-content: flex-end; flex-wrap: wrap; }
+.relation-modal footer small { margin-right: auto; }
+.relation-modal footer button { margin: 0; width: auto; }
+@media (max-width: 480px) {
+  .relation-person { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .relation-person strong { grid-column: 1 / -1; }
+  .relation-modal footer small { flex-basis: 100%; }
+}

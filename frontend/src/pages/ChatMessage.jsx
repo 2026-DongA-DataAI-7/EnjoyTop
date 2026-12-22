@@ -116,7 +116,7 @@ const MessageActions = ({ item, onChange }) => {
   )
 }
 
-const ChatMessage = ({ item, myId, onChange }) => {
+const ChatMessage = ({ item, myId, onChange, onOpenSchedule }) => {
   const text = messageText(item)
   return (
     <li className={`chat-message ${item.sender}`}>
@@ -127,6 +127,17 @@ const ChatMessage = ({ item, myId, onChange }) => {
           {item.status !== 2 && <ChatAttachments items={item.attachments} />}
         </div>
       </div>
+      {item.status !== 2 && item.meeting && (
+        item.meeting.error ? (
+          <small role="alert">일정을 저장하지 못했어요. 일정 관리에서 확인해 주세요.</small>
+        ) : (
+          <button type="button" className="chat-calendar-link"
+            onClick={() => onOpenSchedule(item.meeting.date)}>
+            {item.meeting.duplicate ? '이미 등록된 일정' : '내 일정에 등록됨'}
+            {' · '}{item.meeting.date} {item.meeting.time} ›
+          </button>
+        )
+      )}
       <span className="chat-time">
         {item.status === 1 && '수정됨 · '}{item.time}
       </span>

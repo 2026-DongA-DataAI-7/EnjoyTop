@@ -12,6 +12,8 @@ import EmployeeList from './pages/EmployeeList'
 import { RelationContext } from './context/RelationContext'
 import AccountPanel from './pages/AccountPanel'
 import Board from './pages/Board'
+import { registerMeeting } from './data/chatSchedule'
+import Schedule from './pages/Schedule'
 import './styles/ChatLayout.css'
 
 import { employees } from './data/organization'
@@ -23,16 +25,10 @@ import {
   changeRoomMember
 } from './data/roomMembers'
 
-const demoUser = {
-  id: 3,
-  name: '홍수환',
-  department: '기획팀',
-  position: '팀장',
-  email: 'admin@example.com',
-  isAdmin: true,
-}
 
 function App() {
+  const [loginUser, setLoginUser] = useState(null)
+
   const [page, setPage] = useState('home')
   const [organizationCode, setOrganizationCode] = useState('')
   const [rooms, setRooms] = useState([])
@@ -47,7 +43,7 @@ function App() {
   const selectedRoom = rooms.find((room) => room.id === roomId)
   const selectedEmployee = selectedRoom?.employee ?? null
   // 현재 로그인한 사용자의 채팅방 역할
-  const myRole = getRoomRole(selectedRoom, demoUser.id)
+  const myRole = getRoomRole(selectedRoom, loginUser?.id)
 
   // 최대 인원 설정 권한
   const canSetLimit = Boolean(selectedRoom) && (
@@ -59,7 +55,7 @@ function App() {
 
   // 현재 채팅방 참여자 목록
   const currentMembers = selectedRoom
-    ? getRoomMembers(selectedRoom, demoUser.id)
+    ? getRoomMembers(selectedRoom, loginUser?.id)
     : []
 
   // 전체 참여자 ID
@@ -74,7 +70,7 @@ function App() {
 
   const saveRoomNotice = (text) => {
     const notice = text.trim()
-    if (!demoUser.isAdmin || !roomId || !notice) return
+    if (!loginUser.isAdmin || !roomId || !notice) return
 
     setNoticesByRoom((prev) => ({
       ...prev,
@@ -85,7 +81,7 @@ function App() {
   const [toneEnabledByRoom, setToneEnabledByRoom] = useState({})
 
   const removeRoomNotice = () => {
-    if (!demoUser.isAdmin || !roomId) return
+    if (!loginUser.isAdmin || !roomId) return
 
     setNoticesByRoom((prev) => {
       const next = { ...prev }
@@ -113,33 +109,42 @@ function App() {
     }))
   }
 
-  const { relationsByEmployee, changeRelation } = useContext(RelationContext)
+  const { relationsByEmployee, setRelationsByEmployee } = useContext(RelationContext)
   const [toneLevelsByRoom, setToneLevelsByRoom] = useState({})
 
-  const changeToneLevel = (level) => {
-    setToneLevelsByRoom((prev) => ({
-      ...prev,
-      [selectedEmployee.Id]: level
-    }))
+  const [calendarDate, setCalendarDate] = useState(null)
+  const openSchedule = (date) => {
+    setCalendarDate(date)
+    setPage('schedule')
   }
 
-  const addMessage = (newMessage) => {
+  // 저장은 상태 업데이트 함수 밖에서 한 번만 실행해요.
+  const addMessage = (newMessage, room = selectedRoom) => {
+    if (!room || !loginUser) return
+    const history = messagesByRoom[room.id] ?? []
+    if (history.some((entry) => entry.id === newMessage.id)) return
+    const message = { ...newMessage, sentAt: newMessage.sentAt ?? new Date().toISOString() }
+    try {
+      message.meeting = registerMeeting(loginUser, room, history.at(-1), message)
+    } catch {
+      message.meeting = { error: true }
+    }
     setMessagesByRoom((prev) => ({
       ...prev,
-      [roomId]: [...(prev[roomId] ?? []), newMessage]
+      [room.id]: [...(prev[room.id] ?? []), message]
     }))
   }
 
   // 현재 방에 참여 중인 사용자가 본인 메시지만 변경할 수 있어요.
   const handleMessageChange = (messageId, action, value) => {
-    if (!selectedRoom || !memberIds.includes(demoUser.id)) return
+    if (!selectedRoom || !memberIds.includes(loginUser?.id)) return
 
     const now = new Date().toISOString()
     setMessagesByRoom((prev) => ({
       ...prev,
       [roomId]: (prev[roomId] ?? []).map((item) =>
         item.id === messageId
-          ? changeMessage(item, demoUser.id, action, value, now)
+          ? changeMessage(item, loginUser?.id, action, value, now)
           : item
       ),
     }))
@@ -151,7 +156,7 @@ function App() {
 
     // 채팅방 나가기
     if (action === 'leave') {
-      if (targetId !== demoUser.id) return
+      if (targetId !== loginUser?.id) return
 
       // 방장은 다른 참여자가 있으면 먼저 방장을 넘겨야 함
       if (myRole === 'owner' && currentMembers.length > 1) return
@@ -177,14 +182,14 @@ function App() {
 
       const next = changeRoomMember(
         room,
-        demoUser.id,
+        loginUser?.id,
         targetId,
         action
       )
 
       // 자동으로 만든 방 이름만 새 방장 이름으로 변경
       if (next.ownerId !== room.ownerId &&
-        room.name === `${demoUser.name}님의 단체방`) {
+        room.name === `${loginUser.name}님의 단체방`) {
 
         const owner = employees.find(
           (person) => person.id === next.ownerId
@@ -249,8 +254,8 @@ function App() {
     const group = {
       id: crypto.randomUUID(),
       type: 'group',
-      name: `${demoUser.name}님의 단체방`,
-      ownerId: demoUser.id,
+      name: `${loginUser.name}님의 단체방`,
+      ownerId: loginUser?.id,
       members,
       maxMembers,
     }
@@ -287,10 +292,7 @@ function App() {
           }),
         }
 
-        setMessagesByRoom((prev) => ({
-          ...prev,
-          [newRoom.id]: [incomingMessage],
-        }))
+        addMessage(incomingMessage, newRoom)
       }
 
       setRooms((prev) => [newRoom, ...prev])
@@ -323,7 +325,7 @@ function App() {
   }
 
   const reviewRequest = (id, status) => {
-    if (!demoUser.isAdmin) return
+    if (!loginUser.isAdmin) return
 
     setRequests((prev) => prev.map((item) =>
       item.id === id && item.status === '대기'
@@ -353,7 +355,22 @@ function App() {
         organizationCode={organizationCode}
         onGoHome={() => setPage('home')}
         onGoSignup={() => setPage('signup')}
-        onLogin={() => setPage('chat')}
+        onLogin={(user) => {
+          setLoginUser({
+            id: user.userId,
+            companyId: user.companyId,
+            loginId: user.loginId,
+            name: user.userName,
+            email: user.email,
+            departmentId: user.departmentId,
+            positionId: user.positionId,
+            department: '부서 조회 전',
+            position: '직급 조회 전',
+            isAdmin: user.isAdmin
+          })
+
+          setPage('chat')
+        }}
       />
     )
   }
@@ -372,8 +389,9 @@ function App() {
   const menus = [
     { id: 'chat', label: '채팅' },
     { id: 'board', label: '게시판' },
-    { id: 'employees', label: '조직도' },
-    { id: 'settings', label: '관계 설정' },
+    { id: 'schedule', label: '일정 관리' },
+    { id: 'employees', label: '조직도' }
+   
   ]
 
   return (
@@ -386,7 +404,7 @@ function App() {
             key={menu.id}
             type="button"
             aria-pressed={page === menu.id}
-            onClick={() => setPage(menu.id)}
+            onClick={() => menu.id === 'schedule' ? openSchedule(null) : setPage(menu.id)}
           >
             {menu.label}
           </button>
@@ -395,22 +413,24 @@ function App() {
         <button
           type="button"
           className="sidebar-account"
-          aria-label={`${demoUser.name} 내 프로필 열기`}
-          aria-pressed={page === 'more' || page === 'admin'}
+          aria-label={`${loginUser.name} 내 프로필 열기`}
+          aria-pressed={['more', 'admin'].includes(page)}
           onClick={() => setPage('more')}
         >
-          <span className="account-avatar">{demoUser.name.slice(0, 1)}</span>
+          <span className="account-avatar">{loginUser.name.slice(0, 1)}</span>
           <span>
-            <strong>{demoUser.name}</strong>
-            <small>{demoUser.department} · {demoUser.position}</small>
+            <strong>{loginUser.name}</strong>
+            <small>{loginUser.department} · {loginUser.position}</small>
             <small className="account-online">● 온라인</small>
           </span>
         </button>
       </nav>
 
-      {page === 'board' ? (
+      {page === 'schedule' ? (
+        <Schedule initialDate={calendarDate} key={loginUser.companyId + '-' + loginUser.id} user={loginUser} />
+      ) : page === 'board' ? (
         <Board
-          currentUser={demoUser}
+          currentUser={loginUser}
           organizationCode={organizationCode}
         />
       ) : page === 'more' || page === 'admin' ? (
@@ -418,12 +438,23 @@ function App() {
           key={page}
           page={page}
           setPage={setPage}
-          user={demoUser}
+          user={loginUser}
+          employees={employees}
+          relations={relationsByEmployee}
+          tones={toneLevelsByRoom}
+          onSaveRelations={(relations, tones) => {
+            setRelationsByEmployee(relations)
+            setToneLevelsByRoom(tones)
+          }}
           policy={policy}
           onSavePolicy={setPolicy}
           requests={requests}
           onReview={reviewRequest}
           onLogout={() => {
+            setRelationsByEmployee({})
+            setToneLevelsByRoom({})
+            setCalendarDate(null)
+            setLoginUser(null)
             setFilesByRoom({})
             setOrganizationCode('')
             setRoomId(null)
@@ -491,19 +522,20 @@ function App() {
                   key={roomId}
                   onBackToList={() => setRoomId(null)}
                   room={{ ...selectedRoom, memberIds }}
-                  currentUser={demoUser}
+                  currentUser={loginUser}
                   onMemberAction={handleMemberAction}
                   canInvite={canInvite}
                   canSetLimit={canSetLimit}
                   onApplyInvite={applyRoomInvite}
                   notice={noticesByRoom[roomId] ?? ''}
-                  canManageNotice={demoUser.isAdmin}
+                  canManageNotice={loginUser.isAdmin}
                   onSaveNotice={saveRoomNotice}
                   onRemoveNotice={removeRoomNotice}
                   toneEnabled={toneEnabledByRoom[roomId] ?? true}
                   onToggleTone={toggleRoomTone}
                   employee={selectedEmployee}
                   messages={messagesByRoom[roomId] ?? []}
+                  onOpenSchedule={openSchedule}
                   onSendMessage={addMessage}
                   onChangeMessage={handleMessageChange}
                   toneLevel={toneLevelsByRoom[selectedEmployee?.id] ?? '균형'}
@@ -544,34 +576,6 @@ function App() {
                       <dd>{profileEmployee.loginId || '미등록'}</dd>
                     </dl>
                   )}
-
-                  <label htmlFor="profileRelation">이 사람과 나의 관계</label>
-                  <select
-                    id="profileRelation"
-                    value={relationsByEmployee[profileEmployee.id] ?? ''}
-                    onChange={(e) =>
-                      changeRelation(profileEmployee.id, e.target.value)
-                    }
-                  >
-                    <option value="" disabled>관계를 선택하세요</option>
-                    {['상사', '동료', '후배'].map((item) => (
-                      <option key={item}>{item}</option>
-                    ))}
-                  </select>
-
-                  <label htmlFor="profileTone">말투 강도</label>
-                  <select
-                    id="profileTone"
-                    value={toneLevelsByRoom[profileEmployee.id] ?? '균형'}
-                    onChange={(e) => setToneLevelsByRoom({
-                      ...toneLevelsByRoom,
-                      [profileEmployee.id]: e.target.value,
-                    })}
-                  >
-                    {['격식 강조', '균형', '부드럽게'].map((item) => (
-                      <option key={item}>{item}</option>
-                    ))}
-                  </select>
 
                   <button
                     type="button"

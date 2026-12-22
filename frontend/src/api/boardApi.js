@@ -20,7 +20,11 @@ const request = async (path = '', method = 'GET', body) => {
   return data
 }
 
+// 서버 모드에서는 댓글 변경 후 comments가 포함된 게시글 전체를 반환해요.
 const serverBoard = {
+  addComment: (id, content) => request('/' + id + '/comments', 'POST', { content }),
+  editComment: (id, cid, content) => request('/' + id + '/comments/' + cid, 'PUT', { content }),
+  removeComment: (id, cid) => request('/' + id + '/comments/' + cid, 'DELETE'),
   list: () => request(),
   read: (id) => request('/' + id),
   create: (draft) => request('', 'POST', draft),
@@ -59,7 +63,10 @@ const openStore = async (code, mode, operation) => {
 
 const localBoard = (code, user) => {
   const withStore = (mode, operation) => openStore(code, mode, operation)
-  const present = (post) => ({ ...post, canManage: post.authorId === user.id })
+  const present = (post) => ({
+    ...post, canManage: post.authorId === user.id,
+    comments: (post.comments ?? []).map((item) => ({ ...item, canManage: item.authorId === user.id })),
+  })
 
   const find = async (store, id) => {
     const post = await resultOf(store.get(id))
@@ -85,7 +92,34 @@ const localBoard = (code, user) => {
     return present(next)
   })
 
+  // 댓글을 바꿀 때는 최신 게시글을 다시 읽어 다른 창에서 저장한 내용도 유지해요.
+  const changeComment = (postId, commentId, value) => withStore('readwrite', async (store) => {
+    const post = await find(store, postId)
+    const comments = post.comments ?? []
+    const target = comments.find((item) => item.id === commentId)
+    if (commentId != null && (!target || target.authorId !== user.id)) {
+      throw new Error('본인이 작성한 댓글만 변경할 수 있어요.')
+    }
+    if (value == null) {
+      post.comments = comments.filter((item) => item.id !== commentId)
+    } else {
+      const content = value.trim()
+      if (!content || content.length > 500) throw new Error('댓글은 1~500자로 입력해 주세요.')
+      const now = new Date().toISOString()
+      post.comments = target
+        ? comments.map((item) => item.id === commentId ? { ...item, content, updatedAt: now } : item)
+        : [...comments, {
+            id: crypto.randomUUID(), authorId: user.id, authorName: user.name, content, createdAt: now,
+          }]
+    }
+    await resultOf(store.put(post))
+    return present(post)
+  })
+
   return {
+    addComment: (id, content) => changeComment(id, null, content),
+    editComment: (id, commentId, content) => changeComment(id, commentId, content),
+    removeComment: (id, commentId) => changeComment(id, commentId, null),
     list: () => withStore('readonly', async (store) => {
       const posts = await resultOf(store.getAll())
       return posts.reverse().map(present)

@@ -119,6 +119,9 @@
   margin-top: 6px;
   width: 100%;
   padding: 12px 20px;
+}
+
+.auth-card button[type="submit"]:not(.lux-btn) {
   border: none;
   border-radius: 9999px;
   background-color: #141821;
@@ -130,7 +133,7 @@
   transition: background-color 0.12s ease;
 }
 
-.auth-card button[type="submit"]:hover {
+.auth-card button[type="submit"]:not(.lux-btn):hover {
   background-color: #262C3A;
 }
 
@@ -144,7 +147,7 @@
   gap: 10px;
 }
 
-.auth-links button {
+.auth-links button:not(.lux-btn) {
   padding: 8px 16px;
   border: 1px solid #E3E6EC;
   border-radius: 9999px;
@@ -157,6 +160,6 @@
   transition: background-color 0.12s ease;
 }
 
-.auth-links button:hover {
+.auth-links button:not(.lux-btn):hover {
   background-color: #F8F9FB;
 }

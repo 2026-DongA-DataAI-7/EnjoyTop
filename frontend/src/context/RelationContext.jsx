@@ -13,7 +13,7 @@ const RelationProvider = ({ children }) => {
   }
 
   return (
-    <RelationContext.Provider value={{ relationsByEmployee, changeRelation }}>
+    <RelationContext.Provider value={{ relationsByEmployee, changeRelation, setRelationsByEmployee }}>
       {children}
     </RelationContext.Provider>
   )

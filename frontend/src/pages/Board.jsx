@@ -53,11 +53,96 @@ const PostForm = ({ post, busy, onSave, onCancel }) => {
   )
 }
 
+const CommentForm = ({ initial = '', onSave, onCancel, busy }) => {
+  const [value, setValue] = useState(initial)
+  return (
+    <form className="comment-form" onSubmit={async (event) => {
+      event.preventDefault()
+      if (!busy && value.trim() && await onSave(value.trim())) setValue('')
+    }}>
+      <textarea rows={2} aria-label={onCancel ? '댓글 수정' : '새 댓글'} maxLength={500}
+        placeholder="댓글을 입력하세요" value={value} disabled={busy}
+        onChange={(event) => setValue(event.target.value)} />
+      <div>
+        <small>{value.length} / 500</small>
+        {onCancel && <button type="button" disabled={busy} onClick={onCancel}>취소</button>}
+        <button type="submit" className="board-primary" disabled={busy || !value.trim()}>
+          {onCancel ? '수정 완료' : '댓글 등록'}
+        </button>
+      </div>
+    </form>
+  )
+}
+
+const Comments = ({ post, api, onUpdate }) => {
+  const [editing, setEditing] = useState(null)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const comments = post.comments ?? []
+  const save = async (operation) => {
+    if (saving) return false
+    setSaving(true)
+    setError('')
+    try {
+      const updated = await operation()
+      if (updated?.id !== post.id || !Array.isArray(updated.comments)) {
+        throw new Error('댓글 저장 응답을 확인해 주세요.')
+      }
+      onUpdate(updated)
+      return true
+    } catch (err) {
+      setError(problemText(err))
+      return false
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <section className="post-comments" aria-label={post.title + ' 댓글'}>
+      <h3 aria-live="polite">댓글 {comments.length}개</h3>
+      {!comments.length && <p>첫 댓글을 남겨 보세요.</p>}
+      {comments.map((item) => (
+        <div className="comment-item" key={item.id}>
+          <div className="comment-meta">
+            <strong>{item.authorName}</strong>
+            <time dateTime={item.createdAt}>{dateText(item.createdAt)}</time>
+            {item.updatedAt && <small>수정됨</small>}
+            {item.canManage && editing !== item.id && (
+              <span>
+                <button disabled={saving} type="button" onClick={() => setEditing(item.id)}>수정</button>
+                <button disabled={saving} type="button" className="board-danger" onClick={() => {
+                  if (window.confirm('이 댓글을 삭제할까요?')) {
+                    save(() => api.removeComment(post.id, item.id))
+                  }
+                }}>삭제</button>
+              </span>
+            )}
+          </div>
+          {editing === item.id ? (
+            <CommentForm initial={item.content} busy={saving} onCancel={() => setEditing(null)}
+              onSave={async (text) => {
+                if (await save(() => api.editComment(post.id, item.id, text))) setEditing(null)
+              }} />
+          ) : <p>{item.content}</p>}
+        </div>
+      ))}
+      {error && <p role="alert">{error}</p>}
+      <CommentForm busy={saving} onSave={(text) => save(() => api.addComment(post.id, text))} />
+    </section>
+  )
+}
+
 const Board = ({ currentUser, organizationCode }) => {
   const api = useMemo(
     () => createBoardApi(organizationCode, currentUser),
     [organizationCode, currentUser]
   )
+  const [expanded, setExpanded] = useState(null)
+  const updatePost = (updated) => {
+    setPosts((prev) => prev.map((item) => item.id === updated.id ? updated : item))
+    setSelected((prev) => prev?.id === updated.id ? updated : prev)
+  }
   const [posts, setPosts] = useState([])
   const [selected, setSelected] = useState(null)
   const [view, setView] = useState('list')
@@ -204,18 +289,24 @@ const Board = ({ currentUser, organizationCode }) => {
             ) : (
               <>
                 <div className="board-row board-columns" aria-hidden="true">
-                  <span>번호</span><span>제목</span><span>작성자</span><span>등록일</span>
+                  <span>번호</span><span>제목</span><span>댓글</span><span>작성자</span><span>등록일</span>
                 </div>
                 <ul className="board-list">
                   {matches.slice(start, start + pageSize).map((post) => (
                     <li key={post.id}>
-                      <button type="button" className="board-row" disabled={busy}
-                        onClick={() => openPost(post.id)}>
+                      <div className="board-row">
                         <span className="board-number">{post.id}</span>
-                        <strong>{post.title}</strong>
+                        <button className="post-title" type="button" disabled={busy}
+                          onClick={() => openPost(post.id)}>{post.title}</button>
+                        <button type="button" className="comment-toggle" aria-expanded={expanded === post.id}
+                          aria-label={post.title + ' 댓글 ' + (post.comments?.length ?? 0) + '개'}
+                          disabled={busy} onClick={() => setExpanded(expanded === post.id ? null : post.id)}>
+                          댓글 {post.comments?.length ?? 0}
+                        </button>
                         <span className="board-author">{post.authorName}</span>
                         <time dateTime={post.createdAt}>{dateText(post.createdAt)}</time>
-                      </button>
+                      </div>
+                      {expanded === post.id && <Comments post={post} api={api} onUpdate={updatePost} />}
                     </li>
                   ))}
                 </ul>
@@ -261,13 +352,14 @@ const Board = ({ currentUser, organizationCode }) => {
             {selected.canManage && (
               <dialog ref={deleteDialog} className="board-confirm" aria-labelledby="deleteTitle">
                 <h2 id="deleteTitle">이 글을 삭제할까요?</h2>
-                <p>삭제한 글은 복구할 수 없어요.</p>
+                <p>게시글과 댓글이 함께 삭제되며 복구할 수 없어요.</p>
                 <div className="board-actions">
                   <button type="button" onClick={() => deleteDialog.current.close()}>취소</button>
                   <button type="button" className="board-danger" onClick={removePost}>삭제하기</button>
                 </div>
               </dialog>
             )}
+            <Comments post={selected} api={api} onUpdate={updatePost} />
           </article>
         )}
         {isLocalBoard && <p className="board-local">연습용 게시판 · 이 브라우저에만 저장돼요.</p>}

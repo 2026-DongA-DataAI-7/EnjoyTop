@@ -32,33 +32,83 @@
 .board-page :focus-visible { outline: 3px solid #7897fa; outline-offset: 2px; }
 .board-page h1:focus { outline: none; }
 
+/* 일반 버튼: 샴페인-크림 파스텔 (새로고침, 목록, 취소, 이전/다음) */
 .board-page button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border: 1px solid #d4dce9;
-  border-radius: 10px;
-  padding: 9px 16px;
-  min-height: 40px;
-  background: white;
+  border: 1px solid #E3DEC9;
+  border-radius: 9999px;
+  padding: 8px 16px;
+  min-height: 38px;
+  background:
+    radial-gradient(120% 100% at 15% 0%, rgba(255, 255, 255, 0.8) 0%, transparent 55%),
+    linear-gradient(135deg, #FFF7E0 0%, #F7F5EE 52%, #EBF2FF 100%);
+  color: #262C3A;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 3px 10px rgba(148, 163, 184, 0.16);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
 }
-.board-page button:hover:not(:disabled) { background: #f0f4fb; }
-.board-page button:disabled { opacity: .55; cursor: default; }
+
+.board-page button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: #CFC8AC;
+  background:
+    radial-gradient(120% 100% at 15% 0%, rgba(255, 255, 255, 0.9) 0%, transparent 55%),
+    linear-gradient(135deg, #FFF2CF 0%, #F2EFE4 52%, #E0ECFF 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 7px 16px rgba(148, 163, 184, 0.24);
+}
+
+.board-page button:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+.board-page button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* 주요 버튼: 라벤더-블루 파스텔 (글쓰기, 등록, 수정, 댓글 등록) */
 .board-page .board-primary {
-  border-color: transparent;
-  background: var(--blue);
-  color: white;
+  border: 1px solid #C2CCF5;
+  background:
+    radial-gradient(120% 100% at 18% 0%, rgba(255, 255, 255, 0.72) 0%, transparent 55%),
+    linear-gradient(135deg, #D8E2FF 0%, #E4DBFF 52%, #F3DCFF 100%);
+  color: #1E2547;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 16px rgba(129, 140, 248, 0.22);
   padding-inline: 20px;
 }
-.board-page .board-primary:hover:not(:disabled) { background: #2545bf; }
-.board-page .board-danger { color: #b12931; border-color: #efc6cb; }
-.board-page .board-danger:hover:not(:disabled) { background: #fff1f2; }
 
+.board-page .board-primary:hover:not(:disabled) {
+  border-color: #A5B4FC;
+  background:
+    radial-gradient(120% 100% at 18% 0%, rgba(255, 255, 255, 0.85) 0%, transparent 58%),
+    linear-gradient(135deg, #CEDBFF 0%, #DCD1FF 52%, #EED1FF 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 22px rgba(129, 140, 248, 0.3);
+}
+
+/* 삭제 버튼: 피치-블러쉬 파스텔 (삭제) */
+.board-page .board-danger {
+  border: 1px solid #F3C6D3;
+  background:
+    radial-gradient(120% 100% at 20% 0%, rgba(255, 255, 255, 0.78) 0%, transparent 60%),
+    linear-gradient(135deg, #FFE8DC 0%, #FFE0E6 52%, #FDE2F3 100%);
+  color: #4A1D2B;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 4px 12px rgba(244, 114, 182, 0.16);
+}
+
+.board-page .board-danger:hover:not(:disabled) {
+  border-color: #F4A8BE;
+  background:
+    radial-gradient(120% 100% at 20% 0%, rgba(255, 255, 255, 0.88) 0%, transparent 60%),
+    linear-gradient(135deg, #FFE0CF 0%, #FFD6DE 52%, #FCD6EE 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 8px 18px rgba(244, 114, 182, 0.24);
+}
 .board-heading, .board-tools, .board-actions, .board-pager, .board-meta {
   display: flex;
   align-items: center;
@@ -140,7 +190,7 @@
 .board-row strong { font-size: 14px; font-weight: 700; color: var(--ink); }
 .board-row:hover strong { color: var(--blue); }
 .board-row > :first-child { text-align: center; }
-.board-list li:last-child button { border-radius: 0 0 18px 18px; }
+
 .board-pager { justify-content: center; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 13px; }
 .board-pager span { min-width: 62px; text-align: center; }
 
@@ -206,13 +256,7 @@
 
 @media (max-width: 940px) {
   .board-page .board-columns, .board-row .board-number { display: none; }
-  .board-page button.board-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-    padding: 10px 18px;
-    gap: 2px 12px;
-    font-size: 12px;
-  }
-  .board-row strong { grid-column: 1 / -1; }
+
 }
 
 @media (max-width: 720px) {
@@ -243,4 +287,49 @@
   .board-tools { padding: 10px 14px; }
   .board-page button { padding-inline: 12px; }
   .board-page .board-row { padding-inline: 14px; }
+}
+
+.board-page .board-row { grid-template-columns: 52px minmax(0, 1fr) 76px minmax(78px, 14%) 108px; }
+.board-row .post-title {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+  min-height: 28px;
+  padding: 0;
+  border: none;
+  color: var(--ink);
+  background: transparent;
+}
+.board-page .post-title:hover:not(:disabled) { color: var(--blue); background: transparent; }
+.board-page .comment-toggle {
+  padding: 4px 9px;
+  font-size: 12px;
+  min-height: 28px;
+  border-radius: 20px;
+  color: #284ec6;
+  background: #eef3ff;
+  border: 0;
+}
+.board-page .comment-toggle:hover:not(:disabled), .board-page .comment-toggle[aria-expanded="true"] { color: white; background: #315cdc; }
+.post-comments { padding: 16px 22px; background: #f7f9fd; border-top: 1px solid var(--line); font-size: 13px; }
+.board-detail .post-comments { margin-top: 18px; border-radius: 12px; }
+.post-comments h3 { margin: 0 0 10px; font-size: 14px; }
+.post-comments .comment-item { padding: 10px 0; border-top: 1px solid var(--line); }
+.comment-item p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+.comment-meta, .comment-form > div { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.comment-meta { margin-bottom: 5px; }
+.comment-meta time, .comment-meta small, .comment-form small { color: var(--muted); }
+.comment-meta span { margin-left: auto; }
+.comment-meta button { padding: 3px 7px; min-height: 28px; border: 0; background: transparent; font-size: 12px; }
+.comment-form { margin-top: 12px; }
+.board-page .comment-form textarea { display: block; width: 100%; min-height: 62px; padding: 10px; font-size: 14px; resize: vertical; background: white; }
+.comment-form > div { margin-top: 7px; justify-content: flex-end; }
+.comment-form button { min-height: 34px; padding: 6px 12px; font-size: 13px; }
+@media (max-width: 940px) {
+  .board-page div.board-row:not(.board-columns) { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 9px 14px; font-size: 12px; }
+  .board-row .comment-toggle { grid-area: 1 / 2; }
+  .board-row .board-author { grid-area: 2 / 1; }
+  .board-row time { grid-area: 2 / 2; }
+  .post-comments { padding: 12px; }
 }

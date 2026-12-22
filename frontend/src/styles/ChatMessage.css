@@ -136,3 +136,16 @@
 .message-buttons .save { color: white; background: var(--urban-accent); }
 .message-buttons .remove { color: white; background: #b12931; }
 .message-buttons button:disabled { background: #e3e8f0; color: #657185; cursor: default; }
+
+.chat-message .chat-calendar-link {
+  max-width: 100%;
+  padding: 7px 12px;
+  margin-top: 4px;
+  color: #1e49ab;
+  background: #f1f6ff;
+  border: 1px solid #c9d9ff;
+  border-radius: 12px;
+  font: 600 13px/1.5 var(--sans, sans-serif);
+  cursor: pointer;
+}
+.chat-message .chat-calendar-link:hover { background: #e1ecff; }
