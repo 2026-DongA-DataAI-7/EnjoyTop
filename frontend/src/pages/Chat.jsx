@@ -1,10 +1,13 @@
-import React from 'react'
 import { useEffect, useRef, useContext, useState } from 'react'
 import { RelationContext } from '../context/RelationContext'
 import '../styles/Chat.css'
 import chatBgUrban from '../assets/chat-bg-urban.jpg'
 import RoomInvite from './RoomInvite'
 import RoomMembers from './RoomMember'
+import ChatMessage from './ChatMessage'
+import { AttachButton, ChatAttachments } from './ChatAttachments'
+import { prepareAttachments } from '../data/attachments'
+import { MESSAGE_LIMIT, messageText } from '../data/messages'
 
 
 const Chat = ({
@@ -12,11 +15,13 @@ const Chat = ({
     room,
     currentUser,
     onMemberAction,
+    onBackToList,
     canInvite,
     canSetLimit,
     onApplyInvite,
     messages,
     onSendMessage,
+    onChangeMessage,
     notice,
     canManageNotice,
     onSaveNotice,
@@ -25,11 +30,14 @@ const Chat = ({
     inputText,
     toneEnabled,
     onToggleTone,
+    pendingFiles,
+    onFilesChange,
     onDraftChange: setInputText
 }) => {
     const [editingNotice, setEditingNotice] = useState(false)
     const [noticeDraft, setNoticeDraft] = useState('')
     const [inviteOpen, setInviteOpen] = useState(false)
+    const [fileError, setFileError] = useState('')
     const isGroup = room.type === 'group'
     const { relationsByEmployee } = useContext(RelationContext)
     const relation = employee ? relationsByEmployee[employee.id] : null
@@ -51,8 +59,8 @@ const Chat = ({
     const lastMessage = messages[messages.length - 1]
     let suggestedReply = ''
 
-    if (lastMessage?.sender === 'other') {
-        const text = lastMessage.text
+    if (lastMessage?.sender === 'other' && lastMessage.status !== 2) {
+        const text = messageText(lastMessage)
         const formal = toneEnabled && (
             toneLevel === '격식 강조' ||
             (toneLevel === '균형' && ['직속 상사', '거래처'].includes(relation))
@@ -73,6 +81,27 @@ const Chat = ({
     const inputRef = useRef(null)
     const followLatestRef = useRef(true)
 
+    const pickFiles = (files) => {
+        const { items, error } = prepareAttachments(files)
+        setFileError(error)
+        if (items.length) {
+            onFilesChange([...pendingFiles, ...items])
+            inputRef.current?.focus({ preventScroll: true })
+        }
+    }
+
+    const removeFile = (id) => {
+        onFilesChange(pendingFiles.filter((item) => item.id !== id))
+        setFileError('')
+    }
+
+    // 텍스트 붙여넣기는 기존 입력창이 그대로 처리해요.
+    const handlePaste = (event) => {
+        if (!event.clipboardData.files.length) return
+        event.preventDefault()
+        pickFiles(event.clipboardData.files)
+    }
+
     const handleChatScroll = (e) => {
         const list = e.currentTarget
         const distanceFromBottom =
@@ -87,15 +116,28 @@ const Chat = ({
         if (list && followLatestRef.current) {
             list.scrollTop = list.scrollHeight
         }
-    }, [messages])
+    }, [messages, pendingFiles.length, fileError])
+
+    const text = inputText.trim()
+    const canSend = (text !== '' || pendingFiles.length > 0) && text.length <= MESSAGE_LIMIT
+
     const handleSend = (e) => {
         e.preventDefault()
-        const text = inputText.trim()
-        if (text === '') return
+        if (!canSend) return
 
+        const now = new Date()
+        const messageId = crypto.randomUUID()
         const newMessage = {
-            id: crypto.randomUUID(), sender: 'me', text,
-            time: new Date().toLocaleTimeString('ko-KR', {
+            id: messageId,
+            userId: currentUser.id,
+            sender: 'me',
+            text: text || null,
+            attachments: pendingFiles.map((item) => ({ ...item, messageId })),
+            status: 0,
+            sentAt: now.toISOString(),
+            editedAt: null,
+            deletedAt: null,
+            time: now.toLocaleTimeString('ko-KR', {
                 hour: 'numeric',
                 minute: '2-digit',
                 hour12: true
@@ -103,6 +145,8 @@ const Chat = ({
         }
         followLatestRef.current = true
         onSendMessage(newMessage)
+        onFilesChange([])
+        setFileError('')
         setInputText('')
         inputRef.current?.focus()
     }
@@ -112,8 +156,21 @@ const Chat = ({
         day: '2-digit'
     })
     return (
-        <div className="chat-window">
+        <div
+            className="chat-window"
+            onDragOver={(e) => {
+                if (e.dataTransfer.types.includes('Files')) e.preventDefault()
+            }}
+            onDrop={(e) => {
+                if (!e.dataTransfer.types.includes('Files')) return
+                e.preventDefault()
+                pickFiles(e.dataTransfer.files)
+            }}
+        >
             <header className="chat-header">
+                <button type="button" className="chat-back" onClick={onBackToList}>
+                    ‹ 목록
+                </button>
                 <h1>
                     {isGroup ? room.name : `${employee.name} ${employee.position}님`}
                     <span>
@@ -232,10 +289,12 @@ const Chat = ({
                     <li className="chat-date">{today}</li>
                 )}
                 {messages.map((item) => (
-                    <li key={item.id} className={`chat-message ${item.sender}`}>
-                        <div className={`chat-bubble ${item.sender}`}>{item.text}</div>
-                        <span className="chat-time">{item.time}</span>
-                    </li>
+                    <ChatMessage
+                        key={item.id}
+                        item={item}
+                        myId={currentUser.id}
+                        onChange={onChangeMessage}
+                    />
                 ))}
             </ul>
             {toneEnabled && relation != null && (
@@ -270,11 +329,16 @@ const Chat = ({
                     </button>
                 </section>
             )}
+            {fileError && <p className="attachment-error" role="alert">{fileError}</p>}
+            <ChatAttachments items={pendingFiles} onRemove={removeFile} />
             <form className="chat-compose" onSubmit={handleSend}>
+                <AttachButton onPick={pickFiles} />
                 <label htmlFor="chatInput">메시지</label>
                 {inputText.trim() !== '' && <small className="draft-status">작성 중</small>}
                 <input
                     id="chatInput"
+                    onPaste={handlePaste}
+                    maxLength={MESSAGE_LIMIT}
                     type="text"
                     value={inputText}
                     onChange={(e) => setInputText(e.target.value)}
@@ -286,7 +350,7 @@ const Chat = ({
                     placeholder="메시지를 입력하세요"
                     ref={inputRef}
                 />
-                <button type="submit" disabled={inputText.trim() === ''}>
+                <button type="submit" disabled={!canSend}>
                     전송
                 </button>
             </form>

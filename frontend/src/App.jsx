@@ -12,8 +12,11 @@ import EmployeeList from './pages/EmployeeList'
 import { RelationContext } from './context/RelationContext'
 import AccountPanel from './pages/AccountPanel'
 import Board from './pages/Board'
+import './styles/ChatLayout.css'
 
 import { employees } from './data/organization'
+import { changeMessage, messagePreview } from './data/messages'
+import { attachmentSummary } from './data/attachments'
 import {
   getRoomMembers,
   getRoomRole,
@@ -66,6 +69,7 @@ function App() {
 
 
   const [draftsByRoom, setDraftsByRoom] = useState({})
+  const [filesByRoom, setFilesByRoom] = useState({})
   const [noticesByRoom, setNoticesByRoom] = useState({})
 
   const saveRoomNotice = (text) => {
@@ -97,6 +101,11 @@ function App() {
     }))
   }
 
+  // 작성 중인 첨부파일도 방마다 별도로 보관해요.
+  const changeFiles = (items) => {
+    setFilesByRoom((prev) => ({ ...prev, [roomId]: items }))
+  }
+
   const changeDraft = (text) => {
     setDraftsByRoom((prev) => ({
       ...prev,
@@ -120,7 +129,22 @@ function App() {
       [roomId]: [...(prev[roomId] ?? []), newMessage]
     }))
   }
-  // 참여자 권한 위임, 회수, 강제 퇴장
+
+  // 현재 방에 참여 중인 사용자가 본인 메시지만 변경할 수 있어요.
+  const handleMessageChange = (messageId, action, value) => {
+    if (!selectedRoom || !memberIds.includes(demoUser.id)) return
+
+    const now = new Date().toISOString()
+    setMessagesByRoom((prev) => ({
+      ...prev,
+      [roomId]: (prev[roomId] ?? []).map((item) =>
+        item.id === messageId
+          ? changeMessage(item, demoUser.id, action, value, now)
+          : item
+      ),
+    }))
+  }
+
   // 참여자 관리 및 채팅방 나가기
   const handleMemberAction = (targetId, action) => {
     if (!myRole) return
@@ -136,6 +160,13 @@ function App() {
         prev.filter((room) => room.id !== roomId)
       )
 
+      // 나간 방의 로컬 파일 참조를 정리해요.
+      changeFiles([])
+      setMessagesByRoom((prev) => {
+        const next = { ...prev }
+        delete next[roomId]
+        return next
+      })
       setRoomId(null)
       return
     }
@@ -346,7 +377,7 @@ function App() {
   ]
 
   return (
-    <main className="workfit-shell">
+    <main className="workfit-shell" data-page={page}>
       <nav className="workfit-nav" aria-label="워크스페이스 메뉴">
         <strong>work-fit</strong>
 
@@ -393,6 +424,7 @@ function App() {
           requests={requests}
           onReview={reviewRequest}
           onLogout={() => {
+            setFilesByRoom({})
             setOrganizationCode('')
             setRoomId(null)
             setProfileEmployee(null)
@@ -415,7 +447,7 @@ function App() {
                 {rooms.map(({ id, employee, name }) => {
                   const messages = messagesByRoom[id] ?? []
                   const lastMessage = messages[messages.length - 1]
-                  const draft = draftsByRoom[id]?.trim()
+                  const draft = draftsByRoom[id]?.trim() || attachmentSummary(filesByRoom[id])
 
                   return (
                     <button
@@ -425,9 +457,13 @@ function App() {
                       aria-pressed={roomId === id}
                       onClick={() => setRoomId(id)}
                     >
+                      <span className={employee ? "room-avatar" : "room-avatar is-group"} aria-hidden="true">
+                        {employee ? employee.name.slice(0, 1) : '단체'}
+                      </span>
                       <strong>{name ?? employee?.name}</strong>
+                      {lastMessage?.time && <time>{lastMessage.time}</time>}
                       <small>
-                        {draft ? `작성 중 · ${draft}` : lastMessage?.text || '새 대화'}
+                        {draft ? `작성 중 · ${draft}` : messagePreview(lastMessage) || '새 대화'}
                       </small>
                     </button>
                   )
@@ -453,6 +489,7 @@ function App() {
               selectedRoom ? (
                 <Chat
                   key={roomId}
+                  onBackToList={() => setRoomId(null)}
                   room={{ ...selectedRoom, memberIds }}
                   currentUser={demoUser}
                   onMemberAction={handleMemberAction}
@@ -468,9 +505,12 @@ function App() {
                   employee={selectedEmployee}
                   messages={messagesByRoom[roomId] ?? []}
                   onSendMessage={addMessage}
+                  onChangeMessage={handleMessageChange}
                   toneLevel={toneLevelsByRoom[selectedEmployee?.id] ?? '균형'}
                   inputText={draftsByRoom[roomId] ?? ''}
                   onDraftChange={changeDraft}
+                  pendingFiles={filesByRoom[roomId] ?? []}
+                  onFilesChange={changeFiles}
                 />
               ) : (
                 <p className="workfit-empty">대화방을 선택해 주세요.</p>

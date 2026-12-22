@@ -1,0 +1,152 @@
+/* 입력창의 클립 버튼 */
+.chat-compose input[type="file"] { display: none; }
+
+.chat-compose .attach-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  color: #384d69;
+  background: var(--urban-surface-subtle);
+  border: 1px solid var(--urban-border);
+  border-radius: 50%;
+}
+
+.attach-button svg,
+.attachment-card svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chat-compose .attach-button:hover,
+.attachment-card a:hover {
+  background: var(--urban-accent-soft);
+  color: var(--urban-accent);
+}
+
+.attachment-error {
+  flex: none;
+  padding: 6px var(--gutter, 16px);
+  background: #fff1f1;
+  color: #9a2828;
+  font-size: 13px;
+}
+
+/* 전송 전에는 한 줄로 스크롤하고 말풍선에서는 위아래로 쌓아요. */
+.chat-files {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+  white-space: normal;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.pending-files {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 9px var(--gutter, 16px);
+  background: white;
+  border-top: 1px solid var(--urban-border);
+}
+
+.pending-files .attachment-card { flex: 0 0 min(242px, 100%); }
+
+.sent-files {
+  display: grid;
+  gap: 7px;
+  width: 272px;
+  max-width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.chat-bubble > span + .sent-files { margin-top: 9px; }
+.message-line .chat-bubble:has(.sent-files:only-child) { padding: 5px; }
+
+.attachment-card {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 34px;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #dce4ee;
+  border-radius: 11px;
+  background: #fff;
+  color: #1c2d45;
+}
+
+.attachment-card button,
+.attachment-card a {
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+
+.attachment-card a,
+.attachment-card .attachment-remove,
+.attachment-type {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: #eef3fa;
+  text-decoration: none;
+}
+
+.attachment-card .attachment-remove { font-size: 20px; }
+.attachment-card .attachment-remove:hover { color: #ae3030; background: #fff1f1; }
+.attachment-type { width: 38px; height: 38px; color: #2a50bb; font-size: 11px; font-weight: 700; }
+.attachment-info { min-width: 0; }
+.attachment-info strong { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; }
+.attachment-info small { display: block; color: #53627a; font-size: 12px; }
+
+.attachment-photo {
+  display: block;
+  overflow: hidden;
+  width: 38px;
+  height: 38px;
+  border-radius: 7px;
+  background: #f2f5fa;
+}
+
+.attachment-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sent-files .attachment-card:has(.attachment-photo) { grid-template-columns: minmax(0, 1fr) 34px; }
+.sent-files .attachment-photo { grid-column: 1 / -1; width: 100%; height: auto; aspect-ratio: 16 / 10; cursor: zoom-in; }
+
+.attachment-viewer {
+  width: min(900px, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+  background: white;
+  color: #182438;
+  border: 0;
+  border-radius: 16px;
+  padding: 12px;
+}
+
+.attachment-viewer::backdrop { background: rgb(15 23 42 / 65%); }
+.attachment-viewer div { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.attachment-viewer strong { overflow-wrap: anywhere; }
+.attachment-viewer button { flex: none; padding: 8px 14px; border-radius: 9px; background: #eef3fa; }
+.attachment-viewer img { display: block; width: 100%; max-height: 72dvh; object-fit: contain; }
+
+.chat-files :focus-visible,
+.chat-compose .attach-button:focus-visible { outline: 2px solid #4367ee; outline-offset: 2px; }
+
+@media (max-width: 440px) {
+  [data-page="chat"] .chat-compose { gap: 7px; }
+  [data-page="chat"] .chat-compose .draft-status { font-size: 11px; }
+  [data-page="chat"] .chat-compose button[type="submit"] { padding-inline: 15px; }
+}
