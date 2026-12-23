@@ -1,3 +1,4 @@
+import { holidays } from '../data/holidays'
 import { notify, confirmAction } from '../data/feedback'
 import { useEffect, useRef, useState } from 'react'
 import { readSchedule, saveSchedule, scheduleKey } from '../api/scheduleApi'
@@ -91,12 +92,16 @@ const Schedule = ({ user, initialDate }) => {
                 const number = index - offset + 1
                 if (number < 1 || number > days) return <div key={index} />
                 const key = dateKey(new Date(year, month - 1, number))
+                const holiday = holidays[key]
+                const label = holiday && year >= 2028 ? holiday + ' (예상)' : holiday
                 const events = byDay.get(key) ?? []
                 return (
                   <button key={index} className="sc-day" aria-pressed={key === selected}
                     aria-current={key === today ? 'date' : undefined}
-                    aria-label={key + ' 일정 ' + events.length + '건'} onClick={() => setSelected(key)}>
+                    data-holiday={holiday} title={label}
+                    aria-label={key + (holiday ? ' ' + label : '') + ' 일정 ' + events.length + '건'} onClick={() => setSelected(key)}>
                     <span>{number}</span>
+                    {holiday && <b className="sc-holiday">{holiday.split('(')[0]}</b>}
                     {events.slice(0, 2).map((item) => (
                       <small key={item.id} data-kind={item.category}>{item.title}</small>
                     ))}
@@ -108,6 +113,7 @@ const Schedule = ({ user, initialDate }) => {
           </section>
           <aside className="sc-card sc-agenda">
             <h2>{month}월 {day}일 ({weekdays[(offset + day - 1) % 7]}) · {agenda.length}건</h2>
+            {holidays[selected] && <div className="sc-holiday-note">{holidays[selected]}{year >= 2028 && ' (예상)'}</div>}
             {!agenda.length && !error && <p>등록된 일정이 없어요.</p>}
             {agenda.map((item) => (
               <button key={item.id} onClick={() => open(item)} aria-label={item.title + ' 일정 수정'}>

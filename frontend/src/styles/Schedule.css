@@ -152,3 +152,37 @@
   .sc-wrap > p:not([role]) { display: none; }
   .sc-month { padding-block: 3px; }
 }
+
+/* 공휴일은 날짜와 같은 줄에 두어 일정 표시 공간을 유지 */
+#root .sc-day[data-holiday]:not([aria-current]) > span,
+#root .sc-grid .sc-day:nth-child(7n+1):not([aria-current]) > span,
+.sc-holiday, .sc-holiday-note { color: #b32d49; font-weight: 700; }
+#root .sc-day[data-holiday][aria-current] > span { background: #bd3651; color: white; }
+.sc-holiday {
+  position: absolute; top: 2px; left: 30px; right: 3px;
+  font-size: 12px; line-height: 24px; text-align: left;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sc-day:has(em) .sc-holiday { right: 27px; }
+.sc-holiday-note {
+  background: #fff0f3; padding: 7px 12px; font-size: 14px; border-radius: 10px;
+}
+@container day (max-width: 74px) or ((max-width: 98px) and (min-height: 69px)) {
+  .sc-day .sc-holiday, .sc-day:has(em) .sc-holiday {
+    top: 9px; right: auto; width: 6px; height: 6px;
+    font-size: 0; background: #c63251; border-radius: 50%;
+  }
+}
+@container day (max-width: 42px) {
+  .sc-day .sc-holiday { display: none; }
+  .sc-day[data-holiday] span { text-decoration: underline; }
+}
+
+/* 달력 배경은 날짜 선택과 마우스 이동에 관계없이 흰색 유지 */
+#root .schedule .sc-layout > section.sc-card,
+#root .schedule .sc-layout .sc-month,
+#root .schedule .sc-grid > strong,
+#root .schedule .sc-grid > div,
+#root .schedule .sc-grid > button.sc-day {
+  background: #fff;
+}

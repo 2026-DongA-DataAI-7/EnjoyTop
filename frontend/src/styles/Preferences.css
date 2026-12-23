@@ -1,0 +1,32 @@
+.wf-preferences {
+  margin: auto;
+  width: min(420px, 92vw);
+  max-height: 88dvh;
+  overflow: auto;
+  padding: 0;
+  border: 1px solid #deddf1;
+  border-radius: 22px;
+  color: #27263f;
+  background: linear-gradient(145deg, #f6f3ff, white 45%);
+  box-shadow: 0 20px 60px #28285926;
+}
+.wf-preferences::backdrop { background: #20233b59; }
+.wf-settings { display: grid; gap: 10px; padding: clamp(16px, 4vw, 26px); }
+.wf-settings h2 { margin: 0; font-size: 21px; }
+.wf-settings small { color: #58617b; }
+.wf-settings label {
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: 40px; font-size: 15px; border-bottom: 1px solid #edeafa;
+}
+.wf-settings input[type="checkbox"] { width: 18px; height: 18px; accent-color: #6251c6; }
+.wf-settings select, .wf-actions button {
+  border: 1px solid #deddf1; border-radius: 10px; padding: 8px 12px;
+  background: white; color: inherit; font: inherit; cursor: pointer;
+}
+.wf-sample { padding: 14px; border-radius: 12px; background: #edf2ff; font-size: 14px; }
+.wf-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; font-size: 14px; }
+.wf-actions button:first-child { margin-right: auto; }
+.wf-actions button[type="submit"] { background: linear-gradient(110deg,#6754ca,#4161bc); color: white; }
+.wf-settings [role="alert"] { color: #ac2440; }
+#root .chat-list[data-size="small"] .chat-bubble, .wf-sample[data-size="small"] { font-size: 13px; }
+#root .chat-list[data-size="large"] .chat-bubble, .wf-sample[data-size="large"] { font-size: 18px; }

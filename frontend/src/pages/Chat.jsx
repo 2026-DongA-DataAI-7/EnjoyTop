@@ -1,3 +1,4 @@
+import { readPreferences } from '../data/preferences'
 import { notify, confirmAction } from '../data/feedback'
 import { useEffect, useRef, useContext, useState } from 'react'
 import { RelationContext } from '../context/relations'
@@ -45,6 +46,7 @@ const Chat = ({
     const [fileError, setFileError] = useState('')
     const [listHidden, setListHidden] = useState(false)
 
+    const [preferences] = useState(() => readPreferences(currentUser))
     const isGroup = room.type === 'group'
     const { relationsByEmployee } = useContext(RelationContext)
     const selectedRelation = employee ? relationsByEmployee[employee.id] : null
@@ -348,7 +350,8 @@ const Chat = ({
 
             <ul
                 className="chat-list"
-                style={{ backgroundImage: `url("${chatBgUrban}")` }}
+                data-size={preferences.size}
+                style={{ backgroundImage: preferences.urban ? `url("${chatBgUrban}")` : 'none' }}
                 aria-label="대화 목록"
                 ref={chatListRef}
                 onScroll={handleChatScroll}
@@ -388,7 +391,7 @@ const Chat = ({
                 </section>
             )}
 
-            {suggestedReply && (
+            {preferences.replies && suggestedReply && (
                 <section className="tone-preview" aria-label="추천 답장">
                     <strong>추천 답장 · 테스트</strong>
                     <p>{suggestedReply}</p>
@@ -408,14 +411,14 @@ const Chat = ({
             {fileError && <p className="attachment-error" role="alert">{fileError}</p>}
             <ChatAttachments items={pendingFiles} onRemove={removeFile} />
 
-            <NearbyRestaurants
+            {preferences.nearby && <NearbyRestaurants
                 draft={inputText}
                 limit={MESSAGE_LIMIT}
                 onPick={(value) => {
                     setInputText(value)
                     inputRef.current?.focus({ preventScroll: true })
                 }}
-            />
+            />}
             <form className="chat-compose" onSubmit={handleSend}>
                 <AttachButton onPick={pickFiles} />
                 <label htmlFor="chatInput">메시지</label>
@@ -428,7 +431,7 @@ const Chat = ({
                     value={inputText}
                     onChange={(e) => setInputText(e.target.value)}
                     onKeyDown={(e) => {
-                        if (e.key === 'Enter' && e.nativeEvent.isComposing) {
+                        if (e.key === 'Enter' && (!preferences.enter || e.nativeEvent.isComposing)) {
                             e.preventDefault()
                         }
                     }}

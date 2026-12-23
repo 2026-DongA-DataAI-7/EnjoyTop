@@ -1,3 +1,4 @@
+import Preferences from './Preferences'
 import { notify } from '../data/feedback'
 import ProfileEditor from './ProfileEditor'
 import { useRef, useState } from 'react'
@@ -9,6 +10,8 @@ const AccountPanel = ({
 }) => {
   const [draft, setDraft] = useState(policy)
   const [notice, setNotice] = useState('')
+  const preferencesRef = useRef(null)
+  const [showPreferences, setShowPreferences] = useState(false)
   const dialogRef = useRef(null)
   const [nextRelations, setNextRelations] = useState({})
   const [nextTones, setNextTones] = useState({})
@@ -53,6 +56,14 @@ const AccountPanel = ({
               <small>직원별 관계와 말투 강도</small>
             </button>
 
+            <button type="button" aria-haspopup="dialog" onClick={() => {
+              setShowPreferences(true)
+              preferencesRef.current.showModal()
+            }}>
+              <strong>환경설정</strong>
+              <small>채팅 글자 크기 · 배경 · 전송 방식 · 추천 기능</small>
+            </button>
+
             {user.isAdmin && (
               <button type="button" onClick={() => setPage('admin')}>
                 <strong>관리자 설정</strong>
@@ -60,6 +71,11 @@ const AccountPanel = ({
               </button>
             )}
           </div>
+
+          <dialog ref={preferencesRef} className="wf-preferences" aria-labelledby="preferences-title"
+            onClose={() => setShowPreferences(false)}>
+            {showPreferences && <Preferences user={user} onClose={() => preferencesRef.current.close()} />}
+          </dialog>
 
           <dialog ref={dialogRef} className="relation-modal" aria-labelledby="relation-heading">
             <form onSubmit={(event) => {
