@@ -1,4 +1,4 @@
-import React from 'react'
+import { notify } from '../data/feedback'
 import { useState, useEffect } from 'react'
 import '../styles/Auth.css'
 import '../styles/Signup.css'
@@ -59,35 +59,35 @@ const Signup = ({ organizationCode, onGoLogin }) => {
       return
     }
     if (loginid.trim() === '') {
-      alert('아이디를 입력해 주세요.')
+      setSignupError('아이디를 입력해 주세요.')
       return
     }
     if (password === '') {
-      alert('비밀번호를 입력해 주세요.')
+      setSignupError('비밀번호를 입력해 주세요.')
       return
     }
     if (userName.trim() === '') {
-      alert('이름을 입력해 주세요.')
+      setSignupError('이름을 입력해 주세요.')
       return
     }
     if (email.trim() === '') {
-      alert('이메일을 입력해 주세요.')
+      setSignupError('이메일을 입력해 주세요.')
       return
     }
     if (!email.includes('@')) {
-      alert('이메일 주소에 @를 포함해 주세요.')
+      setSignupError('이메일 주소에 @를 포함해 주세요.')
       return
     }
     if (departmentId === '') {
-      alert('부서를 선택해 주세요.')
+      setSignupError('부서를 선택해 주세요.')
       return
     }
     if (positionId === '') {
-      alert('직급을 선택해 주세요.')
+      setSignupError('직급을 선택해 주세요.')
       return
     }
     if (!agreedToTerms) {
-      alert('이용약관에 동의하세요')
+      setSignupError('이용약관에 동의하세요')
       return
     }
 
@@ -111,7 +111,7 @@ const Signup = ({ organizationCode, onGoLogin }) => {
       if (!response.ok) throw new Error(data.message)
 
       setSignupError('')
-      alert(data.message)
+      notify(data.message || '가입 요청을 보냈어요.')
       onGoLogin()
     } catch (err) {
       setSignupError(err.message || '회원가입에 실패했습니다.')

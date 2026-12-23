@@ -1,0 +1,20 @@
+.room-filters { display: flex; gap: 6px; padding: 5px 12px; }
+.room-filters button { flex: 1; padding: 7px 2px; font-size: 13px; white-space: nowrap; }
+.room-filters button, .picker-actions button { border: 0; border-radius: 10px; cursor: pointer; }
+#root .room-filters button[aria-pressed=true] { background: var(--wf-active); color: #423683; }
+.picker-info { padding: 14px; color: #645d79; font-size: 13px; }
+.picker-row { position: relative; flex: none; }
+#root .picker-row .room-row { padding-right: 42px; min-height: 76px; }
+.picker-actions { position: absolute; inset: 6px 18px 0 auto; display: grid; align-content: center; gap: 2px; }
+#root .picker-actions button { width: 30px; height: 30px; padding: 0; display: grid; place-items: center; background: transparent; color: #706b89; box-shadow: none; }
+#root .picker-actions button:hover { background: #eeeaff; }
+#root .picker-actions button[aria-pressed=true] { color: #604cc1; background: #eeeaff; }
+#root .picker-actions button:last-child[aria-pressed=true] { color: #ae6506; background: #fff2cc; }
+@media(max-width: 960px) {
+  .picker-actions { right: 10px; }
+  #root .picker-row .room-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px; }
+  .picker-row .room-avatar { display: none; }
+  #root .picker-row .room-row small { grid-column: 1 / -1; }
+  #root .picker-row .room-row:has(.unread-badge) small { grid-column: 1; }
+  .picker-row .room-row .unread-badge { grid-column: 2; }
+}

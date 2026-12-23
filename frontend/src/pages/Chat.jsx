@@ -1,9 +1,10 @@
+import { notify, confirmAction } from '../data/feedback'
 import { useEffect, useRef, useContext, useState } from 'react'
 import { RelationContext } from '../context/RelationContext'
 import '../styles/Chat.css'
 import chatBgUrban from '../assets/chat-bg-urban.jpg'
 import RoomInvite from './RoomInvite'
-import RoomMembers from './RoomMember'
+import RoomMembers, { LeaveRoom } from './RoomMember'
 import NearbyRestaurants from './NearbyRestaurants'
 import ChatMessage from './ChatMessage'
 import { AttachButton, ChatAttachments } from './ChatAttachments'
@@ -20,6 +21,9 @@ const Chat = ({
     canSetLimit,
     onApplyInvite,
     messages,
+    setReadThrough,
+    searchTarget,
+    clearSearchTarget,
     onSendMessage,
     onOpenSchedule,
     onChangeMessage,
@@ -120,6 +124,49 @@ const Chat = ({
         }
     }, [messages, pendingFiles.length, fileError])
 
+    useEffect(() => {
+        if (!searchTarget) return
+        const list = chatListRef.current
+        const target = Array.from(list.querySelectorAll('[data-message-id]'))
+            .find(node => node.dataset.messageId === String(searchTarget.messageId))
+        followLatestRef.current = !target
+        const frame = requestAnimationFrame(() => {
+            setInviteOpen(false)
+            clearSearchTarget(null)
+            if (target) {
+                target.scrollIntoView({ block: 'center', inline: 'nearest' })
+                target.classList.add('search-hit')
+                setTimeout(() => target.classList.remove('search-hit'), 2600)
+            } else {
+                list.scrollTop = list.scrollHeight
+            }
+        })
+        return () => cancelAnimationFrame(frame)
+    }, [searchTarget, clearSearchTarget])
+
+    useEffect(() => {
+        const list = chatListRef.current
+        const lastId = messages.at(-1)?.id
+        if (!list || lastId == null || inviteOpen || searchTarget) return
+
+        const markVisible = () => {
+            if (document.visibilityState !== 'visible' || !list.clientHeight) return
+            if (list.scrollHeight - list.scrollTop - list.clientHeight > 24) return
+            setReadThrough(prev => prev[room.id] === lastId ? prev : { ...prev, [room.id]: lastId })
+        }
+
+        const frame = requestAnimationFrame(markVisible)
+        list.addEventListener('scroll', markVisible)
+        document.addEventListener('visibilitychange', markVisible)
+        window.addEventListener('resize', markVisible)
+        return () => {
+            cancelAnimationFrame(frame)
+            list.removeEventListener('scroll', markVisible)
+            document.removeEventListener('visibilitychange', markVisible)
+            window.removeEventListener('resize', markVisible)
+        }
+    }, [room.id, messages, inviteOpen, searchTarget, setReadThrough])
+
     const text = inputText.trim()
     const canSend = (text !== '' || pendingFiles.length > 0) && text.length <= MESSAGE_LIMIT
 
@@ -201,13 +248,15 @@ const Chat = ({
                 >
                     관계 말투 {toneEnabled ? 'ON' : 'OFF'}
                 </button>
-                {isGroup && (
+                {isGroup ? (
                     <RoomMembers
                         room={room}
                         currentUser={currentUser}
                         onOpen={() => setInviteOpen(false)}
                         onMemberAction={onMemberAction}
                     />
+                ) : (
+                    <LeaveRoom room={room} onLeave={() => onMemberAction(currentUser.id, 'leave')} />
                 )}
                 {canInvite && (
                     <button
@@ -241,6 +290,7 @@ const Chat = ({
                                 e.preventDefault()
                                 if (!noticeDraft.trim()) return
                                 onSaveNotice(noticeDraft)
+                                notify('공지를 저장했어요.')
                                 setEditingNotice(false)
                             }}
                         >
@@ -262,9 +312,10 @@ const Chat = ({
                                 <button
                                     type="button"
                                     className="lux-btn lux-btn-soft"
-                                    onClick={() => {
-                                        if (!window.confirm('이 채팅방의 공지를 내릴까요?')) return
+                                    onClick={async () => {
+                                        if (!await confirmAction('이 채팅방의 공지를 내릴까요?', '공지 내리기')) return
                                         onRemoveNotice()
+                                        notify('공지를 내렸어요.')
                                         setNoticeDraft('')
                                         setEditingNotice(false)
                                     }}

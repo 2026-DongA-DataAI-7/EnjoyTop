@@ -1,3 +1,6 @@
+import { loadProfile } from './data/profile'
+import { unreadCount } from './data/unread'
+import RoomPicker from './pages/RoomPicker'
 import { useContext, useState } from 'react'
 import heroImg from './assets/hero.png'
 import reactLogo from './assets/react.svg'
@@ -21,6 +24,7 @@ import { employees } from './data/organization'
 import { changeMessage, messagePreview } from './data/messages'
 import { attachmentSummary } from './data/attachments'
 import {
+  canLeaveRoom, withoutRoom,
   getRoomMembers,
   getRoomRole,
   changeRoomMember
@@ -33,8 +37,11 @@ function App() {
   const [boardsOpen, setBoardsOpen] = useState(false)
   const [page, setPage] = useState('home')
   const [organizationCode, setOrganizationCode] = useState('')
+  const [pickerVersion, setPickerVersion] = useState(0)
   const [rooms, setRooms] = useState([])
   const [profileEmployee, setProfileEmployee] = useState(null)
+  const [readThrough, setReadThrough] = useState({})
+  const [searchTarget, setSearchTarget] = useState(null)
   const [roomId, setRoomId] = useState(null)
   const [messagesByRoom, setMessagesByRoom] = useState({
     preview: [
@@ -154,29 +161,27 @@ function App() {
 
   // 참여자 관리 및 채팅방 나가기
   const handleMemberAction = (targetId, action) => {
-    if (!myRole) return
-
-    // 채팅방 나가기
     if (action === 'leave') {
-      if (targetId !== loginUser?.id) return
-
-      // 방장은 다른 참여자가 있으면 먼저 방장을 넘겨야 함
-      if (myRole === 'owner' && currentMembers.length > 1) return
-
-      setRooms((prev) =>
-        prev.filter((room) => room.id !== roomId)
-      )
-
-      // 나간 방의 로컬 파일 참조를 정리해요.
-      changeFiles([])
-      setMessagesByRoom((prev) => {
-        const next = { ...prev }
-        delete next[roomId]
-        return next
-      })
+      if (targetId !== loginUser?.id || !canLeaveRoom(selectedRoom, targetId)) return
+      const storage = 'workfit.roomPrefs.v1.' + loginUser.companyId + '.' + loginUser.id
+      const key = selectedRoom.employee ? 'person-' + selectedRoom.employee.id : 'group-' + roomId
+      try {
+        const prefs = JSON.parse(localStorage.getItem(storage) || '{}')
+        localStorage.setItem(storage, JSON.stringify(withoutRoom(prefs, key)))
+      } catch {
+        // Room removal still works when browser storage is unavailable.
+      }
+      setPickerVersion(n => n + 1)
+      setRooms(prev => prev.filter(room => room.id !== roomId))
+      for (const update of [setMessagesByRoom, setDraftsByRoom, setFilesByRoom,
+        setReadThrough, setNoticesByRoom, setToneEnabledByRoom]) {
+        update(prev => withoutRoom(prev, roomId))
+      }
+      setSearchTarget(null)
       setRoomId(null)
       return
     }
+    if (!myRole) return
 
     // 참여자 권한 변경 및 방장 위임
     setRooms((prev) => prev.map((room) => {
@@ -368,6 +373,7 @@ function App() {
             positionId: user.positionId,
             department: '부서 조회 전',
             position: '직급 조회 전',
+            ...loadProfile({ id: user.userId, companyId: user.companyId }),
             isAdmin: user.isAdmin
           })
 
@@ -399,6 +405,10 @@ function App() {
     { id: 'manual', label: '업무매뉴얼', planned: true },
     { id: 'approval', label: '전자결재', planned: true }
   ]
+  const unreadByRoom = new Map(rooms.map(({ id }) => [
+    id, unreadCount(messagesByRoom[id] ?? [], readThrough[id], loginUser?.id),
+  ]))
+  const unreadTotal = [...unreadByRoom.values()].reduce((sum, count) => sum + count, 0)
   const activeMenu = menus.find((menu) => menu.id === page)
 
   return (
@@ -429,6 +439,11 @@ function App() {
             onClick={() => menu.id === 'schedule' ? openSchedule(null) : setPage(menu.id)}
           >
             {menu.label}
+            {menu.id === 'chat' && unreadTotal > 0 && (
+              <span className="unread-badge" aria-label={`읽지 않은 메시지 ${unreadTotal}개`}>
+                {unreadTotal > 99 ? '99+' : unreadTotal}
+              </span>
+            )}
             {menu.planned && <small>(추후 업데이트)</small>}
           </button>
         ))}
@@ -440,11 +455,11 @@ function App() {
           aria-pressed={['more', 'admin'].includes(page)}
           onClick={() => setPage('more')}
         >
-          <span className="account-avatar">{loginUser.name.slice(0, 1)}</span>
+          <span className="account-avatar">{loginUser.photo ? <img src={loginUser.photo} alt="" /> : (loginUser.displayName || loginUser.name).slice(0, 1)}</span>
           <span>
-            <strong>{loginUser.name}</strong>
+            <strong>{loginUser.displayName || loginUser.name}</strong>
             <small>{loginUser.department} · {loginUser.position}</small>
-            <small className="account-online">● 온라인</small>
+            <small className="account-online">● 온라인{loginUser.statusText && ' · ' + loginUser.statusText}</small>
           </span>
         </button>
       </nav>
@@ -460,7 +475,8 @@ function App() {
           organizationCode={organizationCode}
         />
       ) : page === 'more' || page === 'admin' ? (
-        <AccountPanel
+          <AccountPanel
+            onProfileSave={fields => setLoginUser(prev => ({ ...prev, ...fields }))}
           key={page}
           page={page}
           setPage={setPage}
@@ -481,6 +497,7 @@ function App() {
             setRelationsByEmployee({})
             setToneLevelsByRoom({})
             setCalendarDate(null)
+            setReadThrough({})
             setLoginUser(null)
             setFilesByRoom({})
             setOrganizationCode('')
@@ -495,15 +512,20 @@ function App() {
             {page === 'chat' ? (
               <>
                 <h2>채팅</h2>
-
                 {rooms.length === 0 && (
                   <button type="button" onClick={() => setPage('employees')}>
                     임직원조회에서 첫 대화 시작하기
                   </button>
                 )}
 
-                {rooms.map(({ id, employee, name }) => {
+                <RoomPicker key={JSON.stringify([loginUser.companyId,loginUser.id,pickerVersion])} user={loginUser} rooms={rooms} history={messagesByRoom}
+                  onOpen={(id, messageId) => {
+                    setRoomId(id)
+                    setSearchTarget({ id, messageId })
+                  }}>
+                {({ id, employee, name }) => {
                   const messages = messagesByRoom[id] ?? []
+                  const unread = unreadByRoom.get(id)
                   const lastMessage = messages[messages.length - 1]
                   const draft = draftsByRoom[id]?.trim() || attachmentSummary(filesByRoom[id])
 
@@ -523,9 +545,15 @@ function App() {
                       <small>
                         {draft ? `작성 중 · ${draft}` : messagePreview(lastMessage) || '새 대화'}
                       </small>
+                      {unread > 0 && (
+                        <span className="unread-badge" aria-label={`읽지 않은 메시지 ${unread}개`}>
+                          {unread > 99 ? '99+' : unread}
+                        </span>
+                      )}
                     </button>
                   )
-                })}
+                }}
+                </RoomPicker>
               </>
             ) : (
               <EmployeeList
@@ -547,6 +575,9 @@ function App() {
               selectedRoom ? (
                 <Chat
                   key={roomId}
+                  setReadThrough={setReadThrough}
+                  searchTarget={searchTarget?.id === roomId ? searchTarget : null}
+                  clearSearchTarget={setSearchTarget}
                   onBackToList={() => setRoomId(null)}
                   room={{ ...selectedRoom, memberIds }}
                   currentUser={loginUser}

@@ -1,0 +1,50 @@
+.wf-notices {
+  position: fixed;
+  top: max(22px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10000;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  pointer-events: none;
+}
+.wf-toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: linear-gradient(110deg, #effbf7, #efecff);
+  color: #303558;
+  border: 1px solid #cccbed;
+  box-shadow: 0 10px 34px #3c347b26;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+}
+.wf-toast span { color: #176453; font-weight: bold; }
+#root .wf-toast button { background: transparent; font-size: 21px; padding: 0 6px; }
+#root .wf-confirm {
+  box-sizing: border-box;
+  width: min(390px, 92vw);
+  padding: 24px;
+  border: 1px solid #ded9f3;
+  border-radius: 20px;
+  color: #343055;
+  text-align: left;
+}
+.wf-confirm h2 { font-size: 19px; font-weight: 700; margin: 0; }
+.wf-confirm p { font-size: 14px; margin: 14px 0 22px; overflow-wrap: anywhere; white-space: pre-line; }
+.wf-confirm footer { display: flex; justify-content: flex-end; gap: 9px; }
+.wf-confirm button, .wf-toast button {
+  cursor: pointer; border: 0; border-radius: 10px; font: inherit; font-size: 14px; padding: 10px 16px;
+}
+#root .wf-confirm button:last-child { color: #94234c; background: linear-gradient(115deg,#ffdeec,#ffe9dc); }
+#root p[role="alert"] {
+  box-sizing: border-box; padding: 9px 12px; border-radius: 10px; color: #912440;
+  background: linear-gradient(115deg,#ffe8f1,#fff2ed); font-size: 13px; line-height: 1.5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wf-toast, .wf-confirm[open] { animation: wf-appear 160ms ease-out; }
+  @keyframes wf-appear { from { opacity: 0; transform: translateY(6px); } }
+}

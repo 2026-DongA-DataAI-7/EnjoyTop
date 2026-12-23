@@ -1,8 +1,10 @@
+import { notify } from '../data/feedback'
+import ProfileEditor from './ProfileEditor'
 import { useRef, useState } from 'react'
 import '../styles/Account.css'
 
 const AccountPanel = ({
-  employees, relations, tones, onSaveRelations,
+  onProfileSave, employees, relations, tones, onSaveRelations,
   page, setPage, user, policy, onSavePolicy, requests, onReview, onLogout,
 }) => {
   const [draft, setDraft] = useState(policy)
@@ -31,13 +33,18 @@ const AccountPanel = ({
           <h1>내 프로필</h1>
 
           <article className="account-card account-identity">
-            <span className="account-avatar">{user.name.slice(0, 1)}</span>
+            <span className="account-avatar">{user.photo ? <img src={user.photo} alt="" /> : (user.displayName || user.name).slice(0, 1)}</span>
             <div>
               <small>내 계정</small>
-              <h2>{user.name}</h2>
+              <h2>{user.displayName || user.name}</h2>
+              {user.statusText && <p>{user.statusText}</p>}
               <p>{policy.company} · {user.department} · {user.position}</p>
-              <p>{user.email}</p>
+              <p>{user.contactEmail || user.email}</p>
             </div>
+            <ProfileEditor user={user} onSave={fields => {
+              onProfileSave(fields)
+              notify('이 브라우저에 프로필을 저장했어요.')
+            }} />
           </article>
 
           <div className="account-card account-links">
@@ -58,6 +65,7 @@ const AccountPanel = ({
             <form onSubmit={(event) => {
               event.preventDefault()
               onSaveRelations(nextRelations, nextTones)
+              notify('관계 설정을 저장했어요.')
               dialogRef.current.close()
             }}>
               <header>
@@ -126,7 +134,8 @@ const AccountPanel = ({
               return
             }
             onSavePolicy({ ...draft, company: draft.company.trim() })
-            setNotice('설정을 저장했어요.')
+            setNotice('')
+            notify('설정을 저장했어요.')
           }}
         >
           <h2>기업 정보 · 정책</h2>
@@ -168,7 +177,7 @@ const AccountPanel = ({
 
           
           <button className="account-primary" type="submit">설정 저장</button>
-          <p role="status">{notice}</p>
+          {notice && <p role="alert">{notice}</p>}
         </form>
 
         <article className="account-card">

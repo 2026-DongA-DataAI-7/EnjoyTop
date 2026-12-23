@@ -1,6 +1,7 @@
+import { confirmAction } from '../data/feedback'
 import { useRef } from 'react'
 import { employees } from '../data/organization'
-import { getMemberActions, getRoomRole } from '../data/roomMembers'
+import { canLeaveRoom, getMemberActions, getRoomRole } from '../data/roomMembers'
 import '../styles/RoomMembers.css'
 
 // 채팅방 역할 이름
@@ -8,6 +9,29 @@ const roleNames = {
   owner: '방장',
   manager: '방 관리자',
   member: '참여자',
+}
+
+export const LeaveRoom = ({ room, onLeave }) => {
+  const dialog = useRef(null)
+  const group = room.type === 'group'
+  return <>
+    <button type="button" className="exit-room" aria-haspopup="dialog"
+      onClick={() => dialog.current.showModal()}>
+      {group ? '채팅방 나가기' : '나가기'}
+    </button>
+    <dialog className="room-members exit-confirm" ref={dialog} aria-labelledby="exit-title">
+      <h2 id="exit-title">채팅방에서 나갈까요?</h2>
+      <strong>{group ? room.name : room.employee.name + '님과의 대화'}</strong>
+      <p>이 기기에서 이 방의 대화 내역과 작성 중인 메시지, 첨부파일, 고정 및 즐겨찾기 설정이 사라져요. 나간 뒤에는 복구할 수 없어요.</p>
+      <div>
+        <button type="button" onClick={() => dialog.current.close()}>취소</button>
+        <button type="button" className="exit-room" onClick={() => {
+          dialog.current.close()
+          onLeave()
+        }}>나가기</button>
+      </div>
+    </dialog>
+  </>
 }
 
 const RoomMembers = ({
@@ -26,8 +50,8 @@ const RoomMembers = ({
   }
 
   // 참여자 강제 퇴장
-  const removeMember = (userId, name) => {
-    if (window.confirm(`${name}님을 이 단체방에서 내보낼까요?`)) {
+  const removeMember = async (userId, name) => {
+    if (await confirmAction(`${name}님을 이 단체방에서 내보낼까요?`, '참여자 내보내기')) {
       onMemberAction(userId, 'remove')
     }
   }
@@ -130,9 +154,9 @@ const RoomMembers = ({
                     type="button"
                     className="members-permission"
                     aria-label={`${name}님에게 방장 넘기기`}
-                    onClick={() => {
-                      if (window.confirm(
-                        `${name}님에게 방장을 넘기면 나는 일반 참여자가 돼요. 계속할까요?`
+                    onClick={async () => {
+                      if (await confirmAction(
+                        `${name}님에게 방장을 넘기면 나는 일반 참여자가 돼요. 계속할까요?`, '방장 넘기기'
                       )) {
                         onMemberAction(userId, 'transfer')
                       }
@@ -158,20 +182,10 @@ const RoomMembers = ({
           })}
         </ul>
         {/* 채팅방 나가기 */}
-        {room.ownerId === currentUser.id && room.members.length > 1 ? (
-          <p>나가려면 먼저 다른 참여자에게 방장을 넘겨주세요.</p>
+        {canLeaveRoom(room, currentUser.id) ? (
+          <LeaveRoom room={room} onLeave={() => onMemberAction(currentUser.id, 'leave')} />
         ) : (
-          <button
-            type="button"
-            className="members-remove"
-            onClick={() => {
-              if (window.confirm('이 단체방에서 나갈까요?')) {
-                onMemberAction(currentUser.id, 'leave')
-              }
-            }}
-          >
-            채팅방 나가기
-          </button>
+          <p>다른 참여자에게 방장을 넘긴 후 나갈 수 있어요.</p>
         )}
       </dialog>
     </>

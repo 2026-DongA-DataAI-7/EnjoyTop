@@ -153,3 +153,15 @@
     justify-content: flex-end;
   }
 }
+
+.chat-header:has(.exit-room) { flex-wrap: wrap; gap: 8px; }
+#root .chat-header button.exit-room {
+  background: linear-gradient(120deg,#ffe5eb,#ffefea);
+  color: #94294b;
+  border: 1px solid #f6cdda;
+  white-space: nowrap;
+}
+#root .exit-confirm h2 { margin: 0 0 14px; font-size: 19px; }
+#root .exit-confirm strong { overflow-wrap: anywhere; }
+#root .exit-confirm > div { display: flex; justify-content: flex-end; gap: 8px; }
+#root .exit-confirm button { padding: 7px 16px; border-radius: 10px; }

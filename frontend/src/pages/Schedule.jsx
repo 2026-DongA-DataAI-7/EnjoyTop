@@ -1,3 +1,4 @@
+import { notify, confirmAction } from '../data/feedback'
 import { useEffect, useRef, useState } from 'react'
 import { readSchedule, saveSchedule, scheduleKey } from '../api/scheduleApi'
 import '../styles/Schedule.css'
@@ -56,12 +57,13 @@ const Schedule = ({ user, initialDate }) => {
     dialog.current.showModal()
   }
   const change = (e) => setDraft({ ...draft, [e.target.name]: e.target.value })
-  const save = (remove) => {
-    if (remove && !window.confirm('이 일정을 삭제할까요?')) return
+  const save = async (remove) => {
+    if (remove && !await confirmAction(draft.title + ' 일정을 삭제할까요?', '일정 삭제')) return
     try {
       setItems(saveSchedule(user, draft, remove))
       if (!remove) setSelected(draft.date)
       dialog.current.close()
+      notify(remove ? '일정을 삭제했어요.' : '일정을 저장했어요.')
     } catch (err) {
       setWarning(err instanceof DOMException ? '저장 공간과 브라우저 설정을 확인해 주세요.' : err.message)
     }

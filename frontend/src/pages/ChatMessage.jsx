@@ -119,7 +119,7 @@ const MessageActions = ({ item, onChange }) => {
 const ChatMessage = ({ item, myId, onChange, onOpenSchedule }) => {
   const text = messageText(item)
   return (
-    <li className={`chat-message ${item.sender}`}>
+    <li data-message-id={item.id} className={`chat-message ${item.sender}`}>
       <div className="message-line">
         {canChangeMessage(item, myId) && <MessageActions item={item} onChange={onChange} />}
         <div className={`chat-bubble ${item.sender}`} data-deleted={item.status === 2}>

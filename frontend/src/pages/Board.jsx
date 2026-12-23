@@ -1,3 +1,4 @@
+import { notify, confirmAction } from '../data/feedback'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createBoardApi, isLocalBoard } from '../api/boardApi'
 import '../styles/Board.css'
@@ -89,6 +90,7 @@ const Comments = ({ post, api, onUpdate, hint }) => {
         throw new Error('댓글 저장 응답을 확인해 주세요.')
       }
       onUpdate(updated)
+      notify('댓글에 변경 사항을 반영했어요.')
       return true
     } catch (err) {
       setError(problemText(err))
@@ -111,8 +113,8 @@ const Comments = ({ post, api, onUpdate, hint }) => {
             {item.canManage && editing !== item.id && (
               <span>
                 <button disabled={saving} type="button" onClick={() => setEditing(item.id)}>수정</button>
-                <button disabled={saving} type="button" className="board-danger" onClick={() => {
-                  if (window.confirm('이 댓글을 삭제할까요?')) {
+                <button disabled={saving} type="button" className="board-danger" onClick={async () => {
+                  if (await confirmAction('이 댓글을 삭제할까요? 삭제한 댓글은 복구할 수 없어요.', '댓글 삭제')) {
                     save(() => api.removeComment(post.id, item.id))
                   }
                 }}>삭제</button>
@@ -153,7 +155,6 @@ const Board = ({ currentUser, organizationCode, section = 'board', sectionTitle 
   const [keyword, setKeyword] = useState('')
   const [page, setPage] = useState(1)
   const [busy, setBusy] = useState(true)
-  const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
   const deleteDialog = useRef(null)
   const heading = useRef(null)
@@ -174,7 +175,7 @@ const Board = ({ currentUser, organizationCode, section = 'board', sectionTitle 
   const moveTo = (next, message = '') => {
     setView(next)
     setError('')
-    setNotice(message)
+    notify(message)
   }
 
   // 저장이 끝날 때까지 버튼을 잠그고, 실패하면 작성 중인 내용을 남겨요.
@@ -182,7 +183,6 @@ const Board = ({ currentUser, organizationCode, section = 'board', sectionTitle 
     if (busy) return
     setBusy(true)
     setError('')
-    setNotice('')
     try {
       await operation()
     } catch (err) {
@@ -194,7 +194,7 @@ const Board = ({ currentUser, organizationCode, section = 'board', sectionTitle 
 
   const reload = () => run(async () => {
     setPosts(await api.list())
-    setNotice('최신 목록을 불러왔어요.')
+    notify('최신 목록을 불러왔어요.')
   })
 
   const [editFromList, setEditFromList] = useState(false)
@@ -255,7 +255,6 @@ const Board = ({ currentUser, organizationCode, section = 'board', sectionTitle 
           )}
         </div>
 
-        {notice && <p role="status">{notice}</p>}
         {error && <p role="alert">{error}</p>}
 
         {view === 'list' && (

@@ -263,3 +263,20 @@ body:has(.workfit-shell[data-page="chat"]),
   [data-page="chat"] .tone-preview { max-height: 13dvh; overflow-y: auto; padding-block: 5px; }
   [data-page="chat"] .chat-compose { padding-block: 8px; }
 }
+
+#root .unread-badge {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 20px;
+  height: 20px;
+  padding-inline: 5px;
+  border-radius: 20px;
+  background: linear-gradient(115deg, #7544bb, #435ac2);
+  color: white;
+  font: 700 11px/1 var(--sans);
+  vertical-align: middle;
+}
+.workfit-nav .unread-badge { margin-left: 7px; }
+[data-page="chat"] .room-row:has(.unread-badge) small { grid-area: 2 / 2; }
+.room-row .unread-badge { grid-area: 2 / 3; justify-self: end; }

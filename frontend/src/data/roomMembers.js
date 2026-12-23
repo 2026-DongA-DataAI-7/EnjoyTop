@@ -85,3 +85,15 @@ const changeRoomMember = (room, myId, targetId, action) => {
 }
 
 export { getRoomMembers, getRoomRole, getMemberActions, changeRoomMember }
+export function canLeaveRoom(room, userId) {
+  if (!room || userId == null) return false
+  if (room.type !== 'group') return Boolean(room.employee)
+  const role = getRoomRole(room, userId)
+  return Boolean(role) && (role !== 'owner' || room.members.length === 1)
+}
+
+export function withoutRoom(values, id) {
+  const next = { ...values }
+  delete next[id]
+  return next
+}
