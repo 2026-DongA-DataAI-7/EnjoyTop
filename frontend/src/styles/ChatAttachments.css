@@ -1,18 +1,43 @@
 /* 입력창의 클립 버튼 */
 .chat-compose input[type="file"] { display: none; }
 
-.chat-compose .attach-button {
-  flex: none;
+#root .chat-compose .attach-button {
+  flex: 0 0 42px;
   display: grid;
   place-items: center;
+  position: relative;
   width: 42px;
   height: 42px;
   padding: 0;
-  color: #384d69;
-  background: var(--urban-surface-subtle);
-  border: 1px solid var(--urban-border);
-  border-radius: 50%;
+  background: transparent;
+  color: #6654ad;
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
 }
+
+#root .chat-compose .attach-button::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 11px;
+  background: linear-gradient(140deg, #f1edff, #e6f3ff);
+  box-shadow: inset 0 0 0 1px #786acc20;
+}
+
+#root .chat-compose .attach-button svg {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.7;
+}
+
+#root .chat-compose .attach-button:is(:hover,:focus-visible)::before {
+  background: linear-gradient(140deg, #e5ddff, #d7edff);
+  box-shadow: inset 0 0 0 1px #786acc55;
+}
+
+#root .chat-compose .attach-button:active::before { inset: 5px; }
 
 .attach-button svg,
 .attachment-card svg {
@@ -23,7 +48,6 @@
   stroke-linejoin: round;
 }
 
-.chat-compose .attach-button:hover,
 .attachment-card a:hover {
   background: var(--urban-accent-soft);
   color: var(--urban-accent);

@@ -346,3 +346,31 @@
   .post-actions { grid-column: 1 / -1; justify-content: end; }
   .post-actions:empty { display: none; }
 }
+
+.board-page > .board-wrap:has(> .board-card[aria-busy]) {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.board-wrap > .board-card[aria-busy] {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: min(240px, 60dvh);
+}
+
+.board-wrap > .board-heading,
+.board-card > :is(.board-tools, .board-columns, .board-pager) {
+  flex: none;
+}
+
+.board-card > :is(.board-empty, .board-list) {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 0 0 17px 17px;
+}
+.board-card > .board-empty { padding-block: 12px; }
+.board-card > .board-list:has(+ .board-pager) { border-radius: 0; }

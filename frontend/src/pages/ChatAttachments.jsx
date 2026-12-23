@@ -26,8 +26,8 @@ const AttachButton = ({ onPick }) => {
         title="파일 및 이미지 첨부"
         onClick={() => picker.current.click()}
       >
-        <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
-          <path d="M20 11 11 20a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 0 1-2.8-2.8l8-8" />
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path transform="rotate(35 12 12)" d="M18 10v6a6 6 0 0 1-12 0V6a4 4 0 0 1 8 0v10a2 2 0 0 1-4 0V7" />
         </svg>
       </button>
     </>
