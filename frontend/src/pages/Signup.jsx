@@ -4,7 +4,7 @@ import '../styles/Auth.css'
 import '../styles/Signup.css'
 
 const Signup = ({ organizationCode, onGoLogin }) => {
-  const [inviteCode, setInvieteCode] = useState(
+  const [inviteCode, setInviteCode] = useState(
     typeof organizationCode === 'string' ? organizationCode : ''
   )
   const [userName, setUserName] = useState('')
@@ -19,34 +19,46 @@ const Signup = ({ organizationCode, onGoLogin }) => {
   const [departments, setDepartments] = useState([])
   const [positions, setPositions] = useState([])
 
+  const handleInviteCodeChange = (event) => {
+    setInviteCode(event.target.value)
+    setDepartmentId('')
+    setPositionId('')
+    setDepartments([])
+    setPositions([])
+    setSignupError('')
+  }
+
   // 회사 코드로 DB에서 부서·직급 불러오기
   useEffect(() => {
-    if (!inviteCode.trim()) {
-      setDepartments([])
-      setPositions([])
-      return
-    }
+    if (!inviteCode.trim()) return
+    const controller = new AbortController()
 
     const timer = setTimeout(async () => {
       try {
         const res = await fetch(
-          `http://localhost:3000/auth/organization?code=${encodeURIComponent(inviteCode.trim())}`
+          `http://localhost:3000/auth/organization?code=${encodeURIComponent(inviteCode.trim())}`,
+          { signal: controller.signal }
         )
         const data = await res.json()
 
+        if (controller.signal.aborted) return
         if (!res.ok) throw new Error(data.message)
 
         setDepartments(data.departments)
         setPositions(data.positions)
         setSignupError('')
       } catch (err) {
+        if (controller.signal.aborted) return
         setDepartments([])
         setPositions([])
         setSignupError(err.message || '회사 코드를 확인해 주세요.')
       }
     }, 500)
 
-    return () => clearTimeout(timer)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
   }, [inviteCode])
 
   const filteredPositions = positions.filter(
@@ -138,7 +150,7 @@ const Signup = ({ organizationCode, onGoLogin }) => {
             id="inviteCode"
             placeholder="코드를 입력해주세요"
             value={inviteCode}
-            onChange={(e) => setInvieteCode(e.target.value)}
+            onChange={handleInviteCodeChange}
           />
         </div>
 

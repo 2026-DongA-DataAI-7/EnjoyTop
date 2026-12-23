@@ -1,6 +1,5 @@
-import { createContext, useState } from 'react'
-
-const RelationContext = createContext(null)
+import { useState } from 'react'
+import { RelationContext } from './relations'
 
 const RelationProvider = ({ children }) => {
   const [relationsByEmployee, setRelationsByEmployee] = useState({})
@@ -19,4 +18,4 @@ const RelationProvider = ({ children }) => {
   )
 }
 
-export { RelationContext, RelationProvider }
+export { RelationProvider }

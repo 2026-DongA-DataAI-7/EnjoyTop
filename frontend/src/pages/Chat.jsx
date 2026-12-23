@@ -1,6 +1,6 @@
 import { notify, confirmAction } from '../data/feedback'
 import { useEffect, useRef, useContext, useState } from 'react'
-import { RelationContext } from '../context/RelationContext'
+import { RelationContext } from '../context/relations'
 import '../styles/Chat.css'
 import chatBgUrban from '../assets/chat-bg-urban.jpg'
 import RoomInvite from './RoomInvite'
