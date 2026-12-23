@@ -3,7 +3,7 @@ import ChatSearch from './ChatSearch'
 import '../styles/RoomPicker.css'
 
 function roomKey(room) {
-  return room.employee ? 'person-' + room.employee.id : 'group-' + room.id
+  return 'room-' + room.id
 }
 
 function orderRooms(rooms, prefs, favoritesOnly) {

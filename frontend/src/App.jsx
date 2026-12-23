@@ -1,10 +1,11 @@
+import { localId } from './data/localId'
 import { loadProfile } from './data/profile'
 import { unreadCount } from './data/unread'
 import RoomPicker from './pages/RoomPicker'
-import { useContext, useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useCallback, useContext, useEffect, useState } from 'react'
+import { useChat } from './api/useChat'
+import { serverUrl } from './api/server'
+import { notify } from './data/feedback'
 import './App.css'
 import './styles/Messenger.css'
 import Home from './pages/Home'
@@ -20,34 +21,79 @@ import Schedule from './pages/Schedule'
 import './styles/ChatLayout.css'
 import './styles/Workspace.css'
 
-import { employees } from './data/organization'
-import { changeMessage, messagePreview } from './data/messages'
+import { messagePreview } from './data/messages'
 import { attachmentSummary } from './data/attachments'
-import {
-  canLeaveRoom, withoutRoom,
-  getRoomMembers,
-  getRoomRole,
-  changeRoomMember
-} from './data/roomMembers'
+import { withoutRoom, getRoomRole } from './data/roomMembers'
 
+function account(user) {
+  return {
+    id: user.userId, companyId: user.companyId, loginId: user.loginId,
+    name: user.userName, email: user.email, isAdmin: user.isAdmin,
+    departmentId: user.departmentId, positionId: user.positionId,
+    ...loadProfile({ id: user.userId, companyId: user.companyId }),
+  }
+}
+
+function readKey(user) {
+  return 'workfit.read.v1.' + user.companyId + '.' + user.id
+}
+
+function readMarkers(user) {
+  if (!user) return {}
+  try {
+    const value = JSON.parse(localStorage.getItem(readKey(user)))
+    return value && typeof value === 'object' ? value : {}
+  } catch { return {} }
+}
 
 function App() {
-  const [loginUser, setLoginUser] = useState(null)
+  const [initial, setInitial] = useState()
+  const [generation, setGeneration] = useState(0)
+  const { setRelationsByEmployee } = useContext(RelationContext)
+  const endSession = useCallback(() => {
+    setRelationsByEmployee({})
+    setInitial(null)
+    setGeneration(value => value + 1)
+  }, [setRelationsByEmployee])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch(serverUrl + '/auth/me', { credentials: 'include', signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => setInitial(data?.user ?? null))
+      .catch(() => { if (!controller.signal.aborted) setInitial(null) })
+    return () => controller.abort()
+  }, [])
+  if (initial === undefined) return <main className="home-page">로그인 확인 중…</main>
+  return <Workspace key={generation} initial={initial} endSession={endSession} />
+}
+
+function Workspace({ initial, endSession }) {
+  const [accountInfo, setLoginUser] = useState(() => initial ? account(initial) : null)
+  const chat = useChat(accountInfo?.id, accountInfo?.companyId, endSession)
+  const { rooms, messagesByRoom, people } = chat
+  const employees = people.filter(p => p.id !== accountInfo?.id)
+  const me = people.find(p => p.id === accountInfo?.id)
+  const loginUser = accountInfo && {
+    ...accountInfo, department: me?.department ?? '부서 조회 중', position: me?.position ?? '직급 조회 중',
+  }
+  const { logout } = chat
 
   const [boardsOpen, setBoardsOpen] = useState(false)
-  const [page, setPage] = useState('home')
-  const [organizationCode, setOrganizationCode] = useState('')
+  const [page, setPage] = useState(initial ? 'chat' : 'home')
+  const [organizationCode, setOrganizationCode] = useState(initial?.organizationCode ?? '')
   const [pickerVersion, setPickerVersion] = useState(0)
-  const [rooms, setRooms] = useState([])
   const [profileEmployee, setProfileEmployee] = useState(null)
-  const [readThrough, setReadThrough] = useState({})
+  const [readThrough, setReadThrough] = useState(() => readMarkers(accountInfo))
+  useEffect(() => {
+    if (!accountInfo) return
+    try {
+      localStorage.setItem(readKey(accountInfo), JSON.stringify(readThrough))
+    } catch { /* 저장소 사용이 제한된 경우 현재 탭에서만 읽음 상태를 표시한다. */ }
+  }, [accountInfo, readThrough])
   const [searchTarget, setSearchTarget] = useState(null)
   const [roomId, setRoomId] = useState(null)
-  const [messagesByRoom, setMessagesByRoom] = useState({
-    preview: [
-      { id: 1, sender: 'other', text: '오늘 오후 4시까지 자료 공유 가능할까요?', time: '오전 10:14' }
-    ]
-  })
+  const [meetings, setMeetings] = useState({})
 
   const selectedRoom = rooms.find((room) => room.id === roomId)
   const selectedEmployee = selectedRoom?.employee ?? null
@@ -55,23 +101,14 @@ function App() {
   const myRole = getRoomRole(selectedRoom, loginUser?.id)
 
   // 최대 인원 설정 권한
-  const canSetLimit = Boolean(selectedRoom) && (
+  const canSetLimit = Boolean(selectedRoom) && !selectedRoom.closed && (
     selectedRoom.type !== 'group' || myRole === 'owner'
   )
 
   // 초대 권한
   const canInvite = canSetLimit || myRole === 'manager'
 
-  // 현재 채팅방 참여자 목록
-  const currentMembers = selectedRoom
-    ? getRoomMembers(selectedRoom, loginUser?.id)
-    : []
-
-  // 전체 참여자 ID
-  const memberIds = currentMembers.map(
-    (member) => member.userId
-  )
-
+  const memberIds = selectedRoom?.members.map(member => member.userId) ?? []
 
   const [draftsByRoom, setDraftsByRoom] = useState({})
   const [filesByRoom, setFilesByRoom] = useState({})
@@ -127,185 +164,57 @@ function App() {
     setPage('schedule')
   }
 
-  // 저장은 상태 업데이트 함수 밖에서 한 번만 실행해요.
-  const addMessage = (newMessage, room = selectedRoom) => {
-    if (!room || !loginUser) return
-    const history = messagesByRoom[room.id] ?? []
-    if (history.some((entry) => entry.id === newMessage.id)) return
-    const message = { ...newMessage, sentAt: newMessage.sentAt ?? new Date().toISOString() }
+  const addMessage = async (text, attachments) => {
+    let files
     try {
-      message.meeting = registerMeeting(loginUser, room, history.at(-1), message)
+      files = await Promise.all(attachments.map(async item => ({
+        name: item.name, bytes: await item.file.arrayBuffer(),
+      })))
     } catch {
-      message.meeting = { error: true }
+      notify('선택한 파일을 읽을 수 없습니다.')
+      return false
     }
-    setMessagesByRoom((prev) => ({
-      ...prev,
-      [room.id]: [...(prev[room.id] ?? []), message]
-    }))
+    const result = await chat.request('chat:message', { roomId, action: 'send', text, files })
+    if (!result) return false
+    const message = { ...result.message, sender: 'me' }
+    let meeting
+    try {
+      meeting = registerMeeting(loginUser, selectedRoom, messagesByRoom[roomId]?.at(-1), message)
+    } catch {
+      meeting = { error: true }
+    }
+    if (meeting) setMeetings(prev => ({ ...prev, [message.id]: meeting }))
+    setDraftsByRoom(prev => prev[roomId]?.trim() === text ? withoutRoom(prev, roomId) : prev)
+    setFilesByRoom(prev => ({ ...prev, [roomId]: (prev[roomId] ?? []).filter(f => !attachments.includes(f)) }))
+    return true
   }
 
-  // 현재 방에 참여 중인 사용자가 본인 메시지만 변경할 수 있어요.
-  const handleMessageChange = (messageId, action, value) => {
-    if (!selectedRoom || !memberIds.includes(loginUser?.id)) return
+  const handleMessageChange = (messageId, action, text) =>
+    chat.request('chat:message', { roomId, messageId, action, text })
 
-    const now = new Date().toISOString()
-    setMessagesByRoom((prev) => ({
-      ...prev,
-      [roomId]: (prev[roomId] ?? []).map((item) =>
-        item.id === messageId
-          ? changeMessage(item, loginUser?.id, action, value, now)
-          : item
-      ),
-    }))
+  const handleMemberAction = async (targetId, action) => {
+    const result = await chat.request('room:member', { roomId, targetId, action })
+    if (!result || action !== 'leave') return
+    const storage = 'workfit.roomPrefs.v1.' + loginUser.companyId + '.' + loginUser.id
+    try {
+      const prefs = JSON.parse(localStorage.getItem(storage) || '{}')
+      localStorage.setItem(storage, JSON.stringify(withoutRoom(prefs, 'room-' + roomId)))
+    } catch { /* 저장소가 차단된 브라우저에서도 나가기는 가능하다. */ }
+    setPickerVersion(n => n + 1)
+    for (const update of [setDraftsByRoom, setFilesByRoom, setReadThrough, setNoticesByRoom, setToneEnabledByRoom]) {
+      update(prev => withoutRoom(prev, roomId))
+    }
+    setSearchTarget(null)
+    setRoomId(current => current === roomId ? null : current)
   }
 
-  // 참여자 관리 및 채팅방 나가기
-  const handleMemberAction = (targetId, action) => {
-    if (action === 'leave') {
-      if (targetId !== loginUser?.id || !canLeaveRoom(selectedRoom, targetId)) return
-      const storage = 'workfit.roomPrefs.v1.' + loginUser.companyId + '.' + loginUser.id
-      const key = selectedRoom.employee ? 'person-' + selectedRoom.employee.id : 'group-' + roomId
-      try {
-        const prefs = JSON.parse(localStorage.getItem(storage) || '{}')
-        localStorage.setItem(storage, JSON.stringify(withoutRoom(prefs, key)))
-      } catch {
-        // Room removal still works when browser storage is unavailable.
-      }
-      setPickerVersion(n => n + 1)
-      setRooms(prev => prev.filter(room => room.id !== roomId))
-      for (const update of [setMessagesByRoom, setDraftsByRoom, setFilesByRoom,
-        setReadThrough, setNoticesByRoom, setToneEnabledByRoom]) {
-        update(prev => withoutRoom(prev, roomId))
-      }
-      setSearchTarget(null)
-      setRoomId(null)
-      return
-    }
-    if (!myRole) return
+  const applyRoomInvite = (ids, maxMembers) =>
+    chat.request('room:invite', { roomId, ids, maxMembers })
 
-    // 참여자 권한 변경 및 방장 위임
-    setRooms((prev) => prev.map((room) => {
-      if (room.id !== roomId) return room
-
-      const next = changeRoomMember(
-        room,
-        loginUser?.id,
-        targetId,
-        action
-      )
-
-      // 자동으로 만든 방 이름만 새 방장 이름으로 변경
-      if (next.ownerId !== room.ownerId &&
-        room.name === `${loginUser.name}님의 단체방`) {
-
-        const owner = employees.find(
-          (person) => person.id === next.ownerId
-        )
-
-        if (owner) {
-          return {
-            ...next,
-            name: `${owner.name}님의 단체방`
-          }
-        }
-      }
-
-      return next
-    }))
-  }
-
-  // 채팅방 초대 및 최대 인원 설정
-  const applyRoomInvite = (selectedIds, maxMembers) => {
-
-    if (!selectedRoom || !canInvite) return
-
-    if (!canSetLimit && maxMembers !== selectedRoom.maxMembers) {
-      return
-    }
-
-    // 기존 참여자를 제외하고 새로 초대할 직원 찾기
-    const newMembers = employees
-      .filter((person) =>
-        selectedIds.includes(person.id) &&
-        !memberIds.includes(person.id)
-      )
-      .map((person) => ({
-        userId: person.id,
-        rmPermission: false,
-      }))
-
-    // 기존 참여자와 신규 참여자 합치기
-    const members = [...currentMembers, ...newMembers]
-
-    // 최대 인원 검증
-    if (
-      !Number.isSafeInteger(maxMembers) ||
-      maxMembers < Math.max(3, members.length)
-    ) return
-
-    // 기존 단체방에 직원 추가
-    if (selectedRoom.type === 'group') {
-      setRooms((prev) =>
-        prev.map((room) =>
-          room.id === roomId
-            ? { ...room, members, maxMembers }
-            : room
-        )
-      )
-      return
-    }
-
-    if (newMembers.length === 0) return
-
-    // 새로운 단체 채팅방 생성
-    const group = {
-      id: crypto.randomUUID(),
-      type: 'group',
-      name: `${loginUser.name}님의 단체방`,
-      ownerId: loginUser?.id,
-      members,
-      maxMembers,
-    }
-
-    setRooms((prev) => [group, ...prev])
-    setRoomId(group.id)
-  }
-
-  const openEmployeeChat = (employee) => {
-    const existingRoom = rooms.find(
-      (room) => room.type !== 'group' && room.employee?.id === employee.id
-    )
-
-    if (existingRoom) {
-      setRooms((prev) => [
-        existingRoom,
-        ...prev.filter((room) => room.id !== existingRoom.id),
-      ])
-      setRoomId(existingRoom.id)
-    } else {
-      const newRoom = {
-        id: crypto.randomUUID(),
-        employee,
-      }
-
-      if (import.meta.env.DEV) {
-        const incomingMessage = {
-          id: crypto.randomUUID(),
-          sender: 'other',
-          text: '오늘 회의가 몇 시에 시작하나요?',
-          time: new Date().toLocaleTimeString('ko-KR', {
-            hour: 'numeric',
-            minute: '2-digit',
-          }),
-        }
-
-        addMessage(incomingMessage, newRoom)
-      }
-
-      setRooms((prev) => [newRoom, ...prev])
-      setRoomId(newRoom.id)
-    }
-
+  const openEmployeeChat = async employee => {
+    const result = await chat.request('room:open', { targetId: employee.id })
+    if (!result) return
+    setRoomId(result.roomId)
     setPage('chat')
   }
 
@@ -322,7 +231,7 @@ function App() {
     const status = policy.approval === '자동 승인' ? '승인' : '대기'
     const request = {
       ...applicant,
-      id: crypto.randomUUID(),
+      id: localId(),
       createdAt: new Date().toISOString(),
       status,
     }
@@ -363,20 +272,9 @@ function App() {
         onGoHome={() => setPage('home')}
         onGoSignup={() => setPage('signup')}
         onLogin={(user) => {
-          setLoginUser({
-            id: user.userId,
-            companyId: user.companyId,
-            loginId: user.loginId,
-            name: user.userName,
-            email: user.email,
-            departmentId: user.departmentId,
-            positionId: user.positionId,
-            department: '부서 조회 전',
-            position: '직급 조회 전',
-            ...loadProfile({ id: user.userId, companyId: user.companyId }),
-            isAdmin: user.isAdmin
-          })
-
+          const next = account(user)
+          setReadThrough(readMarkers(next))
+          setLoginUser(next)
           setPage('chat')
         }}
       />
@@ -459,7 +357,7 @@ function App() {
           <span>
             <strong>{loginUser.displayName || loginUser.name}</strong>
             <small>{loginUser.department} · {loginUser.position}</small>
-            <small className="account-online">● 온라인{loginUser.statusText && ' · ' + loginUser.statusText}</small>
+            <small className="account-online">● {chat.status}{loginUser.statusText && ' · ' + loginUser.statusText}</small>
           </span>
         </button>
       </nav>
@@ -492,19 +390,7 @@ function App() {
           onSavePolicy={setPolicy}
           requests={requests}
           onReview={reviewRequest}
-          onLogout={() => {
-            setBoardsOpen(false)
-            setRelationsByEmployee({})
-            setToneLevelsByRoom({})
-            setCalendarDate(null)
-            setReadThrough({})
-            setLoginUser(null)
-            setFilesByRoom({})
-            setOrganizationCode('')
-            setRoomId(null)
-            setProfileEmployee(null)
-            setPage('home')
-          }}
+          onLogout={logout}
         />
       ) : (
         <>
@@ -512,7 +398,8 @@ function App() {
             {page === 'chat' ? (
               <>
                 <h2>채팅</h2>
-                {rooms.length === 0 && (
+                {chat.status !== '온라인' && <p className="picker-info" role="status">채팅 서버 {chat.status}…</p>}
+                {chat.status === '온라인' && rooms.length === 0 && (
                   <button type="button" onClick={() => setPage('employees')}>
                     임직원조회에서 첫 대화 시작하기
                   </button>
@@ -557,13 +444,14 @@ function App() {
               </>
             ) : (
               <EmployeeList
-                onGoHome={() => setPage('home')}
+                employees={employees}
+                onGoHome={logout}
                 onSelectEmployee={setProfileEmployee}
                 selectedEmployee={profileEmployee}
                 rooms={rooms}
                 draftsByRoom={draftsByRoom}
                 recentEmployees={rooms
-                  .filter((room) => room.employee)
+                  .filter((room) => room.employee && !room.closed)
                   .slice(0, 4)
                   .map((room) => room.employee)}
               />
@@ -574,7 +462,11 @@ function App() {
             {page === 'chat' && (
               selectedRoom ? (
                 <Chat
-                  key={roomId}
+                  key={selectedRoom.membershipId}
+                  employees={employees}
+                  hasOlder={chat.more.includes(roomId)}
+                  loadOlder={() => chat.loadOlder(selectedRoom)}
+                  meetings={meetings}
                   setReadThrough={setReadThrough}
                   searchTarget={searchTarget?.id === roomId ? searchTarget : null}
                   clearSearchTarget={setSearchTarget}

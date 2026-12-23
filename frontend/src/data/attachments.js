@@ -1,5 +1,4 @@
-// 서버 연동 전에는 브라우저의 File 객체를 사용해요.
-// 저장 경로와 서버 파일명은 실제 업로드가 끝나면 서버가 정해요.
+import { localId } from '../data/localId'
 const prepareAttachments = (files) => {
   const items = []
   const errors = []
@@ -16,14 +15,16 @@ const prepareAttachments = (files) => {
     } else if (file.size > 4294967295) {
       errors.push('4GB 이상의 파일은 첨부할 수 없어요.')
     } else {
-      items.push({ id: crypto.randomUUID(), name: file.name, ext, size: file.size, file })
+      items.push({ id: localId(), name: file.name, ext, size: file.size, file })
     }
   }
 
   return { items, error: [...new Set(errors)].join(' ') }
 }
 
-const isPhoto = (item) => /^image\/(jpeg|png|webp|gif|avif|bmp)$/i.test(item.file?.type ?? '')
+const isPhoto = item => item.file
+  ? /^image\/(jpeg|png|webp|gif|avif|bmp)$/i.test(item.file.type)
+  : /^(jpe?g|png|webp|gif|avif|bmp)$/i.test(item.ext ?? '')
 
 const fileSize = (bytes) => {
   if (bytes < 1024) return `${bytes} B`

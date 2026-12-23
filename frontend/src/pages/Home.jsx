@@ -1,3 +1,4 @@
+import { serverUrl } from '../api/server'
 import { useState } from 'react'
 import '../styles/Home.css'
 
@@ -21,7 +22,7 @@ const Home = ({ onEnterOrganization, onGoSignup }) => {
       setError('')
 
       const response = await fetch(
-        `http://localhost:3000/auth/organization?code=${encodeURIComponent(organizationCode)}`
+        `${serverUrl}/auth/organization?code=${encodeURIComponent(organizationCode)}`
       )
       const data = await response.json()
 

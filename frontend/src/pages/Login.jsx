@@ -1,4 +1,4 @@
-import React from 'react'
+import { serverUrl } from '../api/server'
 import { useState } from 'react'
 import '../styles/Auth.css'
 
@@ -21,11 +21,11 @@ const Login = ({ organizationCode, onGoHome, onGoSignup, onLogin }) => {
 
         try {
             // Node 서버로 로그인 정보 전송
-            const response = await fetch('http://localhost:3000/auth/login', {
+            const response = await fetch(serverUrl + '/auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'include',
-                body: JSON.stringify({ loginId, password }),
+                body: JSON.stringify({ organizationCode, loginId, password }),
             })
             const data = await response.json()
             if (!response.ok) throw new Error(data.message)

@@ -16,11 +16,10 @@ const MessageDialog = ({ item, action, onChange, onClose }) => {
     if (!dialog.open) dialog.showModal()
   }, [])
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault()
     if (!canSubmit) return
-    dialogRef.current.close()
-    onChange(item.id, action, value)
+    if (await onChange(item.id, action, value)) dialogRef.current?.close()
   }
 
   const handleKeyDown = (event) => {
@@ -116,10 +115,11 @@ const MessageActions = ({ item, onChange }) => {
   )
 }
 
-const ChatMessage = ({ item, myId, onChange, onOpenSchedule }) => {
+const ChatMessage = ({ item, isGroup, myId, onChange, onOpenSchedule }) => {
   const text = messageText(item)
   return (
     <li data-message-id={item.id} className={`chat-message ${item.sender}`}>
+      {isGroup && item.sender === 'other' && <strong className="chat-sender">{item.senderName}</strong>}
       <div className="message-line">
         {canChangeMessage(item, myId) && <MessageActions item={item} onChange={onChange} />}
         <div className={`chat-bubble ${item.sender}`} data-deleted={item.status === 2}>

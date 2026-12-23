@@ -1,5 +1,5 @@
 import { notify, confirmAction } from '../data/feedback'
-import { useEffect, useRef, useContext, useState } from 'react'
+import { Fragment, useEffect, useRef, useContext, useState } from 'react'
 import { RelationContext } from '../context/RelationContext'
 import '../styles/Chat.css'
 import chatBgUrban from '../assets/chat-bg-urban.jpg'
@@ -11,8 +11,15 @@ import { AttachButton, ChatAttachments } from './ChatAttachments'
 import { prepareAttachments } from '../data/attachments'
 import { MESSAGE_LIMIT, messageText } from '../data/messages'
 
+// 동시에 다른 참여자가 초대하면 이전 선택과 정원을 초기화한다.
+const memberKey = room => [room.maxMembers, ...room.memberIds].join('-')
+
 const Chat = ({
     employee,
+    employees,
+    hasOlder,
+    loadOlder,
+    meetings,
     room,
     currentUser,
     onMemberAction,
@@ -39,6 +46,7 @@ const Chat = ({
     onFilesChange,
     onDraftChange: setInputText
 }) => {
+    const [sending, setSending] = useState(false)
     const [editingNotice, setEditingNotice] = useState(false)
     const [noticeDraft, setNoticeDraft] = useState('')
     const [inviteOpen, setInviteOpen] = useState(false)
@@ -89,7 +97,13 @@ const Chat = ({
     const followLatestRef = useRef(true)
 
     const pickFiles = (files) => {
+        if (room.closed) return
         const { items, error } = prepareAttachments(files)
+        if (items.length + pendingFiles.length > 10 ||
+            [...pendingFiles, ...items].reduce((sum, file) => sum + file.size, 0) > 5 * 1024 * 1024) {
+            setFileError('한 번에 10개, 총 5MB까지 첨부할 수 있어요.')
+            return
+        }
         setFileError(error)
         if (items.length) {
             onFilesChange([...pendingFiles, ...items])
@@ -168,43 +182,31 @@ const Chat = ({
     }, [room.id, messages, inviteOpen, searchTarget, setReadThrough])
 
     const text = inputText.trim()
-    const canSend = (text !== '' || pendingFiles.length > 0) && text.length <= MESSAGE_LIMIT
+    const canSend = !sending && !room.closed && (text !== '' || pendingFiles.length > 0) && text.length <= MESSAGE_LIMIT
 
-    const handleSend = (e) => {
-        e.preventDefault()
+    const handleSend = async (event) => {
+        event.preventDefault()
         if (!canSend) return
-
-        const now = new Date()
-        const messageId = crypto.randomUUID()
-        const newMessage = {
-            id: messageId,
-            userId: currentUser.id,
-            sender: 'me',
-            text: text || null,
-            attachments: pendingFiles.map((item) => ({ ...item, messageId })),
-            status: 0,
-            sentAt: now.toISOString(),
-            editedAt: null,
-            deletedAt: null,
-            time: now.toLocaleTimeString('ko-KR', {
-                hour: 'numeric',
-                minute: '2-digit',
-                hour12: true
-            })
-        }
+        setSending(true)
         followLatestRef.current = true
-        onSendMessage(newMessage)
-        onFilesChange([])
-        setFileError('')
-        setInputText('')
-        inputRef.current?.focus()
+        try {
+            if (await onSendMessage(text, pendingFiles)) {
+                setFileError('')
+                inputRef.current?.focus()
+            }
+        } finally {
+            setSending(false)
+        }
     }
 
-    const today = new Date().toLocaleDateString('ko-KR', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit'
-    })
+    const day = item => new Date(item.sentAt).toLocaleDateString('ko-KR')
+    const fetchEarlier = async () => {
+        const list = chatListRef.current
+        const height = list.scrollHeight
+        followLatestRef.current = false
+        await loadOlder()
+        requestAnimationFrame(() => { list.scrollTop += list.scrollHeight - height })
+    }
 
     return (
         <div
@@ -272,12 +274,13 @@ const Chat = ({
 
             {canInvite && inviteOpen && (
                 <RoomInvite
+                    key={memberKey(room)}
+                    employees={employees}
                     room={room}
                     canSetLimit={canSetLimit}
                     onClose={() => setInviteOpen(false)}
-                    onApply={(ids, max) => {
-                        onApplyInvite(ids, max)
-                        setInviteOpen(false)
+                    onApply={async (ids, max) => {
+                        if (await onApplyInvite(ids, max)) setInviteOpen(false)
                     }}
                 />
             )}
@@ -353,21 +356,28 @@ const Chat = ({
                 ref={chatListRef}
                 onScroll={handleChatScroll}
             >
-                {messages.length === 0 ? (
+                {hasOlder && <li className="chat-date">
+                    <button type="button" onClick={fetchEarlier}>이전 메시지 불러오기</button>
+                </li>}
+                {messages.length === 0 && (
                     <li className="chat-empty">
-                        {employee ? `${employee.name} ${employee.position}님에게` : '상대에게'} 첫 메시지를 보내보세요.
+                        {room.closed ? '상대가 나간 대화입니다.' :
+                            isGroup ? '입장 이후의 메시지가 여기에 표시돼요.' :
+                            `${employee.name} ${employee.position}님에게 첫 메시지를 보내보세요.`}
                     </li>
-                ) : (
-                    <li className="chat-date">{today}</li>
                 )}
-                {messages.map((item) => (
-                    <ChatMessage
-                        key={item.id}
-                        item={item}
-                        myId={currentUser.id}
-                        onOpenSchedule={onOpenSchedule}
-                        onChange={onChangeMessage}
-                    />
+                {messages.map((item, index) => (
+                    <Fragment key={item.id}>
+                        {(!index || day(messages[index - 1]) !== day(item)) &&
+                            <li className="chat-date">{day(item)}</li>}
+                        <ChatMessage
+                            item={{ ...item, meeting: meetings[item.id] }}
+                            isGroup={isGroup}
+                            myId={currentUser.id}
+                            onOpenSchedule={onOpenSchedule}
+                            onChange={onChangeMessage}
+                        />
+                    </Fragment>
                 ))}
             </ul>
 
@@ -417,7 +427,7 @@ const Chat = ({
                 }}
             />
             <form className="chat-compose" onSubmit={handleSend}>
-                <AttachButton onPick={pickFiles} />
+                {!room.closed && <AttachButton onPick={pickFiles} />}
                 <label htmlFor="chatInput">메시지</label>
                 {inputText.trim() !== '' && <small className="draft-status">작성 중</small>}
                 <input
@@ -432,7 +442,8 @@ const Chat = ({
                             e.preventDefault()
                         }
                     }}
-                    placeholder="메시지를 입력하세요"
+                    disabled={room.closed}
+                    placeholder={room.closed ? '상대가 나간 대화입니다. 임직원조회에서 새 대화를 시작하세요.' : '메시지를 입력하세요'}
                     ref={inputRef}
                 />
                 <button
@@ -440,7 +451,7 @@ const Chat = ({
                     className="lux-btn lux-btn-obsidian chat-send-btn"
                     disabled={!canSend}
                 >
-                    <span>전송</span>
+                    <span>{sending ? '전송 중' : '전송'}</span>
                     <svg
                         width="15"
                         height="15"

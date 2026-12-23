@@ -1,13 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { employees, positions, departments } from '../data/organization'
 
 const normalize = (value) => String(value ?? '').toLowerCase().replace(/\s+/g, '')
-
-const directory = employees.map((person) => ({
-  ...person,
-  department: departments.find((dept) => dept.id === person.departmentId)?.name ?? person.department,
-  position: positions.find((job) => job.id === person.positionId)?.name ?? person.position,
-}))
 
 function findPeople(candidates, department, query) {
   const terms = query.trim().split(/\s+/).map(normalize)
@@ -42,7 +35,11 @@ const InviteView = ({ children, onClose }) => {
   )
 }
 
-const RoomInvite = ({ room, canSetLimit, onApply, onClose }) => {
+const RoomInvite = ({ room, employees, canSetLimit, onApply, onClose }) => {
+  const [saving, setSaving] = useState(false)
+  const departments = [...new Map(employees.map(p =>
+    [p.departmentId, { id: p.departmentId, name: p.department }]
+  )).values()]
   // 본인을 포함한 전체 참여자 ID
   const memberIds = room.memberIds
 
@@ -54,13 +51,13 @@ const RoomInvite = ({ room, canSetLimit, onApply, onClose }) => {
 
   const [query, setQuery] = useState('')
   const [department, setDepartment] = useState('')
-  const candidates = directory.filter((person) => !memberIds.includes(person.id))
+  const candidates = employees.filter((person) => !memberIds.includes(person.id))
   const matches = findPeople(candidates, department, query)
   const selected = candidates.filter((person) => selectedIds.includes(person.id))
   const nextCount = currentCount + selectedIds.length
   const max = canSetLimit ? Number(limit) : room.maxMembers
   const minimum = Math.max(3, nextCount)
-  const validLimit = Number.isSafeInteger(max) && max >= minimum
+  const validLimit = Number.isSafeInteger(max) && max >= minimum && max <= 2147483647
 
   const limitChanged =
     canSetLimit && room.type === 'group' && max !== room.maxMembers
@@ -69,6 +66,9 @@ const RoomInvite = ({ room, canSetLimit, onApply, onClose }) => {
     validLimit && (selectedIds.length > 0 || limitChanged)
 
   const toggleEmployee = (id) => {
+    if (canSetLimit && !selectedIds.includes(id) && max < nextCount + 1) {
+      setLimit(String(Math.max(3, nextCount + 1)))
+    }
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     )
@@ -77,7 +77,7 @@ const RoomInvite = ({ room, canSetLimit, onApply, onClose }) => {
   const handleStep = (delta) => {
     if (!canSetLimit) return
     const current = Number(limit) || minimum
-    const next = Math.max(minimum, current + delta)
+    const next = Math.min(2147483647, Math.max(minimum, current + delta))
     setLimit(String(next))
   }
 
@@ -86,9 +86,11 @@ const RoomInvite = ({ room, canSetLimit, onApply, onClose }) => {
       <form
         className="invite-panel"
         aria-label="채팅방 초대 및 인원 설정"
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault()
-          if (canApply) onApply(selectedIds, max)
+          if (!canApply || saving) return
+          setSaving(true)
+          try { await onApply(selectedIds, max) } finally { setSaving(false) }
         }}
       >
         {/* 상단 헤더 + 인원 배지 */}
@@ -108,7 +110,7 @@ const RoomInvite = ({ room, canSetLimit, onApply, onClose }) => {
             <strong>최대 인원 (나 포함)</strong>
             <small className={!validLimit ? 'invite-error' : ''}>
               {validLimit
-                ? '부드럽게 인원수를 조절해 주세요'
+                ? '새 참여자는 초대 이후의 메시지부터 볼 수 있어요.'
                 : `최대 인원을 ${minimum}명 이상으로 설정해 주세요.`}
             </small>
           </div>
@@ -128,6 +130,7 @@ const RoomInvite = ({ room, canSetLimit, onApply, onClose }) => {
               aria-label="최대 인원"
               disabled={!canSetLimit}
               min={minimum}
+              max={2147483647}
               step="1"
               required
               value={limit}
@@ -226,8 +229,8 @@ const RoomInvite = ({ room, canSetLimit, onApply, onClose }) => {
           <button type="button" className="btn-cancel" onClick={onClose}>
             취소
           </button>
-          <button type="submit" className="btn-create" disabled={!canApply}>
-            {room.type === 'group' ? '변경 적용' : '단체방 만들기'}
+          <button type="submit" className="btn-create" disabled={!canApply || saving}>
+            {saving ? '적용 중…' : selectedIds.length ? '이 방에 초대' : '변경 적용'}
           </button>
         </div>
       </form>

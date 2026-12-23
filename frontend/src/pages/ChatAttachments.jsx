@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { serverUrl } from '../api/server'
 import { fileSize, isPhoto } from '../data/attachments'
 import '../styles/ChatAttachments.css'
 
@@ -58,6 +59,7 @@ const Attachment = ({ item, onRemove }) => {
   const [zoom, setZoom] = useState('')
   const preview = isPhoto(item) && !failed
   const pending = Boolean(onRemove)
+  const source = item.file ? undefined : serverUrl + '/chat/files/' + item.id
 
   // 파일을 문자열로 복사하지 않고 화면에서 사용할 때만 임시 주소를 만들어요.
   useEffect(() => {
@@ -77,7 +79,7 @@ const Attachment = ({ item, onRemove }) => {
           aria-label={`${item.name} 크게 보기`}
           onClick={() => setZoom(imageRef.current.src)}
         >
-          <img ref={imageRef} alt={item.name} onError={() => setFailed(true)} />
+          <img ref={imageRef} src={source} alt={item.name} onError={() => setFailed(true)} />
         </button>
       ) : (
         <span className="attachment-type" aria-hidden="true">
@@ -98,7 +100,7 @@ const Attachment = ({ item, onRemove }) => {
           ×
         </button>
       ) : (
-        <a ref={linkRef} download={item.name} aria-label={`${item.name} 다운로드`}>
+        <a ref={linkRef} href={source} download={item.name} aria-label={`${item.name} 다운로드`}>
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
             <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
           </svg>
