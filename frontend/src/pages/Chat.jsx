@@ -3,7 +3,7 @@ import { notify, confirmAction } from '../data/feedback'
 import { useEffect, useRef, useContext, useState } from 'react'
 import { RelationContext } from '../context/relations'
 import '../styles/Chat.css'
-import chatBgUrban from '../assets/chat-bg-urban.jpg'
+import { backgroundStyle } from '../data/chatBackground'
 import RoomInvite from './RoomInvite'
 import RoomMembers, { LeaveRoom } from './RoomMember'
 import NearbyRestaurants from './NearbyRestaurants'
@@ -86,6 +86,11 @@ const Chat = ({
         }
     }
 
+    // 상대 메시지에 맞는 추천을 우선하고 예시는 같은 자리에만 표시해요.
+    const hasTone = toneEnabled && relation != null
+    const reply = preferences.replies ? suggestedReply : ''
+    const panelText = reply || (hasTone ? previewText : '')
+
     const chatListRef = useRef(null)
     const inputRef = useRef(null)
     const followLatestRef = useRef(true)
@@ -124,7 +129,7 @@ const Chat = ({
         if (list && followLatestRef.current) {
             list.scrollTop = list.scrollHeight
         }
-    }, [messages, pendingFiles.length, fileError])
+    }, [messages, pendingFiles.length, fileError, panelText])
 
     useEffect(() => {
         if (!searchTarget) return
@@ -348,65 +353,52 @@ const Chat = ({
                 </section>
             )}
 
-            <ul
-                className="chat-list"
-                data-size={preferences.size}
-                style={{ backgroundImage: preferences.urban ? `url("${chatBgUrban}")` : 'none' }}
-                aria-label="대화 목록"
-                ref={chatListRef}
-                onScroll={handleChatScroll}
-            >
-                {messages.length === 0 ? (
-                    <li className="chat-empty">
-                        {employee ? `${employee.name} ${employee.position}님에게` : '상대에게'} 첫 메시지를 보내보세요.
-                    </li>
-                ) : (
-                    <li className="chat-date">{today}</li>
+            <div className="chat-scene" style={backgroundStyle(preferences)}>
+                <ul
+                    className="chat-list"
+                    data-size={preferences.size}
+                    aria-label="대화 목록"
+                    ref={chatListRef}
+                    onScroll={handleChatScroll}
+                >
+                    {messages.length === 0 ? (
+                        <li className="chat-empty">
+                            {employee ? `${employee.name} ${employee.position}님에게` : '상대에게'} 첫 메시지를 보내보세요.
+                        </li>
+                    ) : (
+                        <li className="chat-date">{today}</li>
+                    )}
+                    {messages.map((item) => (
+                        <ChatMessage
+                            key={item.id}
+                            item={item}
+                            myId={currentUser.id}
+                            onOpenSchedule={onOpenSchedule}
+                            onChange={onChangeMessage}
+                        />
+                    ))}
+                </ul>
+
+                {panelText && (
+                    <section className="tone-preview" aria-label={reply ? '추천 답장' : '말투 미리보기'}>
+                        <strong>
+                            {hasTone && <>{relation} · {toneLevel} · </>}
+                            {reply ? (hasTone ? '추천 답장' : '추천 답장 · 테스트') : '말투 예시'}
+                        </strong>
+                        <p>{panelText}</p>
+                        <button
+                            type="button"
+                            className="lux-btn lux-btn-alabaster"
+                            onClick={() => {
+                                setInputText(panelText)
+                                inputRef.current?.focus()
+                            }}
+                        >
+                            {hasTone ? '적용' : '입력창에 넣기'}
+                        </button>
+                    </section>
                 )}
-                {messages.map((item) => (
-                    <ChatMessage
-                        key={item.id}
-                        item={item}
-                        myId={currentUser.id}
-                        onOpenSchedule={onOpenSchedule}
-                        onChange={onChangeMessage}
-                    />
-                ))}
-            </ul>
-
-            {toneEnabled && relation != null && (
-                <section className="tone-preview" aria-label="말투 미리보기">
-                    <strong>{relation} · {toneLevel} · 말투 예시</strong>
-                    <p>{previewText}</p>
-                    <button
-                        type="button"
-                        className="lux-btn lux-btn-alabaster"
-                        onClick={() => {
-                            setInputText(previewText)
-                            inputRef.current?.focus()
-                        }}
-                    >
-                        적용
-                    </button>
-                </section>
-            )}
-
-            {preferences.replies && suggestedReply && (
-                <section className="tone-preview" aria-label="추천 답장">
-                    <strong>추천 답장 · 테스트</strong>
-                    <p>{suggestedReply}</p>
-                    <button
-                        type="button"
-                        className="lux-btn lux-btn-alabaster"
-                        onClick={() => {
-                            setInputText(suggestedReply)
-                            inputRef.current?.focus()
-                        }}
-                    >
-                        입력창에 넣기
-                    </button>
-                </section>
-            )}
+            </div>
 
             {fileError && <p className="attachment-error" role="alert">{fileError}</p>}
             <ChatAttachments items={pendingFiles} onRemove={removeFile} />

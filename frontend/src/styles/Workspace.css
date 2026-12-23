@@ -22,31 +22,42 @@
   background: #f5f7fb;
   overflow: hidden;
 }
+
 .workspace:is([data-page="chat"], [data-page="employees"]) {
   grid-template-columns: var(--nav-track) var(--list-size) minmax(0, 1fr);
 }
-.workspace[data-page="chat"]:has(.chat-focused) { --list-size: 0px; }
-.workspace[data-page="chat"]:has(.chat-focused) > .workfit-list {
+
+.workspace[data-page="chat"]:has(.chat-focused) {
+  --list-size: 0px;
+}
+
+.workspace[data-page="chat"]:has(.chat-focused)>.workfit-list {
   visibility: hidden;
   overflow: hidden;
   border: 0;
 }
+
 @media (prefers-reduced-motion: no-preference) and (min-width: 701px) {
-  .workfit-shell[data-page="chat"] { transition: grid-template-columns 220ms ease; }
+  .workfit-shell[data-page="chat"] {
+    transition: grid-template-columns 220ms ease;
+  }
 }
 
-.workfit-shell.workspace > :is(.workfit-detail, .workfit-list, .workfit-nav) {
+.workfit-shell.workspace> :is(.workfit-detail, .workfit-list, .workfit-nav) {
   min-height: 0;
   min-width: 0;
 }
-.workfit-shell.workspace > .workfit-nav {
+
+.workfit-shell.workspace>.workfit-nav {
   margin-right: var(--edge);
 }
-.workfit-shell:is(.workspace, [data-page="more"], [data-page="admin"]) > .workfit-nav {
+
+.workfit-shell:is(.workspace, [data-page="more"], [data-page="admin"])>.workfit-nav {
   overflow-y: auto;
   padding: 0 12px 16px;
 }
-.workfit-shell:is(.workspace, [data-page="more"], [data-page="admin"]) > .workfit-nav > strong {
+
+.workfit-shell:is(.workspace, [data-page="more"], [data-page="admin"])>.workfit-nav>strong {
   display: flex;
   align-items: center;
   height: 68px;
@@ -54,16 +65,33 @@
   padding: 0 10px;
   margin: 0 0 10px;
 }
-.workfit-shell.workspace > :is(.board-page, .schedule) {
+
+.workfit-shell.workspace> :is(.board-page, .schedule) {
   min-width: 0;
   min-height: 0;
   padding-inline: 0;
 }
-.workfit-shell.workspace :is(.board-wrap, .sc-wrap) { max-width: none; }
-[data-page="employees"] .org-panel.directory { min-height: 0; }
-[data-page="employees"] .workfit-detail { overflow: auto; padding: 16px; }
-[data-page="employees"] .employee-profile { flex: none; }
-[data-page="chat"] .chat-header .chat-back { display: none; }
+
+.workfit-shell.workspace :is(.board-wrap, .sc-wrap) {
+  max-width: none;
+}
+
+[data-page="employees"] .org-panel.directory {
+  min-height: 0;
+}
+
+[data-page="employees"] .workfit-detail {
+  overflow: auto;
+  padding: 16px;
+}
+
+[data-page="employees"] .employee-profile {
+  flex: none;
+}
+
+[data-page="chat"] .chat-header .chat-back {
+  display: none;
+}
 
 @media (max-width: 960px) {
   .workfit-shell.workspace {
@@ -72,11 +100,12 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
   }
+
   .workfit-shell.workspace:is([data-page="chat"], [data-page="employees"]) {
     grid-template-columns: var(--list-size) minmax(0, 1fr);
   }
 
-  .workfit-shell.workspace > .workfit-nav {
+  .workfit-shell.workspace>.workfit-nav {
     grid-column: 1 / -1;
     flex-direction: row;
     align-items: center;
@@ -87,11 +116,26 @@
     border: 0;
     border-bottom: 1px solid #e3e6ec;
   }
-  .workfit-shell.workspace > .workfit-nav > strong,
-  .workfit-shell.workspace .workfit-nav .sidebar-account > span:last-child { display: none; }
-  .workfit-shell.workspace .workfit-nav > button { flex: none; width: auto; padding: 9px 10px; }
-  .workfit-shell.workspace .workfit-nav .sidebar-account { margin: 0 0 0 auto; padding: 0; }
-  .workfit-shell.workspace > :is(.board-page, .schedule) { grid-column: 1; }
+
+  .workfit-shell.workspace>.workfit-nav>strong,
+  .workfit-shell.workspace .workfit-nav .sidebar-account>span:last-child {
+    display: none;
+  }
+
+  .workfit-shell.workspace .workfit-nav>button {
+    flex: none;
+    width: auto;
+    padding: 9px 10px;
+  }
+
+  .workfit-shell.workspace .workfit-nav .sidebar-account {
+    margin: 0 0 0 auto;
+    padding: 0;
+  }
+
+  .workfit-shell.workspace> :is(.board-page, .schedule) {
+    grid-column: 1;
+  }
 }
 
 @media (max-width: 700px) {
@@ -102,10 +146,20 @@
 
   [data-page="chat"] .chat-header .chat-list-toggle,
   [data-page="employees"]:has(.employee-profile) .workfit-list,
-  [data-page="employees"] .workfit-detail:has(.workfit-empty) { display: none; }
-  [data-page="chat"] .chat-header .chat-back { display: inline-flex; }
-  .workfit-shell.workspace .workfit-nav > button { padding: 8px 6px; font-size: 13px; }
+  [data-page="employees"] .workfit-detail:has(.workfit-empty) {
+    display: none;
+  }
+
+  [data-page="chat"] .chat-header .chat-back {
+    display: inline-flex;
+  }
+
+  .workfit-shell.workspace .workfit-nav>button {
+    padding: 8px 6px;
+    font-size: 13px;
+  }
 }
+
 /* 전체 화면 너비 제한 및 가운데 정렬 */
 .workfit-shell.workspace {
   width: 100%;
@@ -114,39 +168,37 @@
   padding-inline: 0;
 }
 
-/* 채팅목록을 닫았을 때 */
-@media (min-width: 961px) {
-  .workspace[data-page="chat"]:has(.chat-focused) {
-    grid-template-columns: 220px 0px minmax(0, 860px);
-    justify-content: center;
-  }
-}
-
 /* Keep the desktop navigation width and remove the directory gutter. */
 @media (min-width: 961px) {
-  .workfit-shell.workspace[data-page="employees"] {
+
+  .workfit-shell.workspace:is([data-page="employees"],
+    [data-page="chat"]) {
     --nav-track: clamp(180px, 14vw, 220px);
   }
-  .workfit-shell.workspace[data-page="employees"] > .workfit-nav {
+
+  .workfit-shell.workspace:is([data-page="employees"],
+    [data-page="chat"])>.workfit-nav {
     margin-right: 0;
   }
 }
 
-#root .workfit-nav > button[aria-pressed="false"]:not(.sidebar-account) {
+#root .workfit-nav>button[aria-pressed="false"]:not(.sidebar-account) {
   background: transparent;
   box-shadow: none;
   color: #565470;
 }
-#root .workfit-nav > button[aria-pressed="false"]:not(.sidebar-account):hover {
+
+#root .workfit-nav>button[aria-pressed="false"]:not(.sidebar-account):hover {
   color: #5640aa;
 }
-#root .workfit-nav > button[aria-pressed="true"]:not(.sidebar-account) {
+
+#root .workfit-nav>button[aria-pressed="true"]:not(.sidebar-account) {
   background: var(--wf-active, linear-gradient(110deg, #e1d9ff, #d7eefc 70%, #d9f6ef));
   color: #403585;
   box-shadow: inset 0 0 0 1px #9685d344;
 }
 
-#root .workfit-nav > button.board-toggle {
+#root .workfit-nav>button.board-toggle {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -155,10 +207,12 @@
   color: #565470;
   box-shadow: none;
 }
-#root .workfit-nav > button.board-toggle[data-current="true"][aria-expanded="false"] {
+
+#root .workfit-nav>button.board-toggle[data-current="true"][aria-expanded="false"] {
   background: var(--wf-active);
   color: #403585;
 }
+
 .board-toggle span {
   width: 7px;
   height: 7px;
@@ -166,15 +220,19 @@
   border-bottom: 2px solid currentColor;
   transform: rotate(45deg) translate(-1px, -1px);
 }
-.board-toggle[aria-expanded="true"] span { transform: rotate(225deg); }
 
-#root .workfit-nav > button.board-child {
+.board-toggle[aria-expanded="true"] span {
+  transform: rotate(225deg);
+}
+
+#root .workfit-nav>button.board-child {
   position: relative;
   width: calc(100% - 54px);
   margin-left: 54px;
   padding: 8px 12px;
   font-size: 13px;
 }
+
 .board-child::before {
   content: "";
   position: absolute;
@@ -186,30 +244,42 @@
   border-bottom: 2px solid #77649e;
   border-bottom-left-radius: 4px;
 }
-.board-child + .board-child::before { top: calc(-50% - 6px); height: calc(100% + 6px); }
-#root .workfit-nav > button.menu-planned:disabled {
+
+.board-child+.board-child::before {
+  top: calc(-50% - 6px);
+  height: calc(100% + 6px);
+}
+
+#root .workfit-nav>button.menu-planned:disabled {
   background: transparent;
   color: #676579;
   cursor: default;
   opacity: 1;
 }
+
 .menu-planned small {
   display: block;
   font-size: 11px;
   color: #70678e;
   line-height: 1.5;
 }
+
 @media (max-width: 960px) {
-  #root .workfit-nav > button.board-child {
+  #root .workfit-nav>button.board-child {
     width: auto;
     margin-left: 0;
     white-space: nowrap;
   }
+
   .board-child::before {
     position: static;
     content: "↳ ";
-    color: #645187; font-weight: 700;
+    color: #645187;
+    font-weight: 700;
     border: none;
   }
-  .menu-planned { white-space: nowrap; }
+
+  .menu-planned {
+    white-space: nowrap;
+  }
 }

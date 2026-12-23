@@ -30,3 +30,21 @@
 .wf-settings [role="alert"] { color: #ac2440; }
 #root .chat-list[data-size="small"] .chat-bubble, .wf-sample[data-size="small"] { font-size: 13px; }
 #root .chat-list[data-size="large"] .chat-bubble, .wf-sample[data-size="large"] { font-size: 18px; }
+
+.wf-settings input[type=file] { min-width: 0; width: 100%; font-size: 13px; }
+.wf-settings input::file-selector-button {
+  border: 0; border-radius: 10px; background: #ebe8ff; color: #48388f;
+  padding: 9px 12px; margin-right: 10px; cursor: pointer;
+}
+.wf-background-preview {
+  height: 108px; display: grid; place-items: center;
+  background-color: #f3f5fa; border-radius: 14px; border: 1px solid #e4e4f2;
+}
+.wf-background-preview span {
+  padding: 7px 12px; border-radius: 12px; background: #fffffff2; color: #343450; font-size: 13px;
+}
+.wf-settings button:disabled { opacity: .55; cursor: default; }
+
+.wf-settings .wf-fade { gap: 12px; }
+.wf-fade input[type="range"] { flex: 1; min-width: 0; width: 0; accent-color: #7055cb; cursor: pointer; }
+.wf-fade output { min-width: 4ch; text-align: right; color: #5541a9; font-variant-numeric: tabular-nums; }
