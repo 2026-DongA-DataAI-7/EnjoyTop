@@ -5,12 +5,20 @@ const pool = require('../config/database');
 
 const router = express.Router();
 
+router.use((req, res, next) => {
+  const values = [...Object.values(req.body || {}), ...Object.values(req.query)];
+  if (values.some(value => value != null && !['string', 'number', 'boolean'].includes(typeof value))) {
+    return res.status(400).json({ ok: false, message: '입력 형식을 확인해 주세요.' });
+  }
+  next();
+});
+
 // 회원가입
 router.post('/join', async (req, res) => {
   try {
     const { inviteCode, loginId, password, userName, email, departmentId, positionId } = req.body || {};
 
-    if (!inviteCode || !loginId || !password || !userName || !email) {
+    if (![inviteCode, loginId, password, userName, email].every(value => typeof value === 'string' && value.trim())) {
       return res.status(400).json({ ok: false, message: '필수 정보를 모두 입력해 주세요.' });
     }
 
@@ -91,10 +99,13 @@ router.post('/join', async (req, res) => {
 router.post('/login', async (req, res) => {
   try {
     const { inviteCode, organizationCode, loginId, password } = req.body || {};
-    if (!loginId || !password) {
+    if (typeof loginId !== 'string' || !loginId || typeof password !== 'string' || !password) {
       return res.status(400).json({ ok: false, message: '아이디와 비밀번호를 입력해 주세요.' });
     }
     const companyCode = inviteCode || organizationCode;
+    if ((companyCode && typeof companyCode !== 'string') || (process.env.WORKFIT_SHARE === '1' && !companyCode)) {
+      return res.status(400).json({ ok: false, message: '회사 코드를 입력해 주세요.' });
+    }
     let users;
     if (companyCode) {
       const [companies] = await pool.query('SELECT COMPANY_ID FROM COMPANIES WHERE COMPANY_CODE = ?', [companyCode]);
@@ -113,9 +124,13 @@ router.post('/login', async (req, res) => {
       return res.status(403).json({ ok: false, message: '관리자 승인 후 로그인할 수 있습니다.' });
     }
 
+    const previousId = req.sessionID;
+    await new Promise((resolve, reject) => req.session.regenerate(err => err ? reject(err) : resolve()));
+    req.app.locals.disconnectSession(previousId);
     req.session.user = {
       userId: user.USER_ID,
       companyId: user.COMPANY_ID,
+      organizationCode: companyCode || '',
       loginId: user.LOGIN_ID,
       userName: user.NAME,
       email: user.EMAIL,
@@ -140,7 +155,10 @@ router.get('/me', (req, res) => {
 
 // 로그아웃
 router.post('/logout', (req, res) => {
-  req.session.destroy(() => {
+  const sessionId = req.sessionID;
+  req.session.destroy(err => {
+    if (err) return res.status(500).json({ ok: false, message: '로그아웃에 실패했습니다.' });
+    req.app.locals.disconnectSession(sessionId);
     res.clearCookie('connect.sid');
     res.json({ ok: true, message: '로그아웃 완료' });
   });
@@ -150,7 +168,7 @@ router.post('/logout', (req, res) => {
 router.get('/organization', async (req, res) => {
   try {
     const code = req.query.code;
-    if (!code) return res.status(400).json({ ok: false, message: '회사 코드를 입력해 주세요.' });
+    if (typeof code !== 'string' || !code) return res.status(400).json({ ok: false, message: '회사 코드를 입력해 주세요.' });
     const [companies] = await pool.query('SELECT COMPANY_ID, COMPANY_NAME FROM COMPANIES WHERE COMPANY_CODE = ?', [code]);
     if (companies.length === 0) return res.status(404).json({ ok: false, message: '회사 코드가 올바르지 않습니다.' });
     const companyId = companies[0].COMPANY_ID;

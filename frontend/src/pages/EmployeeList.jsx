@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { departments, employees, positions } from '../data/organization'
 import '../styles/Organization.css'
 
 
 const tabs = ['팀원', '부서', '직책']
 
 const EmployeeList = ({
+    employees,
     onGoHome,
     onSelectEmployee,
     selectedEmployee,
@@ -19,20 +19,17 @@ const EmployeeList = ({
 
     const keyword = searchText.trim().toLowerCase()
 
-    const members = employees.map((employee) => ({
-        ...employee,
-        department: departments.find((item) => item.id === employee.departmentId)?.name ?? '부서 미지정',
-        position: positions.find((item) => item.id === employee.positionId)?.name ?? '직급 미지정',
-    }))
-
-    const matches = members.filter((employee) =>
+    const matches = employees.filter((employee) =>
         [employee.name, employee.department, employee.position].some((value) =>
             value.toLowerCase().includes(keyword)
         )
     )
 
     const groupField = tab === '부서' ? 'departmentId' : 'positionId'
-    const groups = tab === '부서' ? departments : positions
+    const groupName = tab === '부서' ? 'department' : 'position'
+    const groups = [...new Map(employees.map(person => [
+        person[groupField], { id: person[groupField], name: person[groupName] }
+    ])).values()]
 
     const changeTab = (nextTab) => {
         setTab(nextTab)
@@ -142,7 +139,7 @@ const EmployeeList = ({
             )}
 
             <button type="button" className="directory-home" onClick={onGoHome}>
-                홈으로
+                로그아웃
             </button>
         </section>
     )

@@ -1,6 +1,5 @@
 import { confirmAction } from '../data/feedback'
 import { useRef } from 'react'
-import { employees } from '../data/organization'
 import { canLeaveRoom, getMemberActions, getRoomRole } from '../data/roomMembers'
 import '../styles/RoomMembers.css'
 
@@ -22,7 +21,7 @@ export const LeaveRoom = ({ room, onLeave }) => {
     <dialog className="room-members exit-confirm" ref={dialog} aria-labelledby="exit-title">
       <h2 id="exit-title">채팅방에서 나갈까요?</h2>
       <strong>{group ? room.name : room.employee.name + '님과의 대화'}</strong>
-      <p>이 기기에서 이 방의 대화 내역과 작성 중인 메시지, 첨부파일, 고정 및 즐겨찾기 설정이 사라져요. 나간 뒤에는 복구할 수 없어요.</p>
+      <p>나가면 모든 기기에서 이 방의 이전 대화를 볼 수 없어요. 다른 참여자의 대화 내역은 유지돼요.</p>
       <div>
         <button type="button" onClick={() => dialog.current.close()}>취소</button>
         <button type="button" className="exit-room" onClick={() => {
@@ -93,15 +92,11 @@ const RoomMembers = ({
         </p>
 
         <ul>
-          {room.members.map(({ userId }) => {
+          {room.members.map(({ userId, name: memberName }) => {
 
             const isMe = currentUser.id === userId
 
-            const person = isMe
-              ? currentUser
-              : employees.find((item) => item.id === userId)
-
-            const name = person?.name ?? `사용자 ${userId}`
+            const name = (isMe ? currentUser.name : memberName) ?? `사용자 ${userId}`
 
             const role = getRoomRole(room, userId)
 

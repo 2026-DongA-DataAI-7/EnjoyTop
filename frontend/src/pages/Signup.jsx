@@ -1,3 +1,4 @@
+import { serverUrl } from '../api/server'
 import { notify } from '../data/feedback'
 import { useState, useEffect } from 'react'
 import '../styles/Auth.css'
@@ -36,7 +37,7 @@ const Signup = ({ organizationCode, onGoLogin }) => {
     const timer = setTimeout(async () => {
       try {
         const res = await fetch(
-          `http://localhost:3000/auth/organization?code=${encodeURIComponent(inviteCode.trim())}`,
+          `${serverUrl}/auth/organization?code=${encodeURIComponent(inviteCode.trim())}`,
           { signal: controller.signal }
         )
         const data = await res.json()
@@ -104,7 +105,7 @@ const Signup = ({ organizationCode, onGoLogin }) => {
     }
 
     try {
-      const response = await fetch('http://localhost:3000/auth/join', {
+      const response = await fetch(serverUrl + '/auth/join', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',

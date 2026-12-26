@@ -1,3 +1,4 @@
+import { localId } from '../data/localId'
 // 주소를 지정하면 서버만 사용해요. 서버 오류가 나도 로컬에 따로 저장하지 않아요.
 const endpoint = (import.meta.env.VITE_BOARD_API_URL || '').trim().replace(/\/+$/, '')
 const isLocalBoard = !endpoint
@@ -112,7 +113,7 @@ const localBoard = (code, user) => {
       post.comments = target
         ? comments.map((item) => item.id === commentId ? { ...item, content, updatedAt: now } : item)
         : [...comments, {
-            id: crypto.randomUUID(), authorId: user.id, authorName: user.name, content, createdAt: now,
+            id: localId(), authorId: user.id, authorName: user.name, content, createdAt: now,
           }]
     }
     await resultOf(store.put(post))
