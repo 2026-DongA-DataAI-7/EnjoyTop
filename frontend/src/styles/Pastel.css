@@ -6,9 +6,7 @@
   --border: #e3e2f3;
   --bg: #f6f6ff;
   --accent: #6050b8;
-  --wf-sky: radial-gradient(ellipse at 95% 5%, #dbf7f4, transparent 46%),
-    radial-gradient(ellipse at 8% 98%, #fce7f0, transparent 48%),
-    linear-gradient(125deg, #eeebff, #f7f9ff);
+  --wf-sky: linear-gradient(#f4f5f7, #f4f5f7);
   --wf-paper: linear-gradient(135deg, #fff 40%, #faf9ff);
   --wf-soft: linear-gradient(115deg, #f2edff, #e8f5ff);
   --wf-active: linear-gradient(110deg, #e1d9ff, #d7eefc 70%, #d9f6ef);
