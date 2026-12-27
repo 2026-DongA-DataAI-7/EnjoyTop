@@ -11,6 +11,7 @@
   --wf-soft: linear-gradient(115deg, #f2edff, #e8f5ff);
   --wf-active: linear-gradient(110deg, #e1d9ff, #d7eefc 70%, #d9f6ef);
   --wf-action: linear-gradient(115deg, #7351c3, #4564be);
+  --wf-mine: #6a69c7; /* 내 메시지: 로고 색보다 살짝 연한 단색 */
   --wf-shadow: 0 7px 24px #4d427810;
 }
 body, #root, #root:has(.home-page), #root :where(.workfit-shell,.signup-page,.auth-page,.board-page,.schedule,.account-area,.workfit-empty) {
@@ -89,10 +90,10 @@ body, #root, #root:has(.home-page), #root :where(.workfit-shell,.signup-page,.au
   color: #292943;
   box-shadow: var(--wf-shadow);
 }
-#root :where(.chat-bubble.me,.chat-message.me .chat-bubble) {
-  background: var(--wf-active);
-  color: #292552;
-  border-color: #c9c4ed;
+#root :where(.chat-bubble.me:not([data-deleted="true"])) {
+  background: var(--wf-mine);
+  color: white;
+  border-color: transparent;
 }
 #root .chat-bubble a { color: #49329e; }
 #root button:disabled {

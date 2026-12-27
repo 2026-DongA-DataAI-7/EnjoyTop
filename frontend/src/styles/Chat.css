@@ -132,6 +132,20 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* 날짜 아래에 옅은 가로줄을 그어 하루씩 구분합니다. */
+.chat-day {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+
+.chat-day::after {
+  content: "";
+  width: 100%;
+  height: 1px;
+  background: #4a466e2e;
+}
+
 .chat-message {
   display: flex;
   flex-direction: column;

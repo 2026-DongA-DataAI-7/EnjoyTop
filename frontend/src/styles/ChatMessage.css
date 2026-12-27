@@ -21,6 +21,7 @@
 }
 
 .message-tools {
+  position: relative;
   flex: none;
 }
 
@@ -62,7 +63,7 @@
   position: absolute;
   z-index: 2;
   top: 50%;
-  left: min(0px, calc(100% - 112px));
+  right: calc(100% + 6px); /* ⋮ 버튼 왼쪽으로 열어 말풍선을 가리지 않아요. */
   transform: translateY(-50%);
   display: flex;
   width: 112px;
@@ -71,6 +72,18 @@
   border: 1px solid var(--urban-border);
   border-radius: 12px;
   box-shadow: 0 4px 18px #18243824;
+}
+
+/* 휴대폰은 왼쪽 자리가 좁아 말풍선 위쪽에 표시해요. */
+@media (max-width: 700px) {
+  .message-tools { position: static; }
+
+  .message-menu {
+    top: auto;
+    right: 0;
+    bottom: calc(100% + 4px);
+    transform: none;
+  }
 }
 
 .message-menu button {
@@ -152,9 +165,8 @@
 
 .chat-calendar-ask {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 6px 10px;
+  gap: 10px;
   max-width: 100%;
   box-sizing: border-box;
   padding: 6px 6px 6px 12px;
@@ -165,10 +177,26 @@
   border-radius: 12px;
   font-size: 13px;
 }
+.chat-calendar-ask span { min-width: 0; }
+.chat-calendar-ask b { white-space: nowrap; }
 .chat-calendar-ask button {
+  flex: none;
   padding: 5px 12px;
   border: 0;
   border-radius: 9px;
   font: 600 13px/1.5 var(--sans, sans-serif);
   cursor: pointer;
 }
+
+#root .chat-calendar-skip {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin-left: -4px;
+  background: transparent;
+  box-shadow: none;
+  color: #6b6885;
+  font-size: 18px;
+  line-height: 1;
+}
+#root .chat-calendar-skip:hover { background: #eeeaff; }

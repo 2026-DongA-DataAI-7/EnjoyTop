@@ -115,7 +115,7 @@ const MessageActions = ({ item, onChange }) => {
   )
 }
 
-const ChatMessage = ({ item, isGroup, myId, onChange, onOpenSchedule, onAddMeeting }) => {
+const ChatMessage = ({ item, isGroup, myId, onChange, onOpenSchedule, onAddMeeting, meetingHidden, onSkipMeeting }) => {
   const text = messageText(item)
   return (
     <li data-message-id={item.id} className={`chat-message ${item.sender}`}>
@@ -128,11 +128,13 @@ const ChatMessage = ({ item, isGroup, myId, onChange, onOpenSchedule, onAddMeeti
         </div>
       </div>
       {item.status !== 2 && item.meeting && (
-        !item.meeting.saved ? (
+        !item.meeting.saved ? !meetingHidden && (
           <div className="chat-calendar-ask">
             <span>일정에 추가할까요? <b>{item.meeting.date} {item.meeting.time}</b></span>
             <button type="button" aria-label={item.meeting.title + ' 일정에 추가'}
               onClick={() => onAddMeeting(item.meeting)}>추가</button>
+            <button type="button" className="chat-calendar-skip" title="닫기"
+              aria-label={item.meeting.title + ' 일정 제안 닫기'} onClick={onSkipMeeting}>×</button>
           </div>
         ) : (
           <button type="button" className="chat-calendar-link"

@@ -128,4 +128,22 @@ function addMeeting(user, { title, date, time, category, chatKey, memo }) {
   return findSaved(entries, item) ? entries : saveSchedule(user, item)
 }
 
-export { answerKey, findMeetings, findUnclear, loadEntries, addMeeting }
+// X로 끈 일정 제안. 메시지를 고쳐 날짜나 시간이 바뀌면 다시 보여줘요.
+const skipStorage = (user) => 'workfit.scheduleSkips.v1.' + user.companyId + '.' + user.id
+const skipKey = (messageId, meeting) => [messageId, meeting.date, meeting.time].join('|')
+
+function loadSkips(user) {
+  try {
+    const keys = JSON.parse(localStorage.getItem(skipStorage(user)))
+    return Array.isArray(keys) ? keys : []
+  } catch { return [] }
+}
+
+function skipMeeting(user, key) {
+  const keys = [...loadSkips(user).filter((item) => item !== key), key].slice(-500)
+  try { localStorage.setItem(skipStorage(user), JSON.stringify(keys)) }
+  catch { /* 저장하지 못해도 지금 화면에서는 숨겨요. */ }
+  return keys
+}
+
+export { answerKey, findMeetings, findUnclear, loadEntries, addMeeting, loadSkips, skipKey, skipMeeting }

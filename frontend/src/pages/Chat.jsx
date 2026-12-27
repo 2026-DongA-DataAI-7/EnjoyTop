@@ -15,7 +15,7 @@ import { AttachButton, ChatAttachments } from './ChatAttachments'
 import { prepareAttachments } from '../data/attachments'
 import { MESSAGE_LIMIT, messageText } from '../data/messages'
 import { useScheduleAI } from '../api/useScheduleAI'
-import { addMeeting, findMeetings, loadEntries } from '../data/chatSchedule'
+import { addMeeting, findMeetings, loadEntries, loadSkips, skipKey, skipMeeting } from '../data/chatSchedule'
 
 // 동시에 다른 참여자가 초대하면 이전 선택과 정원을 초기화한다.
 const memberKey = room => [room.maxMembers, ...room.memberIds].join('-')
@@ -57,11 +57,41 @@ const Chat = ({
     const [noticeDraft, setNoticeDraft] = useState('')
     const [inviteOpen, setInviteOpen] = useState(false)
     const [fileError, setFileError] = useState('')
-    const [listHidden, setListHidden] = useState(false)
+    const [listOpen, setListOpen] = useState(false)
+    const listToggleRef = useRef(null)
+
+    // 채팅 목록 창: 방을 고르거나 바깥을 누르거나 Esc를 누르면 닫아요.
+    useEffect(() => {
+        if (!listOpen) return
+        const list = document.getElementById('workspace-list')
+        const closeOutside = (event) => {
+            if (!list?.contains(event.target) && !listToggleRef.current?.contains(event.target)) setListOpen(false)
+        }
+        const closeOnPick = (event) => {
+            if (event.target.closest('.room-row, .chat-results button:has(strong)')) setListOpen(false)
+        }
+        const closeOnEscape = (event) => {
+            // 검색어가 있으면 Esc는 검색어를 먼저 지워요.
+            if (event.key !== 'Escape' || event.target.value && list?.contains(event.target)) return
+            setListOpen(false)
+            listToggleRef.current?.focus({ preventScroll: true })
+        }
+        document.addEventListener('pointerdown', closeOutside)
+        document.addEventListener('focusin', closeOutside)
+        document.addEventListener('keydown', closeOnEscape, true)
+        list?.addEventListener('click', closeOnPick)
+        return () => {
+            document.removeEventListener('pointerdown', closeOutside)
+            document.removeEventListener('focusin', closeOutside)
+            document.removeEventListener('keydown', closeOnEscape, true)
+            list?.removeEventListener('click', closeOnPick)
+        }
+    }, [listOpen])
 
     const [preferences] = useState(() => readPreferences(currentUser))
     const isGroup = room.type === 'group'
     const [entries, setEntries] = useState(() => loadEntries(currentUser))
+    const [skips, setSkips] = useState(() => loadSkips(currentUser))
     const scheduleAnswers = useScheduleAI(room, messages)
     const meetings = findMeetings(room, messages, entries, undefined, scheduleAnswers)
     const saveMeeting = (meeting) => {
@@ -222,7 +252,7 @@ const Chat = ({
 
     return (
         <div
-            className={`chat-window ${listHidden ? 'chat-focused' : ''}`}
+            className={`chat-window ${listOpen ? '' : 'chat-focused'}`}
             onDragOver={(e) => {
                 if (e.dataTransfer.types.includes('Files')) e.preventDefault()
             }}
@@ -238,13 +268,14 @@ const Chat = ({
                         ‹ 목록
                     </button>
                     <button
+                        ref={listToggleRef}
                         type="button"
                         className="lux-btn lux-btn-soft chat-list-toggle"
                         aria-controls="workspace-list"
-                        aria-expanded={!listHidden}
-                        onClick={() => setListHidden((prev) => !prev)}
+                        aria-expanded={listOpen}
+                        onClick={() => setListOpen((prev) => !prev)}
                     >
-                        {listHidden ? '목록 열기' : '목록 닫기'}
+                        {listOpen ? '목록 닫기' : '목록 열기'}
                     </button>
                 </div>
                 <h1>
@@ -386,13 +417,15 @@ const Chat = ({
                         {messages.map((item, index) => (
                             <Fragment key={item.id}>
                                 {(!index || day(messages[index - 1]) !== day(item)) &&
-                                    <li className="chat-date">{day(item)}</li>}
+                                    <li className="chat-day"><span className="chat-date">{day(item)}</span></li>}
                                 <ChatMessage
                                     item={{ ...item, meeting: meetings[item.id] }}
                                     isGroup={isGroup}
                                     myId={currentUser.id}
                                     onOpenSchedule={onOpenSchedule}
                                     onAddMeeting={saveMeeting}
+                                    meetingHidden={Boolean(meetings[item.id]) && skips.includes(skipKey(item.id, meetings[item.id]))}
+                                    onSkipMeeting={() => setSkips(skipMeeting(currentUser, skipKey(item.id, meetings[item.id])))}
                                     onChange={onChangeMessage}
                                 />
                             </Fragment>
