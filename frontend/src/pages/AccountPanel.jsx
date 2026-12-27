@@ -38,11 +38,14 @@ const AccountPanel = ({
           <article className="account-card account-identity">
             <span className="account-avatar">{user.photo ? <img src={user.photo} alt="" /> : (user.displayName || user.name).slice(0, 1)}</span>
             <div>
-              <small>내 계정</small>
               <h2>{user.displayName || user.name}</h2>
               {user.statusText && <p>{user.statusText}</p>}
-              <p>{policy.company} · {user.department} · {user.position}</p>
-              <p>{user.contactEmail || user.email}</p>
+              <dl>
+                <dt>회사</dt><dd>{policy.company}</dd>
+                <dt>부서</dt><dd>{user.department}</dd>
+                <dt>직급</dt><dd>{user.position}</dd>
+                <dt>이메일</dt><dd>{user.contactEmail || user.email || '미등록'}</dd>
+              </dl>
             </div>
             <ProfileEditor user={user} onSave={fields => {
               onProfileSave(fields)
