@@ -1,7 +1,7 @@
 .chat-search {
   padding: 8px 12px 12px;
   position: sticky;
-  top: var(--bar-height, 68px);
+  top: 0;
   background: #faf9ff;
   z-index: 1;
 }

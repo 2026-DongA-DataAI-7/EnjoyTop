@@ -1,18 +1,3 @@
-/* 제목이 긴 단체방에서는 버튼을 다음 줄에 배치해요. */
-.chat-header:has(.room-members) {
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.chat-header:has(.room-members) h1 {
-  margin-right: auto;
-  overflow-wrap: anywhere;
-}
-
-.chat-header:has(.room-members) button {
-  white-space: nowrap;
-}
-
 /* 참여자 창의 최대 너비는 440px이에요. 명단이 길면 창 안에서 스크롤해요. */
 .room-members {
   box-sizing: border-box;
@@ -154,7 +139,6 @@
   }
 }
 
-.chat-header:has(.exit-room) { flex-wrap: wrap; gap: 8px; }
 #root .chat-header button.exit-room {
   background: linear-gradient(120deg,#ffe5eb,#ffefea);
   color: #94294b;

@@ -7,6 +7,8 @@ import '../styles/Chat.css'
 import { backgroundStyle } from '../data/chatBackground'
 import RoomInvite from './RoomInvite'
 import RoomMembers, { LeaveRoom } from './RoomMember'
+import RoomMenu from './RoomMenu'
+import { canLeaveRoom } from '../data/roomMembers'
 import NearbyRestaurants from './NearbyRestaurants'
 import ChatMessage from './ChatMessage'
 import { AttachButton, ChatAttachments } from './ChatAttachments'
@@ -219,18 +221,20 @@ const Chat = ({
             }}
         >
             <header className="chat-header">
-                <button type="button" className="chat-back lux-btn lux-btn-soft" onClick={onBackToList}>
-                    ‹ 목록
-                </button>
-                <button
-                    type="button"
-                    className="lux-btn lux-btn-soft chat-list-toggle"
-                    aria-controls="workspace-list"
-                    aria-expanded={!listHidden}
-                    onClick={() => setListHidden((prev) => !prev)}
-                >
-                    {listHidden ? '목록 열기' : '목록 닫기'}
-                </button>
+                <div className="chat-header-side">
+                    <button type="button" className="chat-back lux-btn lux-btn-soft" onClick={onBackToList}>
+                        ‹ 목록
+                    </button>
+                    <button
+                        type="button"
+                        className="lux-btn lux-btn-soft chat-list-toggle"
+                        aria-controls="workspace-list"
+                        aria-expanded={!listHidden}
+                        onClick={() => setListHidden((prev) => !prev)}
+                    >
+                        {listHidden ? '목록 열기' : '목록 닫기'}
+                    </button>
+                </div>
                 <h1>
                     {isGroup ? room.name : `${employee.name} ${employee.position}님`}
                     <span>
@@ -239,35 +243,35 @@ const Chat = ({
                             : ` · ${employee.department}`}
                     </span>
                 </h1>
-                <button
-                    type="button"
-                    className={`lux-btn ${toneEnabled ? 'lux-btn-cobalt' : 'lux-btn-soft'}`}
-                    aria-label="관계 말투"
-                    aria-pressed={toneEnabled}
-                    onClick={onToggleTone}
-                >
-                    관계 말투 {toneEnabled ? 'ON' : 'OFF'}
-                </button>
-                {isGroup ? (
-                    <RoomMembers
-                        room={room}
-                        currentUser={currentUser}
-                        onOpen={() => setInviteOpen(false)}
-                        onMemberAction={onMemberAction}
-                    />
-                ) : (
-                    <LeaveRoom room={room} onLeave={() => onMemberAction(currentUser.id, 'leave')} />
-                )}
-                {canInvite && (
+                <div className="chat-header-side">
                     <button
                         type="button"
-                        className="lux-btn lux-btn-soft"
-                        aria-expanded={inviteOpen}
-                        onClick={() => setInviteOpen((prev) => !prev)}
+                        className={`lux-btn ${toneEnabled ? 'lux-btn-cobalt' : 'lux-btn-soft'}`}
+                        aria-label="관계 말투"
+                        aria-pressed={toneEnabled}
+                        onClick={onToggleTone}
                     >
-                        {canSetLimit ? '초대 · 인원 설정' : '초대'}
+                        관계 말투 {toneEnabled ? 'ON' : 'OFF'}
                     </button>
-                )}
+                    <RoomMenu>
+                        {isGroup && (
+                            <RoomMembers
+                                room={room}
+                                currentUser={currentUser}
+                                onOpen={() => setInviteOpen(false)}
+                                onMemberAction={onMemberAction}
+                            />
+                        )}
+                        {canInvite && (
+                            <button type="button" onClick={() => setInviteOpen(true)}>
+                                {canSetLimit ? '초대 · 인원 설정' : '초대'}
+                            </button>
+                        )}
+                        {(!isGroup || canLeaveRoom(room, currentUser.id)) && (
+                            <LeaveRoom room={room} onLeave={() => onMemberAction(currentUser.id, 'leave')} />
+                        )}
+                    </RoomMenu>
+                </div>
             </header>
 
             {canInvite && inviteOpen && (
@@ -283,191 +287,193 @@ const Chat = ({
                 />
             )}
 
-            {(notice || canManageNotice) && (
-                <section className="room-notice" aria-label="채팅방 공지">
-                    {canManageNotice && editingNotice ? (
-                        <form
-                            onSubmit={(e) => {
-                                e.preventDefault()
-                                if (!noticeDraft.trim()) return
-                                onSaveNotice(noticeDraft)
-                                notify('공지를 저장했어요.')
-                                setEditingNotice(false)
-                            }}
-                        >
-                            <label htmlFor="roomNotice">공지사항</label>
-                            <input
-                                id="roomNotice"
-                                autoFocus
-                                value={noticeDraft}
-                                placeholder="채팅방에 알릴 내용을 입력하세요"
-                                onChange={(e) => setNoticeDraft(e.target.value)}
-                            />
-                            <button type="submit" className="lux-btn lux-btn-alabaster" disabled={!noticeDraft.trim()}>
-                                저장
-                            </button>
-                            <button type="button" className="lux-btn lux-btn-soft" onClick={() => setEditingNotice(false)}>
-                                취소
-                            </button>
-                            {notice && (
-                                <button
-                                    type="button"
-                                    className="lux-btn lux-btn-soft"
-                                    onClick={async () => {
-                                        if (!await confirmAction('이 채팅방의 공지를 내릴까요?', '공지 내리기')) return
-                                        onRemoveNotice()
-                                        notify('공지를 내렸어요.')
-                                        setNoticeDraft('')
-                                        setEditingNotice(false)
-                                    }}
-                                >
-                                    공지 내리기
+            {/* 상단 바는 그대로 두고 이 영역만 채팅 목록과 너비를 나눠요. */}
+            <div className="chat-body">
+                {(notice || canManageNotice) && (
+                    <section className="room-notice" aria-label="채팅방 공지">
+                        {canManageNotice && editingNotice ? (
+                            <form
+                                onSubmit={(e) => {
+                                    e.preventDefault()
+                                    if (!noticeDraft.trim()) return
+                                    onSaveNotice(noticeDraft)
+                                    notify('공지를 저장했어요.')
+                                    setEditingNotice(false)
+                                }}
+                            >
+                                <label htmlFor="roomNotice">공지사항</label>
+                                <input
+                                    id="roomNotice"
+                                    autoFocus
+                                    value={noticeDraft}
+                                    placeholder="채팅방에 알릴 내용을 입력하세요"
+                                    onChange={(e) => setNoticeDraft(e.target.value)}
+                                />
+                                <button type="submit" className="lux-btn lux-btn-alabaster" disabled={!noticeDraft.trim()}>
+                                    저장
                                 </button>
-                            )}
-                        </form>
-                    ) : (
-                        <div className="room-notice-bar">
-                            <strong>공지</strong>
-                            <span>{notice || '등록된 공지가 없어요.'}</span>
-
-                            {canManageNotice && (
-                                <button
-                                    type="button"
-                                    className="lux-btn lux-btn-soft"
-                                    onClick={() => {
-                                        setNoticeDraft(notice)
-                                        setEditingNotice(true)
-                                    }}
-                                >
-                                    {notice ? '수정' : '등록'}
+                                <button type="button" className="lux-btn lux-btn-soft" onClick={() => setEditingNotice(false)}>
+                                    취소
                                 </button>
-                            )}
-                        </div>
-                    )}
-                </section>
-            )}
+                                {notice && (
+                                    <button
+                                        type="button"
+                                        className="lux-btn lux-btn-soft"
+                                        onClick={async () => {
+                                            if (!await confirmAction('이 채팅방의 공지를 내릴까요?', '공지 내리기')) return
+                                            onRemoveNotice()
+                                            notify('공지를 내렸어요.')
+                                            setNoticeDraft('')
+                                            setEditingNotice(false)
+                                        }}
+                                    >
+                                        공지 내리기
+                                    </button>
+                                )}
+                            </form>
+                        ) : (
+                            <div className="room-notice-bar">
+                                <strong>공지</strong>
+                                <span>{notice || '등록된 공지가 없어요.'}</span>
 
-            <div className="chat-scene" style={backgroundStyle(preferences)}>
-                <ul
-                    className="chat-list"
-                    data-size={preferences.size}
-                    aria-label="대화 목록"
-                    ref={chatListRef}
-                    onScroll={handleChatScroll}
-                >
-                    {hasOlder && <li className="chat-date">
-                        <button type="button" onClick={fetchEarlier}>이전 메시지 불러오기</button>
-                    </li>}
-                    {messages.length === 0 && (
-                        <li className="chat-empty">
-                            {room.closed ? '상대가 나간 대화입니다.' :
-                                isGroup ? '입장 이후의 메시지가 여기에 표시돼요.' :
-                                `${employee.name} ${employee.position}님에게 첫 메시지를 보내보세요.`}
-                        </li>
-                    )}
-                    {messages.map((item, index) => (
-                        <Fragment key={item.id}>
-                            {(!index || day(messages[index - 1]) !== day(item)) &&
-                                <li className="chat-date">{day(item)}</li>}
-                            <ChatMessage
-                                item={{ ...item, meeting: meetings[item.id] }}
-                                isGroup={isGroup}
-                                myId={currentUser.id}
-                                onOpenSchedule={onOpenSchedule}
-                                onChange={onChangeMessage}
-                            />
-                        </Fragment>
-                    ))}
-                </ul>
-
-                {panelText && (
-                    <section className="tone-preview" aria-label="추천 답장">
-                        <strong>
-                            {hasTone && <>{relation} · {toneLevel} · </>}
-                            추천 답장
-                        </strong>
-                        <p>{panelText}</p>
-                        <button
-                            type="button"
-                            className="lux-btn lux-btn-alabaster"
-                            onClick={() => {
-                                setInputText(panelText)
-                                inputRef.current?.focus()
-                            }}
-                        >
-                            {hasTone ? '적용' : '입력창에 넣기'}
-                        </button>
+                                {canManageNotice && (
+                                    <button
+                                        type="button"
+                                        className="lux-btn lux-btn-soft"
+                                        onClick={() => {
+                                            setNoticeDraft(notice)
+                                            setEditingNotice(true)
+                                        }}
+                                    >
+                                        {notice ? '수정' : '등록'}
+                                    </button>
+                                )}
+                            </div>
+                        )}
                     </section>
                 )}
-            </div>
 
-            {fileError && <p className="attachment-error" role="alert">{fileError}</p>}
-            <ChatAttachments items={pendingFiles} onRemove={removeFile} />
+                <div className="chat-scene" style={backgroundStyle(preferences)}>
+                    <ul
+                        className="chat-list"
+                        data-size={preferences.size}
+                        aria-label="대화 목록"
+                        ref={chatListRef}
+                        onScroll={handleChatScroll}
+                    >
+                        {hasOlder && <li className="chat-date">
+                            <button type="button" onClick={fetchEarlier}>이전 메시지 불러오기</button>
+                        </li>}
+                        {messages.length === 0 && (
+                            <li className="chat-empty">
+                                {room.closed ? '상대가 나간 대화입니다.' :
+                                    isGroup ? '입장 이후의 메시지가 여기에 표시돼요.' :
+                                    `${employee.name} ${employee.position}님에게 첫 메시지를 보내보세요.`}
+                            </li>
+                        )}
+                        {messages.map((item, index) => (
+                            <Fragment key={item.id}>
+                                {(!index || day(messages[index - 1]) !== day(item)) &&
+                                    <li className="chat-date">{day(item)}</li>}
+                                <ChatMessage
+                                    item={{ ...item, meeting: meetings[item.id] }}
+                                    isGroup={isGroup}
+                                    myId={currentUser.id}
+                                    onOpenSchedule={onOpenSchedule}
+                                    onChange={onChangeMessage}
+                                />
+                            </Fragment>
+                        ))}
+                    </ul>
 
-            {preferences.nearby && <NearbyRestaurants
-                draft={inputText}
-                limit={MESSAGE_LIMIT}
-                onPick={(value) => {
-                    setInputText(value)
-                    inputRef.current?.focus({ preventScroll: true })
-                }}
-            />}
-            {aiEnabled && text && !alreadyApplied && (
-                <AiSuggestions
-                    room={room}
-                    text={inputText}
-                    relation={aiRelation}
-                    level={toneLevel}
-                    contextKey={contextKey}
-                    onPick={value => {
-                        setApplied({ text: value, level: toneLevel, relation: aiRelation })
+                    {panelText && (
+                        <section className="tone-preview" aria-label="추천 답장">
+                            <strong>
+                                {hasTone && <>{relation} · {toneLevel} · </>}
+                                추천 답장
+                            </strong>
+                            <p>{panelText}</p>
+                            <button
+                                type="button"
+                                className="lux-btn lux-btn-alabaster"
+                                onClick={() => {
+                                    setInputText(panelText)
+                                    inputRef.current?.focus()
+                                }}
+                            >
+                                {hasTone ? '적용' : '입력창에 넣기'}
+                            </button>
+                        </section>
+                    )}
+                </div>
+
+                {fileError && <p className="attachment-error" role="alert">{fileError}</p>}
+                <ChatAttachments items={pendingFiles} onRemove={removeFile} />
+
+                {preferences.nearby && <NearbyRestaurants
+                    draft={inputText}
+                    limit={MESSAGE_LIMIT}
+                    onPick={(value) => {
                         setInputText(value)
                         inputRef.current?.focus({ preventScroll: true })
                     }}
-                />
-            )}
-            <form className="chat-compose" onSubmit={handleSend}>
-                {!room.closed && <AttachButton onPick={pickFiles} />}
-                <label htmlFor="chatInput">메시지</label>
-                {inputText.trim() !== '' && <small className="draft-status">작성 중</small>}
-                <input
-                    id="chatInput"
-                    onPaste={handlePaste}
-                    maxLength={MESSAGE_LIMIT}
-                    type="text"
-                    value={inputText}
-                    onChange={(e) => { setApplied(null); setInputText(e.target.value) }}
-                    onKeyDown={(e) => {
-                        if (e.key === 'Enter' && (!preferences.enter || e.nativeEvent.isComposing)) {
-                            e.preventDefault()
-                        }
-                    }}
-                    disabled={room.closed}
-                    placeholder={room.closed ? '상대가 나간 대화입니다. 임직원조회에서 새 대화를 시작하세요.' : '메시지를 입력하세요'}
-                    ref={inputRef}
-                />
-                <button
-                    type="submit"
-                    className="lux-btn lux-btn-obsidian chat-send-btn"
-                    disabled={!canSend}
-                >
-                    <span>{sending ? '전송 중' : '전송'}</span>
-                    <svg
-                        width="15"
-                        height="15"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.3"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
+                />}
+                {aiEnabled && text && !alreadyApplied && (
+                    <AiSuggestions
+                        room={room}
+                        text={inputText}
+                        relation={aiRelation}
+                        level={toneLevel}
+                        contextKey={contextKey}
+                        onPick={value => {
+                            setApplied({ text: value, level: toneLevel, relation: aiRelation })
+                            setInputText(value)
+                            inputRef.current?.focus({ preventScroll: true })
+                        }}
+                    />
+                )}
+                <form className="chat-compose" onSubmit={handleSend}>
+                    {!room.closed && <AttachButton onPick={pickFiles} />}
+                    <label htmlFor="chatInput">메시지</label>
+                    <input
+                        id="chatInput"
+                        onPaste={handlePaste}
+                        maxLength={MESSAGE_LIMIT}
+                        type="text"
+                        value={inputText}
+                        onChange={(e) => { setApplied(null); setInputText(e.target.value) }}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' && (!preferences.enter || e.nativeEvent.isComposing)) {
+                                e.preventDefault()
+                            }
+                        }}
+                        disabled={room.closed}
+                        placeholder={room.closed ? '상대가 나간 대화입니다. 임직원조회에서 새 대화를 시작하세요.' : '메시지를 입력하세요'}
+                        ref={inputRef}
+                    />
+                    <button
+                        type="submit"
+                        className="lux-btn lux-btn-obsidian chat-send-btn"
+                        disabled={!canSend}
                     >
-                        <path d="M12 19V5" />
-                        <path d="m5 12 7-7 7 7" />
-                    </svg>
-                </button>
-            </form>
+                        <span>{sending ? '전송 중' : '전송'}</span>
+                        <svg
+                            width="15"
+                            height="15"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.3"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
+                            <path d="M12 19V5" />
+                            <path d="m5 12 7-7 7 7" />
+                        </svg>
+                    </button>
+                </form>
+            </div>
         </div>
     )
 }

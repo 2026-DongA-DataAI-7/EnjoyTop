@@ -394,10 +394,9 @@ function Workspace({ initial, endSession }) {
         />
       ) : (
         <>
-          <aside className="workfit-list" id="workspace-list">
+          <aside className="workfit-list" id="workspace-list" aria-label={page === 'chat' ? '채팅 목록' : '임직원 목록'}>
             {page === 'chat' ? (
               <>
-                <h2>채팅</h2>
                 {chat.status !== '온라인' && <p className="picker-info" role="status">채팅 서버 {chat.status}…</p>}
                 {chat.status === '온라인' && rooms.length === 0 && (
                   <button type="button" onClick={() => setPage('employees')}>

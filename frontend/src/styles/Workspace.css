@@ -283,3 +283,74 @@
     white-space: nowrap;
   }
 }
+
+/* 상단 바 아래의 공지, 대화, 입력창 */
+.chat-body {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden auto;
+}
+
+.chat-body>.chat-compose {
+  flex: none;
+}
+
+/* 채팅방 상단 바는 목록 위까지 고정하고, 목록은 그 아래에서만 열고 닫습니다. */
+@media (min-width: 701px) {
+  .workfit-shell[data-page="chat"]:has(.chat-window) {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .workfit-shell[data-page="chat"]:has(.chat-window)>.workfit-nav {
+    grid-row: 1 / -1;
+  }
+
+  .workfit-shell[data-page="chat"]:has(.chat-window)>.workfit-list {
+    grid-area: 2 / 2;
+    z-index: 1;
+  }
+
+  .workfit-shell[data-page="chat"]>.workfit-detail:has(.chat-window) {
+    display: grid;
+    grid-area: 1 / 2 / -1 / -1;
+    grid-template: subgrid / subgrid;
+  }
+
+  .workfit-shell[data-page="chat"]>.workfit-detail>.chat-window {
+    position: relative;
+    display: grid;
+    grid-area: 1 / 1 / -1 / -1;
+    grid-template: subgrid / subgrid;
+    overflow: hidden;
+  }
+
+  [data-page="chat"] .chat-window>.chat-header {
+    grid-area: 1 / 1 / 2 / -1;
+  }
+
+  [data-page="chat"] .chat-window> :is(.chat-body, .invite-view) {
+    grid-area: 2 / 2;
+  }
+}
+
+/* 태블릿에서는 메뉴가 맨 위 줄을 차지합니다. */
+@media (min-width: 701px) and (max-width: 960px) {
+  .workfit-shell[data-page="chat"]:has(.chat-window) {
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+
+  .workfit-shell[data-page="chat"]:has(.chat-window)>.workfit-nav {
+    grid-row: 1;
+  }
+
+  .workfit-shell[data-page="chat"]:has(.chat-window)>.workfit-list {
+    grid-area: 3 / 1;
+  }
+
+  .workfit-shell[data-page="chat"]>.workfit-detail:has(.chat-window) {
+    grid-area: 2 / 1 / -1 / -1;
+  }
+}

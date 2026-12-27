@@ -176,10 +176,8 @@ const RoomMembers = ({
             )
           })}
         </ul>
-        {/* 채팅방 나가기 */}
-        {canLeaveRoom(room, currentUser.id) ? (
-          <LeaveRoom room={room} onLeave={() => onMemberAction(currentUser.id, 'leave')} />
-        ) : (
+        {/* 나가기 버튼은 채팅방 메뉴에 있어요. */}
+        {!canLeaveRoom(room, currentUser.id) && (
           <p>다른 참여자에게 방장을 넘긴 후 나갈 수 있어요.</p>
         )}
       </dialog>

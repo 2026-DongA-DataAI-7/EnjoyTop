@@ -746,7 +746,7 @@
   overflow: hidden;
   background: var(--wf-paper, white);
 }
-#root .chat-window:has(> .invite-view) > :not(.invite-view) {
+#root .chat-window:has(> .invite-view) > .chat-body {
   visibility: hidden;
 }
 #root .chat-window > .invite-view {
@@ -762,15 +762,40 @@
   box-sizing: border-box;
   width: 100%;
   max-width: none;
+  height: 100%;
   max-height: none;
-  overflow: visible;
+  overflow: hidden auto;
   margin: 0;
   padding: clamp(16px, 4vw, 24px);
   border: none;
   box-shadow: none;
 }
 .invite-view .invite-header { padding-right: 38px; }
-.invite-view .invite-member-list { max-height: none; padding: 3px; }
+/* 직원 목록만 상자 안에서 스크롤하고 하단 버튼은 항상 보이게 합니다. */
+.invite-view .invite-panel > * { flex: none; }
+.invite-view .invite-panel > .invite-section { flex: 1 1 0; min-height: 270px; }
+.invite-view .invite-section > * { flex: none; }
+.invite-view .invite-section > .invite-member-list {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  border: 1px solid #dfe3f1;
+  border-radius: 14px;
+  background: #f7f8fc;
+}
+.invite-view .member-card { flex: none; }
+.invite-view .invite-chips { max-height: 66px; overflow-y: auto; }
+.invite-view .invite-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: 0;
+  padding-top: 4px;
+  background: white;
+}
 #root .invite-view .invite-close {
   position: absolute;
   top: 14px;

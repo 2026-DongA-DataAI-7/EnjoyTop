@@ -33,8 +33,7 @@ body:has(.workfit-shell[data-page="chat"]),
   overflow-y: auto;
 }
 
-[data-page="chat"] .workfit-nav > strong,
-[data-page="chat"] .workfit-list > h2 {
+[data-page="chat"] .workfit-nav > strong {
   display: flex;
   align-items: center;
   flex: none;
@@ -75,18 +74,11 @@ body:has(.workfit-shell[data-page="chat"]),
   font-size: 15px;
 }
 
-/* 가운데 목록은 제목을 고정하고 각 대화의 미리보기는 한 줄만 표시 */
+/* 가운데 목록은 각 대화의 미리보기는 한 줄만 표시 */
 [data-page="chat"] .workfit-list {
   overflow: hidden auto;
   padding-bottom: 12px;
   overscroll-behavior: contain;
-}
-
-[data-page="chat"] .workfit-list > h2 {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  margin-bottom: 6px;
 }
 
 [data-page="chat"] .room-row {
@@ -149,15 +141,63 @@ body:has(.workfit-shell[data-page="chat"]),
 [data-page="chat"] .chat-header {
   min-height: var(--bar-height);
   padding: 12px var(--gutter);
-  flex-wrap: wrap;
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
   gap: 8px;
 }
 
 [data-page="chat"] .chat-header h1 {
-  margin-right: auto;
+  text-align: center;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
+
+/* 양쪽 칸의 너비를 같게 두어 제목을 가운데에 놓습니다. */
+.chat-header-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chat-header-side:last-child { justify-content: flex-end; }
+
+/* 채팅방 메뉴: 버튼 아래에 작은 창으로 표시 */
+.room-menu { position: relative; }
+
+#root .room-menu-toggle { width: 36px; padding: 0; }
+
+.room-menu-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  display: grid;
+  gap: 2px;
+  min-width: 168px;
+  padding: 6px;
+  border: 1px solid var(--urban-border);
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 12px 32px #2f2a5526;
+}
+
+.room-menu-panel[data-open="false"] { visibility: hidden; }
+.room-menu-panel dialog { visibility: visible; }
+
+#root .room-menu-panel > button {
+  justify-content: flex-start;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  box-shadow: none;
+}
+
+#root .room-menu-panel > button:is(:hover, :focus-visible) { background: var(--wf-soft); transform: none; }
+#root .room-menu-panel > button.exit-room { color: #94294b; }
 
 .chat-header .chat-back { display: none; }
 
@@ -247,11 +287,10 @@ body:has(.workfit-shell[data-page="chat"]),
 
   [data-page="chat"] .workfit-nav { gap: 2px; }
   [data-page="chat"] .workfit-nav button { padding: 9px 2.3vw; font-size: 13px; }
-  [data-page="chat"] .chat-header { justify-content: flex-start; gap: 6px; padding-block: 10px; }
+  [data-page="chat"] .chat-header { z-index: 2; gap: 6px; padding-block: 10px; }
   [data-page="chat"] .chat-header h1 { font-size: 16px; }
-  [data-page="chat"] .chat-header > button { padding: 6px 10px; }
+  [data-page="chat"] .chat-header-side > button { padding: 6px 10px; }
   [data-page="chat"] .chat-header .chat-back { display: inline-flex; }
-  [data-page="chat"] .chat-header h1 { flex: 1 1 calc(100% - 80px); }
   [data-page="chat"] .chat-message { max-width: 88%; }
   [data-page="chat"] .tone-preview { padding: 8px 10px; gap: 4px 8px; }
   [data-page="chat"] .tone-preview button { padding: 6px 8px; }
