@@ -197,13 +197,11 @@ const BoardView = ({ currentUser, organizationCode, section, sectionTitle, initi
     notify('최신 목록을 불러왔어요.')
   })
 
-  const [editFromList, setEditFromList] = useState(false)
-  const openPost = (id, editing = false) => run(async () => {
+  const openPost = (id) => run(async () => {
     const post = await api.read(id)
     setSelected(post)
     setPosts((prev) => prev.map((item) => item.id === id ? post : item))
-    setEditFromList(editing && Boolean(post.canManage))
-    moveTo(editing && post.canManage ? 'edit' : 'detail')
+    moveTo('detail')
   })
 
   const savePost = (draft) => run(async () => {
@@ -211,7 +209,7 @@ const BoardView = ({ currentUser, organizationCode, section, sectionTitle, initi
       const updated = await api.update(selected, draft)
       setPosts((prev) => prev.map((post) => post.id === updated.id ? updated : post))
       setSelected(updated)
-      moveTo(editFromList ? 'list' : 'detail', '글을 수정했어요.')
+      moveTo('detail', '글을 수정했어요.')
     } else {
       const created = await api.create(draft)
       setPosts((prev) => [created, ...prev])
@@ -292,12 +290,15 @@ const BoardView = ({ currentUser, organizationCode, section, sectionTitle, initi
             ) : (
               <>
                 <div className="board-row board-columns" aria-hidden="true">
-                  <span>번호</span><span>제목</span><span>댓글</span><span>작성자</span><span>등록일</span><span>관리</span>
+                  <span>번호</span><span>제목</span><span>댓글</span><span>작성자</span><span>등록일</span>
                 </div>
                 <ul className="board-list">
                   {matches.slice(start, start + pageSize).map((post) => (
                     <li key={post.id}>
-                      <div className="board-row">
+                      <div className="board-row" onClick={(event) => {
+                        // 댓글 버튼을 뺀 나머지 영역은 어디를 눌러도 글을 열어요.
+                        if (!event.target.closest('button')) openPost(post.id)
+                      }}>
                         <span className="board-number">{post.id}</span>
                         <button className="post-title" type="button" disabled={busy}
                           onClick={() => openPost(post.id)}>{post.title}</button>
@@ -308,19 +309,6 @@ const BoardView = ({ currentUser, organizationCode, section, sectionTitle, initi
                         </button>
                         <span className="board-author">{post.authorName}</span>
                         <time dateTime={post.createdAt}>{dateText(post.createdAt)}</time>
-                        <div className="post-actions">
-                          {post.canManage && (
-                            <>
-                              <button type="button" disabled={busy} aria-label={post.title + ' 수정'}
-                                onClick={() => openPost(post.id, true)}>수정</button>
-                              <button type="button" className="board-danger" disabled={busy}
-                                aria-label={post.title + ' 삭제'} onClick={() => {
-                                  setSelected(post)
-                                  deleteDialog.current.showModal()
-                                }}>삭제</button>
-                            </>
-                          )}
-                        </div>
                       </div>
                       {expanded === post.id && <Comments hint={commentHint} post={post} api={api} onUpdate={updatePost} />}
                     </li>
@@ -342,7 +330,7 @@ const BoardView = ({ currentUser, organizationCode, section, sectionTitle, initi
 
         {(view === 'create' || view === 'edit') && (
           <PostForm post={selected} busy={busy} onSave={savePost}
-            onCancel={() => moveTo(view === 'edit' && !editFromList ? 'detail' : 'list')} />
+            onCancel={() => moveTo(view === 'edit' ? 'detail' : 'list')} />
         )}
 
         {view === 'detail' && selected && (
@@ -358,10 +346,10 @@ const BoardView = ({ currentUser, organizationCode, section, sectionTitle, initi
               <button type="button" disabled={busy} onClick={() => moveTo('list')}>목록</button>
               {selected.canManage && (
                 <>
+                  <button type="button" className="board-primary" disabled={busy}
+                    onClick={() => moveTo('edit')}>수정</button>
                   <button type="button" className="board-danger" disabled={busy}
                     onClick={() => deleteDialog.current.showModal()}>삭제</button>
-                  <button type="button" className="board-primary" disabled={busy}
-                    onClick={() => { setEditFromList(false); moveTo('edit') }}>수정</button>
                 </>
               )}
             </div>
@@ -377,7 +365,6 @@ const BoardView = ({ currentUser, organizationCode, section, sectionTitle, initi
             <button type="button" className="board-danger" onClick={removePost}>삭제하기</button>
           </div>
         </dialog>
-        {isLocalBoard && <p className="board-local">연습용 게시판 · 이 브라우저에만 저장돼요.</p>}
       </div>
     </section>
   )

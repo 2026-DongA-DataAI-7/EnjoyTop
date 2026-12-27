@@ -115,7 +115,7 @@
   gap: 10px;
 }
 .board-heading, .board-tools { justify-content: space-between; }
-.board-heading { margin-bottom: 14px; }
+.board-heading { min-height: 38px; margin-bottom: 14px; }
 .board-heading h1 {
   display: flex;
   align-items: center;
@@ -208,7 +208,6 @@
 }
 .board-empty svg { margin-bottom: 8px; color: var(--blue); fill: #f1f5ff; }
 .board-empty strong { color: var(--ink); font-size: 16px; }
-.board-page .board-local { margin-top: 14px; font-size: 13px; color: var(--muted); }
 .board-page [role="status"], .board-page [role="alert"] {
   padding: 10px 14px;
   margin-bottom: 14px;
@@ -223,7 +222,7 @@
 .board-form label { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 8px; }
 .board-form label span { font-size: 13px; color: var(--muted); font-weight: 500; }
 .board-form input { margin-bottom: 22px; }
-.board-form textarea { display: block; resize: vertical; min-height: 180px; height: 34dvh; line-height: 1.8; }
+.board-form textarea { display: block; flex: 1 0 180px; resize: none; line-height: 1.8; }
 .board-form [role="alert"] { margin-top: 14px; }
 .board-page h2 { font-size: 22px; line-height: 1.45; font-weight: 700; overflow-wrap: anywhere; }
 .board-meta { margin: 12px 0 22px; color: var(--muted); font-size: 14px; flex-wrap: wrap; }
@@ -234,12 +233,13 @@
   word-break: normal;
   border-top: 1px solid var(--line);
   padding: 25px 0;
-  min-height: 26dvh;
+  flex: 1 0 auto;
   font-size: 16px;
   line-height: 1.85;
 }
 .board-actions { justify-content: flex-end; margin-top: 20px; flex-wrap: wrap; }
 .board-detail > .board-actions { border-top: 1px solid var(--line); padding-top: 20px; }
+.board-detail > .board-actions button { width: 80px; padding-inline: 0; }
 .board-detail > .board-actions button:first-child { margin-right: auto; }
 .board-confirm {
   color: var(--ink);
@@ -335,31 +335,38 @@
   .post-comments { padding: 12px; }
 }
 
-/* Inline post management */
 .board-page .board-row {
-  grid-template-columns: 44px minmax(0,1fr) 68px minmax(70px,12%) 104px 100px;
+  grid-template-columns: 44px minmax(0,1fr) repeat(3, 100px);
 }
-.post-actions { display: flex; gap: 5px; justify-content: center; }
-.board-page .post-actions button { min-height: 28px; padding: 4px 9px; font-size: 12px; white-space: nowrap; }
-.board-columns > :last-child { text-align: center; }
+/* 댓글, 작성자, 등록일은 같은 폭의 칸 가운데에 맞춥니다. */
+@media (min-width: 941px) {
+  .board-row > :nth-child(n + 3) { justify-self: center; max-width: 100%; }
+  /* 스크롤바가 생겨도 머리글과 목록의 칸이 어긋나지 않게 자리를 비워 둡니다. */
+  .board-columns, .board-card > .board-list { scrollbar-gutter: stable; }
+  .board-columns { overflow: hidden; }
+}
+.board-columns > :nth-child(2) { text-align: center; }
+.board-page .board-list .board-row { cursor: pointer; }
+.board-page .board-list .board-row:hover .post-title { color: var(--blue); }
 .board-confirm strong { display: block; overflow-wrap: anywhere; }
-@media (max-width: 940px) {
-  .post-actions { grid-column: 1 / -1; justify-content: end; }
-  .post-actions:empty { display: none; }
-}
 
-.board-page > .board-wrap:has(> .board-card[aria-busy]) {
+/* 목록, 글 보기, 글쓰기, 수정이 모두 같은 크기를 차지합니다. */
+.board-page > .board-wrap {
   display: flex;
   flex-direction: column;
   height: 100%;
 }
 
-.board-wrap > .board-card[aria-busy] {
+.board-wrap > .board-card {
   display: flex;
   flex-direction: column;
   flex: 1 1 0;
   min-height: min(240px, 60dvh);
 }
+
+.board-wrap > :is(.board-form, .board-detail) { overflow-y: auto; overscroll-behavior: contain; }
+.board-detail > :not(.board-body) { flex: none; }
+.board-form > :not(textarea) { flex: none; }
 
 .board-wrap > .board-heading,
 .board-card > :is(.board-tools, .board-columns, .board-pager) {
