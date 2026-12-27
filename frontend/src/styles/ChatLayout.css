@@ -140,6 +140,21 @@ body:has(.workfit-shell[data-page="chat"]),
   overflow-wrap: anywhere;
 }
 
+/* 1:1 채팅은 상대방 이름을 정확히 가운데에 두고, 직급과 부서는 그 옆에 붙입니다. */
+[data-page="chat"] .chat-header .chat-title-person {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 8px;
+}
+.chat-title-person::before { content: ""; }
+.chat-title-person span {
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* 양쪽 칸의 너비를 같게 두어 제목을 가운데에 놓습니다. */
 .chat-header-side {
   display: flex;
@@ -274,6 +289,10 @@ body:has(.workfit-shell[data-page="chat"]),
   [data-page="chat"] .workfit-nav button { padding: 9px 2.3vw; font-size: 13px; }
   [data-page="chat"] .chat-header { z-index: 2; gap: 6px; padding-block: 10px; }
   [data-page="chat"] .chat-header h1 { font-size: 16px; }
+  /* 자리가 좁으면 직급과 부서를 이름 아래에 둡니다. */
+  [data-page="chat"] .chat-header .chat-title-person { grid-template-columns: minmax(0, 1fr); }
+  .chat-title-person::before { display: none; }
+  .chat-title-person span { text-align: center; }
   [data-page="chat"] .chat-header-side > button { padding: 6px 10px; }
   [data-page="chat"] .chat-header .chat-back { display: inline-flex; }
   [data-page="chat"] .chat-message { max-width: 88%; }

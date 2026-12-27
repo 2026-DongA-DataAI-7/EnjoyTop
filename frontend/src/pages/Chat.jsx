@@ -281,12 +281,12 @@ const Chat = ({
                         {listOpen ? '목록 닫기' : '목록 열기'}
                     </button>
                 </div>
-                <h1>
-                    {isGroup ? room.name : `${employee.name} ${employee.position}님`}
+                <h1 className={isGroup ? undefined : 'chat-title-person'}>
+                    {isGroup ? room.name : employee.name}
                     <span>
                         {isGroup
                             ? ` · ${room.members.length}/${room.maxMembers}명`
-                            : ` · ${employee.department}`}
+                            : [employee.position, employee.department].filter(Boolean).join(' · ')}
                     </span>
                 </h1>
                 <div className="chat-header-side">
