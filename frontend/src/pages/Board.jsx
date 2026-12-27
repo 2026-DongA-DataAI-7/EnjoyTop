@@ -1,6 +1,6 @@
 import { notify, confirmAction } from '../data/feedback'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { createBoardApi, isLocalBoard } from '../api/boardApi'
+import { createBoardApi } from '../api/boardApi'
 import '../styles/Board.css'
 
 const pageSize = 8
@@ -11,9 +11,7 @@ const dateText = (date) => dateFormat.format(new Date(date))
 
 const problemText = (error) => {
   if (error instanceof TypeError || error instanceof DOMException) {
-    return isLocalBoard
-      ? '브라우저의 저장 공간과 사이트 데이터 설정을 확인해 주세요.'
-      : '게시판 서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.'
+    return '게시판 서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.'
   }
   return error.message || '요청을 처리하지 못했어요.'
 }
@@ -135,11 +133,8 @@ const Comments = ({ post, api, onUpdate, hint }) => {
   )
 }
 
-const BoardView = ({ currentUser, organizationCode, section, sectionTitle, initialPosts }) => {
-  const api = useMemo(
-    () => createBoardApi(organizationCode, currentUser, section),
-    [organizationCode, currentUser, section]
-  )
+const BoardView = ({ section, sectionTitle, initialPosts }) => {
+  const api = useMemo(() => createBoardApi(section), [section])
   const commentHint = {
     celebrations: '축하의 마음을 댓글로 남겨 주세요.',
     condolences: '위로의 마음을 댓글로 남겨 주세요.',
@@ -159,14 +154,16 @@ const BoardView = ({ currentUser, organizationCode, section, sectionTitle, initi
   const deleteDialog = useRef(null)
   const heading = useRef(null)
 
+  // 다른 사람이 쓴 글도 보이도록 목록으로 돌아올 때마다 새로 읽어요.
   useEffect(() => {
+    if (view !== 'list') return
     let active = true
     api.list()
       .then((items) => { if (active) setPosts(items) })
       .catch((err) => { if (active) setError(problemText(err)) })
       .finally(() => { if (active) setBusy(false) })
     return () => { active = false }
-  }, [api])
+  }, [api, view])
 
   useEffect(() => {
     heading.current?.focus()
@@ -299,7 +296,7 @@ const BoardView = ({ currentUser, organizationCode, section, sectionTitle, initi
                         // 댓글 버튼을 뺀 나머지 영역은 어디를 눌러도 글을 열어요.
                         if (!event.target.closest('button')) openPost(post.id)
                       }}>
-                        <span className="board-number">{post.id}</span>
+                        <span className="board-number">{posts.length - posts.indexOf(post)}</span>
                         <button className="post-title" type="button" disabled={busy}
                           onClick={() => openPost(post.id)}>{post.title}</button>
                         <button type="button" className="comment-toggle" aria-expanded={expanded === post.id}
@@ -374,7 +371,7 @@ const BoardView = ({ currentUser, organizationCode, section, sectionTitle, initi
 // 응답이 늦거나 실패하면 새 게시판으로 넘어가 불러오는 상태나 오류를 보여줘요.
 const waitLimit = 400
 
-const Board = ({ currentUser, organizationCode, section = 'board', sectionTitle = '게시판' }) => {
+const Board = ({ section = 'board', sectionTitle = '게시판' }) => {
   const [shown, setShown] = useState(null)
   const ready = shown?.section === section
 
@@ -387,14 +384,14 @@ const Board = ({ currentUser, organizationCode, section = 'board', sectionTitle 
       setShown({ section, sectionTitle, posts })
     }
     const timer = setTimeout(show, waitLimit)
-    createBoardApi(organizationCode, currentUser, section).list().then(show, () => show())
+    createBoardApi(section).list().then(show, () => show())
     return () => { active = false; clearTimeout(timer) }
-  }, [ready, section, sectionTitle, organizationCode, currentUser])
+  }, [ready, section, sectionTitle])
 
   if (!shown) return <section className="board-page" aria-busy="true" />
   return (
     <BoardView key={shown.section} section={shown.section} sectionTitle={shown.sectionTitle}
-      initialPosts={shown.posts} currentUser={currentUser} organizationCode={organizationCode} />
+      initialPosts={shown.posts} />
   )
 }
 

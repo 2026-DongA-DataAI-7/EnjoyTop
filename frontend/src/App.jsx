@@ -355,8 +355,6 @@ function Workspace({ initial, endSession }) {
         <Board
           section={page}
           sectionTitle={activeMenu.label}
-          currentUser={loginUser}
-          organizationCode={organizationCode}
         />
       ) : page === 'more' || page === 'admin' ? (
           <AccountPanel
