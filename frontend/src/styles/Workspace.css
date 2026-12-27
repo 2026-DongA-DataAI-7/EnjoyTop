@@ -10,7 +10,7 @@
 
 .workfit-shell.workspace {
   --edge: clamp(16px, 2vw, 40px);
-  --nav-track: calc(clamp(180px, 14vw, 220px) + var(--edge));
+  --nav-track: calc(clamp(200px, 17vw, 260px) + var(--edge));
   --list-size: clamp(248px, 21vw, 360px);
   box-sizing: border-box;
   width: 100%;
@@ -111,7 +111,7 @@
     align-items: center;
     gap: 4px;
     margin: 0;
-    padding: 8px 0;
+    padding: 8px 12px;
     overflow: auto hidden;
     border: 0;
     border-bottom: 1px solid #e3e6ec;
@@ -122,7 +122,7 @@
     display: none;
   }
 
-  .workfit-shell.workspace .workfit-nav>button {
+  .workfit-shell.workspace :is(.workfit-nav, .board-menu)>button {
     flex: none;
     width: auto;
     padding: 9px 10px;
@@ -154,7 +154,7 @@
     display: inline-flex;
   }
 
-  .workfit-shell.workspace .workfit-nav>button {
+  .workfit-shell.workspace :is(.workfit-nav, .board-menu)>button {
     padding: 8px 6px;
     font-size: 13px;
   }
@@ -163,9 +163,21 @@
 /* 전체 화면 너비 제한 및 가운데 정렬 */
 .workfit-shell.workspace {
   width: 100%;
-  max-width: 1126px;
+  max-width: 1600px;
   margin: 0 auto;
   padding-inline: 0;
+}
+
+/* 내 프로필 화면도 같은 폭으로 맞춤 */
+#root:has(> .workfit-shell:not(.workspace)) {
+  width: 1600px;
+  max-width: 100%;
+}
+
+@media (min-width: 721px) {
+  #root > .workfit-shell:not(.workspace) {
+    grid-template-columns: clamp(200px, 17vw, 260px) minmax(0, 1fr);
+  }
 }
 
 /* Keep the desktop navigation width and remove the directory gutter. */
@@ -173,7 +185,7 @@
 
   .workfit-shell.workspace:is([data-page="employees"],
     [data-page="chat"]) {
-    --nav-track: clamp(180px, 14vw, 220px);
+    --nav-track: clamp(200px, 17vw, 260px);
   }
 
   .workfit-shell.workspace:is([data-page="employees"],
@@ -182,23 +194,29 @@
   }
 }
 
-#root .workfit-nav>button[aria-pressed="false"]:not(.sidebar-account) {
+#root :is(.workfit-nav, .board-menu-panel)>button[aria-pressed="false"]:not(.sidebar-account) {
   background: transparent;
   box-shadow: none;
   color: #565470;
 }
 
-#root .workfit-nav>button[aria-pressed="false"]:not(.sidebar-account):hover {
+#root :is(.workfit-nav, .board-menu-panel)>button[aria-pressed="false"]:not(.sidebar-account):hover {
   color: #5640aa;
 }
 
-#root .workfit-nav>button[aria-pressed="true"]:not(.sidebar-account) {
+#root :is(.workfit-nav, .board-menu-panel)>button[aria-pressed="true"]:not(.sidebar-account) {
   background: var(--wf-active, linear-gradient(110deg, #e1d9ff, #d7eefc 70%, #d9f6ef));
   color: #403585;
   box-shadow: inset 0 0 0 1px #9685d344;
 }
 
-#root .workfit-nav>button.board-toggle {
+/* 넓은 화면에서는 다른 메뉴와 같은 줄에 놓이도록 감싼 상자를 없앤 것처럼 처리 */
+.board-menu,
+.board-menu-panel {
+  display: contents;
+}
+
+#root .board-menu>button.board-toggle {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -208,7 +226,7 @@
   box-shadow: none;
 }
 
-#root .workfit-nav>button.board-toggle[data-current="true"][aria-expanded="false"] {
+#root .board-menu>button.board-toggle[data-current="true"][aria-expanded="false"] {
   background: var(--wf-active);
   color: #403585;
 }
@@ -225,7 +243,7 @@
   transform: rotate(225deg);
 }
 
-#root .workfit-nav>button.board-child {
+#root .board-menu-panel>button.board-child {
   position: relative;
   width: calc(100% - 54px);
   margin-left: 54px;
@@ -265,7 +283,7 @@
 }
 
 @media (max-width: 960px) {
-  #root .workfit-nav>button.board-child {
+  #root .board-menu-panel>button.board-child {
     width: auto;
     margin-left: 0;
     white-space: nowrap;
@@ -281,6 +299,39 @@
 
   .menu-planned {
     white-space: nowrap;
+  }
+}
+
+/* 메뉴가 위로 올라가면 게시판 목록을 버튼 아래 작은 창으로 표시 */
+@media (max-width: 960px) {
+  .workspace .board-menu {
+    display: block;
+    flex: none;
+  }
+
+  .workspace .board-menu-panel {
+    position: fixed;
+    top: var(--menu-top);
+    left: var(--menu-left);
+    z-index: 20;
+    display: grid;
+    gap: 2px;
+    min-width: 148px;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: white;
+    box-shadow: 0 12px 32px #2f2a5526;
+  }
+
+  #root .workspace .board-menu-panel>button.board-child {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+
+  .workspace .board-child::before {
+    content: none;
   }
 }
 

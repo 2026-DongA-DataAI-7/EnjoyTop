@@ -16,6 +16,7 @@ import EmployeeList from './pages/EmployeeList'
 import { RelationContext } from './context/relations'
 import AccountPanel from './pages/AccountPanel'
 import Board from './pages/Board'
+import BoardMenu from './pages/BoardMenu'
 import Schedule from './pages/Schedule'
 import './styles/ChatLayout.css'
 import './styles/Workspace.css'
@@ -78,7 +79,6 @@ function Workspace({ initial, endSession }) {
   }
   const { logout } = chat
 
-  const [boardsOpen, setBoardsOpen] = useState(false)
   const [page, setPage] = useState(initial ? 'chat' : 'home')
   const [organizationCode, setOrganizationCode] = useState(initial?.organizationCode ?? '')
   const [pickerVersion, setPickerVersion] = useState(0)
@@ -304,23 +304,18 @@ function Workspace({ initial, endSession }) {
       <nav className="workfit-nav" aria-label="워크스페이스 메뉴">
         <strong>work-fit</strong>
 
-        {menus.filter((menu) => !menu.child || boardsOpen).map((menu) => menu.id === 'boardToggle' ? (
-          <button
+        {menus.filter((menu) => !menu.child).map((menu) => menu.id === 'boardToggle' ? (
+          <BoardMenu
             key={menu.id}
-            type="button"
-            className="board-toggle"
-            aria-expanded={boardsOpen}
-            data-current={Boolean(activeMenu?.board)}
-            onClick={() => setBoardsOpen((open) => !open)}
-          >
-            {menu.label}
-            <span aria-hidden="true" />
-          </button>
+            label={menu.label}
+            boards={menus.filter((item) => item.child)}
+            page={page}
+            onSelect={setPage}
+          />
         ) : (
           <button
             key={menu.id}
-            className={menu.child ? 'board-child' : menu.planned ? 'menu-planned' : undefined}
-            aria-label={menu.child ? '게시판 하위 메뉴 ' + menu.label : undefined}
+            className={menu.planned ? 'menu-planned' : undefined}
             disabled={menu.planned}
             type="button"
             aria-pressed={page === menu.id}
