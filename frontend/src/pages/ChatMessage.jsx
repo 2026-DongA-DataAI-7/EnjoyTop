@@ -115,7 +115,7 @@ const MessageActions = ({ item, onChange }) => {
   )
 }
 
-const ChatMessage = ({ item, isGroup, myId, onChange, onOpenSchedule, onAddMeeting, meetingHidden, onSkipMeeting }) => {
+const ChatMessage = ({ item, isGroup, myId, onChange, onOpenSchedule, onAddMeeting, meetingHidden, onSkipMeeting, timeHidden }) => {
   const text = messageText(item)
   return (
     <li data-message-id={item.id} className={`chat-message ${item.sender}`}>
@@ -143,9 +143,11 @@ const ChatMessage = ({ item, isGroup, myId, onChange, onOpenSchedule, onAddMeeti
           </button>
         )
       )}
-      <span className="chat-time">
-        {item.status === 1 && '수정됨 · '}{item.time}
-      </span>
+      {(!timeHidden || item.status === 1) && (
+        <span className="chat-time">
+          {[item.status === 1 && '수정됨', !timeHidden && item.time].filter(Boolean).join(' · ')}
+        </span>
+      )}
     </li>
   )
 }

@@ -242,6 +242,9 @@ const Chat = ({
     }
 
     const day = item => new Date(item.sentAt).toLocaleDateString('ko-KR')
+    // 같은 사람이 같은 시각에 이어서 보낸 메시지는 마지막에만 시간을 표시해요.
+    const continues = (item, next) => Boolean(next) && next.userId === item.userId &&
+        next.time === item.time && day(next) === day(item)
     const fetchEarlier = async () => {
         const list = chatListRef.current
         const height = list.scrollHeight
@@ -420,6 +423,7 @@ const Chat = ({
                                     <li className="chat-day"><span className="chat-date">{day(item)}</span></li>}
                                 <ChatMessage
                                     item={{ ...item, meeting: meetings[item.id] }}
+                                    timeHidden={continues(item, messages[index + 1])}
                                     isGroup={isGroup}
                                     myId={currentUser.id}
                                     onOpenSchedule={onOpenSchedule}
