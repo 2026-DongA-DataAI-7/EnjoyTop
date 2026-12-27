@@ -1,4 +1,4 @@
-const { createHash } = require('node:crypto')
+const { createHash, randomUUID } = require('node:crypto')
 
 // Read-only. The browser supplies the draft, never the history or speaker identities.
 const historySql = `
@@ -11,6 +11,27 @@ const historySql = `
  WHERE c.COMPANY_ID=? AND c.USER_ID=? AND c.ROOM_ID=? AND c.CHAT_MEMBER_ID=?
    AND c.OUT_TIME IS NULL AND r.ROOM_DTIME IS NULL AND u.IS_APPROVED=1
  ORDER BY m.MESSAGE_ID DESC LIMIT 5`
+
+// 일정 판단도 본인이 볼 수 있는 메시지만 DB에서 읽는다. 브라우저가 보낸 문장은 쓰지 않는다.
+const messageSql = `
+ SELECT m.CONTENT AS body
+ FROM CHAT_MEMBERS c
+ JOIN CHAT_ROOMS r ON r.COMPANY_ID=c.COMPANY_ID AND r.ROOM_ID=c.ROOM_ID
+ JOIN USERS u ON u.COMPANY_ID=c.COMPANY_ID AND u.USER_ID=c.USER_ID
+ JOIN MESSAGES m ON m.COMPANY_ID=c.COMPANY_ID AND m.ROOM_ID=c.ROOM_ID
+   AND m.SENT_AT>=c.IN_TIME AND m.STATUS IN (0,1)
+ WHERE c.COMPANY_ID=? AND c.USER_ID=? AND c.ROOM_ID=? AND c.CHAT_MEMBER_ID=? AND m.MESSAGE_ID=?
+   AND c.OUT_TIME IS NULL AND r.ROOM_DTIME IS NULL AND u.IS_APPROVED=1`
+
+const planLabels = ['요청', '지시', '보고', '안내', '제안', '수락']
+const timeEntities = ['DATE', 'TIME', 'DEADLINE']
+
+// 한 문장 안에 시간과 업무 의도가 함께 있을 때만 일정으로 본다.
+function isSchedule(analysis) {
+  return analysis.some(({ labels = [], entities = [] }) =>
+    !labels.includes('거절') && labels.some(label => planLabels.includes(label)) &&
+    entities.some(entity => timeEntities.includes(entity.label)))
+}
 
 module.exports = function registerAI(app, pool, origin) {
   const url = (process.env.AI_SERVER_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '') + '/recommend'
@@ -73,6 +94,37 @@ module.exports = function registerAI(app, pool, origin) {
     } finally {
       clearTimeout(timer)
       res.off('close', cancel)
+    }
+  })
+
+  const judged = new Map()
+  app.post('/api/ai/schedule', async (req, res) => {
+    res.set('Cache-Control', 'no-store')
+    const fail = (status, message) => res.status(status).json({ message })
+    if (!req.session?.user) return fail(401, '다시 로그인해 주세요.')
+    if (req.headers.origin && req.headers.origin !== origin) return fail(403, '접속 주소를 확인해 주세요.')
+    if (!req.is('application/json')) return fail(415, 'JSON 요청이 필요해요.')
+    const { companyId, userId } = req.session.user
+    const { roomId, membershipId, messageId } = req.body || {}
+    if (![roomId, membershipId, messageId].every(x => Number.isSafeInteger(x) && x > 0)) return fail(422, '메시지를 확인해 주세요.')
+    try {
+      const [[row]] = await pool.query(messageSql, [companyId, userId, roomId, membershipId, messageId])
+      const text = row?.body?.trim()
+      if (!text) return fail(404, '메시지를 찾을 수 없어요.')
+      if ([...text].length > 700) return res.json({ schedule: false })
+      // 같은 문장은 다시 분석하지 않는다.
+      if (!judged.has(text)) {
+        const result = await fetch(url, { method: 'POST', headers, redirect: 'error', signal: AbortSignal.timeout(20000),
+          body: JSON.stringify({ draft_id: randomUUID(), revision: 2, text, history: [], limit: 0, relation: '동료', tone: '해요체' }) })
+        const data = await result.json()
+        if (!result.ok || !Array.isArray(data.analysis)) return fail(503, 'AI 판단을 사용할 수 없어요.')
+        if (judged.size >= 500) judged.delete(judged.keys().next().value)
+        judged.set(text, isSchedule(data.analysis))
+      }
+      return res.json({ schedule: judged.get(text) })
+    } catch (error) {
+      console.warn('WORKFIT AI schedule', error.cause?.code || error.code || error.name)
+      return fail(503, 'AI 연결을 확인해 주세요.')
     }
   })
 }

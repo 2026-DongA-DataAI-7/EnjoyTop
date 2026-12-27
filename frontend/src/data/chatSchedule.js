@@ -15,9 +15,10 @@ const uncertain = /보고\s*싶|다녀왔|지났|없|안\s*(가|와|오|해|잡|
 const dayPattern = /오늘|금일|내일모레|내일|명일|모레|글피|(?:(이번|다음|다다음)\s*주\s*)?([월화수목금토일])요일|(?<!\d)(?:(\d{4})\s*(?:년|[-./])\s*)?(\d{1,2})\s*(?:월|[-./])\s*(\d{1,2})(?!\d)\s*일?|(?<!\d)(?:(이번|다음)\s*달\s*)?(\d{1,2})일(?!\s*(?:후|뒤|전|간))/g
 const clockPattern = /정오|자정|(?<!\d)(오전|오후|아침|저녁|낮|밤|새벽|점심)?\s*(\d{1,2}|열두|열한|열|아홉|여덟|일곱|여섯|다섯|네|세|두|한)(?:\s*:\s*(\d{2})|\s*시(?!간|작|설)(?:\s*(?:(\d{1,2})\s*분|(반)))?)(?!\d)/g
 
-function parseMeeting(source, now) {
+// 단어 규칙에 없는 문장도 AI가 일정으로 판단하면(approved) 날짜를 읽어요.
+function parseMeeting(source, now, approved) {
   const text = source.text.trim()
-  if (!(events.test(text) || request.test(text)) || blocked.test(text) || uncertain.test(text)) return
+  if (!(approved || events.test(text) || request.test(text)) || blocked.test(text) || uncertain.test(text)) return
   if (finished.test(text) && !settled.test(text)) return
   const days = [...text.matchAll(dayPattern)]
   const times = [...text.matchAll(clockPattern)]
@@ -69,7 +70,7 @@ function parseMeeting(source, now) {
 }
 
 // 메시지에서 일정 후보를 찾기만 하고 저장하지 않아요.
-function findMeeting(room, previous, message, now = new Date()) {
+function findMeeting(room, previous, message, now, approved = false) {
   const text = message.text?.trim()
   if (!text || message.status === 2 || blocked.test(text) || uncertain.test(text) || (question.test(text) && !request.test(text))) return
   let source = message
@@ -83,7 +84,7 @@ function findMeeting(room, previous, message, now = new Date()) {
     source = previous
   }
 
-  const item = parseMeeting(source, now)
+  const item = parseMeeting(source, now, approved)
   if (!item) return
   const name = room.name || room.employee?.name || '채팅'
   const chatKey = JSON.stringify([room.employee?.id ?? room.id, item.date, item.time, item.title])
@@ -93,11 +94,23 @@ function findMeeting(room, previous, message, now = new Date()) {
 const findSaved = (entries, item) => entries.find((entry) => entry.chatKey === item.chatKey ||
   (entry.title === item.title && entry.date === item.date && entry.time === item.time && !entry.chatKey))
 
+const answerKey = (message) => message.id + ':' + message.text
+
+// 날짜나 시간은 있지만 단어 규칙으로 찾지 못한 최근 메시지. AI에게는 이것만 물어봐요.
+function findUnclear(room, messages, answers, now = new Date()) {
+  for (let index = messages.length - 1; index >= Math.max(0, messages.length - 30); index--) {
+    const message = messages[index]
+    if (!message.text || answerKey(message) in answers) continue
+    const previous = messages[index - 1]
+    if (!findMeeting(room, previous, message, now) && findMeeting(room, previous, message, now, true)) return message
+  }
+}
+
 // 대화 중 일정 후보가 있는 메시지만 { 메시지 id: 후보 }로 돌려줘요.
-function findMeetings(room, messages, entries, now = new Date()) {
+function findMeetings(room, messages, entries, now = new Date(), answers = {}) {
   const found = {}
   messages.forEach((message, index) => {
-    const item = findMeeting(room, messages[index - 1], message, now)
+    const item = findMeeting(room, messages[index - 1], message, now, answers[answerKey(message)])
     if (item) found[message.id] = { ...item, saved: Boolean(findSaved(entries, item)) }
   })
   return found
@@ -115,4 +128,4 @@ function addMeeting(user, { title, date, time, category, chatKey, memo }) {
   return findSaved(entries, item) ? entries : saveSchedule(user, item)
 }
 
-export { findMeetings, loadEntries, addMeeting }
+export { answerKey, findMeetings, findUnclear, loadEntries, addMeeting }

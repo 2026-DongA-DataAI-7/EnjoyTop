@@ -14,6 +14,7 @@ import ChatMessage from './ChatMessage'
 import { AttachButton, ChatAttachments } from './ChatAttachments'
 import { prepareAttachments } from '../data/attachments'
 import { MESSAGE_LIMIT, messageText } from '../data/messages'
+import { useScheduleAI } from '../api/useScheduleAI'
 import { addMeeting, findMeetings, loadEntries } from '../data/chatSchedule'
 
 // 동시에 다른 참여자가 초대하면 이전 선택과 정원을 초기화한다.
@@ -61,7 +62,8 @@ const Chat = ({
     const [preferences] = useState(() => readPreferences(currentUser))
     const isGroup = room.type === 'group'
     const [entries, setEntries] = useState(() => loadEntries(currentUser))
-    const meetings = findMeetings(room, messages, entries)
+    const scheduleAnswers = useScheduleAI(room, messages)
+    const meetings = findMeetings(room, messages, entries, undefined, scheduleAnswers)
     const saveMeeting = (meeting) => {
         try {
             setEntries(addMeeting(currentUser, meeting))
