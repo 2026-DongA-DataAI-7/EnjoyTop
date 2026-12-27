@@ -132,7 +132,8 @@
   font-size: 13px;
   letter-spacing: 0;
 }
-.board-heading button span { font-size: 19px; line-height: 1; }
+.board-tools .board-primary { flex: none; }
+.board-tools button span { font-size: 19px; line-height: 1; }
 .board-card {
   background: #fff;
   border: 1px solid var(--line);

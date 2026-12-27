@@ -247,12 +247,6 @@ const BoardView = ({ currentUser, organizationCode, section, sectionTitle, initi
             {titles[view]}
             {view === 'list' && <span>{posts.length}개</span>}
           </h1>
-          {view === 'list' && (
-            <button type="button" className="board-primary" disabled={busy}
-              onClick={() => { setSelected(null); moveTo('create') }}>
-              <span aria-hidden="true">＋</span> 글쓰기
-            </button>
-          )}
         </div>
 
         {error && <p role="alert">{error}</p>}
@@ -269,7 +263,10 @@ const BoardView = ({ currentUser, organizationCode, section, sectionTitle, initi
                   placeholder="제목 또는 작성자 검색" value={keyword}
                   onChange={(e) => { setKeyword(e.target.value); setPage(1) }} />
               </div>
-              <button type="button" onClick={reload} disabled={busy}>새로고침</button>
+              <button type="button" className="board-primary" disabled={busy}
+                onClick={() => { setSelected(null); moveTo('create') }}>
+                <span aria-hidden="true">＋</span> 글쓰기
+              </button>
             </div>
 
             {matches.length === 0 ? (
@@ -279,7 +276,7 @@ const BoardView = ({ currentUser, organizationCode, section, sectionTitle, initi
                   <path d="M27 5v10h10M17 23h13M17 30h9" />
                 </svg>
                 {busy ? <p>글을 불러오고 있어요.</p> : error ? (
-                  <p>새로고침을 눌러 다시 시도해 주세요.</p>
+                  <button type="button" onClick={reload}>다시 시도</button>
                 ) : query ? (
                   <>
                     <strong>검색 결과가 없어요.</strong>
