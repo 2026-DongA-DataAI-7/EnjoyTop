@@ -135,7 +135,7 @@ const Comments = ({ post, api, onUpdate, hint }) => {
   )
 }
 
-const Board = ({ currentUser, organizationCode, section = 'board', sectionTitle = '게시판' }) => {
+const BoardView = ({ currentUser, organizationCode, section, sectionTitle, initialPosts }) => {
   const api = useMemo(
     () => createBoardApi(organizationCode, currentUser, section),
     [organizationCode, currentUser, section]
@@ -149,12 +149,12 @@ const Board = ({ currentUser, organizationCode, section = 'board', sectionTitle 
     setPosts((prev) => prev.map((item) => item.id === updated.id ? updated : item))
     setSelected((prev) => prev?.id === updated.id ? updated : prev)
   }
-  const [posts, setPosts] = useState([])
+  const [posts, setPosts] = useState(initialPosts ?? [])
   const [selected, setSelected] = useState(null)
   const [view, setView] = useState('list')
   const [keyword, setKeyword] = useState('')
   const [page, setPage] = useState(1)
-  const [busy, setBusy] = useState(true)
+  const [busy, setBusy] = useState(!initialPosts)
   const [error, setError] = useState('')
   const deleteDialog = useRef(null)
   const heading = useRef(null)
@@ -383,6 +383,34 @@ const Board = ({ currentUser, organizationCode, section = 'board', sectionTitle 
         {isLocalBoard && <p className="board-local">연습용 게시판 · 이 브라우저에만 저장돼요.</p>}
       </div>
     </section>
+  )
+}
+
+// 다음 게시판의 글을 먼저 읽은 뒤 한 번에 바꿔서 화면이 깜빡이지 않게 해요.
+// 응답이 늦거나 실패하면 새 게시판으로 넘어가 불러오는 상태나 오류를 보여줘요.
+const waitLimit = 400
+
+const Board = ({ currentUser, organizationCode, section = 'board', sectionTitle = '게시판' }) => {
+  const [shown, setShown] = useState(null)
+  const ready = shown?.section === section
+
+  useEffect(() => {
+    if (ready) return
+    let active = true
+    const show = (posts) => {
+      if (!active) return
+      active = false
+      setShown({ section, sectionTitle, posts })
+    }
+    const timer = setTimeout(show, waitLimit)
+    createBoardApi(organizationCode, currentUser, section).list().then(show, () => show())
+    return () => { active = false; clearTimeout(timer) }
+  }, [ready, section, sectionTitle, organizationCode, currentUser])
+
+  if (!shown) return <section className="board-page" aria-busy="true" />
+  return (
+    <BoardView key={shown.section} section={shown.section} sectionTitle={shown.sectionTitle}
+      initialPosts={shown.posts} currentUser={currentUser} organizationCode={organizationCode} />
   )
 }
 

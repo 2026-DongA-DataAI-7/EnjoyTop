@@ -358,7 +358,6 @@ function Workspace({ initial, endSession }) {
         <Schedule initialDate={calendarDate} key={loginUser.companyId + '-' + loginUser.id} user={loginUser} />
       ) : activeMenu?.board ? (
         <Board
-          key={page}
           section={page}
           sectionTitle={activeMenu.label}
           currentUser={loginUser}
