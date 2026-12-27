@@ -1,5 +1,6 @@
 import Preferences from './Preferences'
 import { notify } from '../data/feedback'
+import { problemText } from '../api/request'
 import ProfileEditor from './ProfileEditor'
 import { useRef, useState } from 'react'
 import '../styles/Account.css'
@@ -15,12 +16,30 @@ const AccountPanel = ({
   const dialogRef = useRef(null)
   const [nextRelations, setNextRelations] = useState({})
   const [nextTones, setNextTones] = useState({})
+  const [savingRelations, setSavingRelations] = useState(false)
+  const [relationError, setRelationError] = useState('')
   const openRelations = () => {
     setNextRelations(relations)
     setNextTones(tones)
+    setRelationError('')
     dialogRef.current.showModal()
   }
   const closeRelations = () => dialogRef.current.close()
+  const submitRelations = async (event) => {
+    event.preventDefault()
+    if (savingRelations) return
+    setSavingRelations(true)
+    setRelationError('')
+    try {
+      await onSaveRelations(nextRelations, nextTones)
+      notify('관계 설정을 저장했어요.')
+      dialogRef.current?.close()
+    } catch (error) {
+      setRelationError(problemText(error))
+    } finally {
+      setSavingRelations(false)
+    }
+  }
 
   const pending = requests.filter((item) => item.status === '대기')
 
@@ -81,12 +100,7 @@ const AccountPanel = ({
           </dialog>
 
           <dialog ref={dialogRef} className="relation-modal" aria-labelledby="relation-heading">
-            <form onSubmit={(event) => {
-              event.preventDefault()
-              onSaveRelations(nextRelations, nextTones)
-              notify('관계 설정을 저장했어요.')
-              dialogRef.current.close()
-            }}>
+            <form onSubmit={submitRelations}>
               <header>
                 <div>
                   <h2 id="relation-heading">관계 설정</h2>
@@ -119,9 +133,13 @@ const AccountPanel = ({
                 ))}
               </div>
               <footer>
-                <small>새로고침하면 설정이 초기화됩니다.</small>
+                {relationError
+                  ? <small role="alert">{relationError}</small>
+                  : <small>말투 강도는 이 브라우저에만 저장돼요.</small>}
                 <button type="button" className="account-back" onClick={closeRelations}>취소</button>
-                <button type="submit" className="account-primary">저장</button>
+                <button type="submit" className="account-primary" disabled={savingRelations}>
+                  {savingRelations ? '저장 중…' : '저장'}
+                </button>
               </footer>
             </form>
           </dialog>

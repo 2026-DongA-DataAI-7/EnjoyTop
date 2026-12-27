@@ -1,19 +1,11 @@
 const { createHash } = require('node:crypto')
+const { check, createHandler } = require('../apiHandler')
 
 // BOARDS.BOARD_TYPE 값. 1은 상단 고정이 가능한 공지용으로 비워 둔다.
 const sectionTypes = { board: 0, celebrations: 2, condolences: 3 }
 // DB가 아직 2와 3을 허용하지 않아 글쓰기를 막아 둔다. DB를 바꾸면 여기에 추가한다.
 const writableTypes = [0]
 
-class BoardError extends Error {
-  constructor(status, message) {
-    super(message)
-    this.status = status
-  }
-}
-function check(ok, status, message) {
-  if (!ok) throw new BoardError(status, message)
-}
 const missing = '이미 삭제된 글이에요. 목록을 다시 열어 주세요.'
 
 function readText(value, limit, label) {
@@ -135,37 +127,12 @@ async function changeComment(db, scope, { params, body, method }) {
 }
 
 module.exports = function registerBoards(app, pool, origin) {
-  const handle = (operation) => async (req, res) => {
-    res.set('Cache-Control', 'private, no-store')
-    let db
-    try {
-      const user = req.session?.user
-      check(user, 401, '다시 로그인해 주세요.')
-      // 다른 사이트가 로그인 쿠키를 이용해 글을 쓰지 못하게 막는다.
-      check(!req.headers.origin || req.headers.origin === origin, 403, '접속 주소를 확인해 주세요.')
-      check(req.method === 'GET' || req.headers['x-workfit-board'] === '1', 403, '잘못된 요청이에요.')
-      check(Object.hasOwn(sectionTypes, req.params.section), 404, '없는 게시판이에요.')
-      req.body ??= {}
-      const scope = { companyId: user.companyId, userId: user.userId, type: sectionTypes[req.params.section] }
-
-      db = await pool.getConnection()
-      await db.beginTransaction()
-      const [[member]] = await db.query(
-        'SELECT 1 FROM USERS WHERE COMPANY_ID=? AND USER_ID=? AND IS_APPROVED=1', [scope.companyId, scope.userId])
-      check(member, 403, '승인된 계정으로 로그인해 주세요.')
-      const result = await operation(db, scope, req)
-      await db.commit()
-      if (result === undefined) res.sendStatus(204)
-      else res.json(result)
-    } catch (error) {
-      await db?.rollback().catch(() => {})
-      if (!(error instanceof BoardError)) console.error('게시판 오류', error)
-      res.status(error instanceof BoardError ? error.status : 500)
-        .json({ message: error instanceof BoardError ? error.message : '게시판을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.' })
-    } finally {
-      db?.release()
-    }
-  }
+  const createRoute = createHandler(pool, origin)
+  const handle = (operation) => createRoute((db, scope, req) => {
+    const { section } = req.params
+    check(Object.hasOwn(sectionTypes, section), 404, '없는 게시판이에요.')
+    return operation(db, { ...scope, type: sectionTypes[section] }, req)
+  })
 
   const base = '/api/boards/:section'
   app.get(base, handle(list))

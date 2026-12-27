@@ -1,6 +1,7 @@
 import { notify, confirmAction } from '../data/feedback'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createBoardApi } from '../api/boardApi'
+import { problemText } from '../api/request'
 import '../styles/Board.css'
 
 const pageSize = 8
@@ -10,13 +11,6 @@ const dateFormat = new Intl.DateTimeFormat('ko-KR', {
   year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Seoul',
 })
 const dateText = (date) => dateFormat.format(new Date(date))
-
-const problemText = (error) => {
-  if (error instanceof TypeError || error instanceof DOMException) {
-    return '게시판 서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.'
-  }
-  return error.message || '요청을 처리하지 못했어요.'
-}
 
 // 글쓰기와 수정에서 같은 입력 폼을 사용해요.
 const PostForm = ({ post, busy, onSave, onCancel }) => {

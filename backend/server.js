@@ -80,6 +80,7 @@ app.use(sessionMiddleware);
 app.use('/auth', authRouter);
 require('./routes/ai')(app, pool, origin);
 require('./routes/boards')(app, pool, origin);
+require('./routes/relations')(app, pool, origin);
 attachChat(server, app, sessionMiddleware, pool, origin);
 
 server.listen(port, lan ? lanIp : shared ? '127.0.0.1' : undefined, () => {
