@@ -186,3 +186,52 @@
 #root .schedule .sc-grid > button.sc-day {
   background: #fff;
 }
+
+/* "n년 n월"을 누르면 열리는 연도·월 선택 창 */
+.month-picker { position: relative; }
+#root .month-picker button { margin: 0; }
+/* 연도와 월의 칸 폭을 고정해서 달이 바뀌어도 글자와 화살표가 움직이지 않아요. */
+#root .month-picker-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 164px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  gap: 6px;
+  padding: 4px 10px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  font-weight: inherit;
+}
+.month-picker-toggle span { flex: none; width: 62px; text-align: right; }
+.month-picker-toggle span + span { width: 44px; }
+#root .month-picker-toggle:is(:hover, [aria-expanded="true"]) { background: var(--wf-soft); }
+.month-picker-panel {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 248px;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #dcd9ec;
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 12px 32px #2f2a5526;
+}
+.month-picker-year { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+#root .month-picker-year button { padding: 0 11px; font-size: 22px; }
+#root .month-picker-year label { display: flex; align-items: center; gap: 6px; font-size: 15px; }
+#root .month-picker-year input { width: 68px; padding: 6px; text-align: center; font-weight: 700; }
+#root .month-picker-year input[aria-invalid="true"] { border-color: #b12931; }
+.month-picker-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+#root .month-picker-grid button { padding: 8px 0; border-color: transparent; background: transparent; box-shadow: none; }
+#root .month-picker-grid button:hover:enabled { background: var(--wf-soft); }
+#root .month-picker-grid button[aria-current] { border-color: #6a69c7; }
+#root .month-picker-grid button[aria-pressed="true"] { background: #6a69c7; color: white; font-weight: 700; }
+.month-picker button:disabled { opacity: .4; cursor: default; }
+@media (prefers-reduced-motion: no-preference) {
+  .month-picker-panel { transform-origin: top left; animation: menu-open 160ms ease-out; }
+}

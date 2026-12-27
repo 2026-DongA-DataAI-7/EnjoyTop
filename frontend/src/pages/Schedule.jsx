@@ -2,6 +2,7 @@ import { holidays } from '../data/holidays'
 import { notify, confirmAction } from '../data/feedback'
 import { useEffect, useRef, useState } from 'react'
 import { readSchedule, saveSchedule, scheduleKey } from '../api/scheduleApi'
+import MonthPicker from './MonthPicker'
 import '../styles/Schedule.css'
 
 const dateKey = (date) => [
@@ -48,9 +49,10 @@ const Schedule = ({ user, initialDate }) => {
     byDay.get(item.date).push(item)
   }
   const agenda = byDay.get(selected) ?? []
-  const move = (step) => {
-    const last = new Date(year, month + step, 0).getDate()
-    setSelected(dateKey(new Date(year, month - 1 + step, Math.min(day, last))))
+  // 옮겨 간 달에 같은 날짜가 없으면 그 달의 마지막 날을 골라요.
+  const goTo = (nextYear, nextMonth) => {
+    const last = new Date(nextYear, nextMonth, 0).getDate()
+    setSelected(dateKey(new Date(nextYear, nextMonth - 1, Math.min(day, last))))
   }
   const open = (item) => {
     setWarning('')
@@ -81,9 +83,9 @@ const Schedule = ({ user, initialDate }) => {
         <div className="sc-layout">
           <section className="sc-card">
             <div className="sc-bar sc-month">
-              <button aria-label="이전 달" disabled={year === 1000 && month === 1} onClick={() => move(-1)}>‹</button>
-              <h2 aria-live="polite">{year}년 {month}월</h2>
-              <button aria-label="다음 달" disabled={year === 9999 && month === 12} onClick={() => move(1)}>›</button>
+              <button aria-label="이전 달" disabled={year === 1000 && month === 1} onClick={() => goTo(year, month - 1)}>‹</button>
+              <MonthPicker year={year} month={month} onPick={goTo} />
+              <button aria-label="다음 달" disabled={year === 9999 && month === 12} onClick={() => goTo(year, month + 1)}>›</button>
               <button onClick={() => setSelected(today)}>오늘</button>
             </div>
             <div className="sc-grid">
