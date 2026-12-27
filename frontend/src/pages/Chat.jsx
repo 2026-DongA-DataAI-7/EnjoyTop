@@ -14,6 +14,7 @@ import ChatMessage from './ChatMessage'
 import { AttachButton, ChatAttachments } from './ChatAttachments'
 import { prepareAttachments } from '../data/attachments'
 import { MESSAGE_LIMIT, messageText } from '../data/messages'
+import { addMeeting, findMeetings, loadEntries } from '../data/chatSchedule'
 
 // 동시에 다른 참여자가 초대하면 이전 선택과 정원을 초기화한다.
 const memberKey = room => [room.maxMembers, ...room.memberIds].join('-')
@@ -23,7 +24,6 @@ const Chat = ({
     employees,
     hasOlder,
     loadOlder,
-    meetings,
     room,
     currentUser,
     onMemberAction,
@@ -60,6 +60,16 @@ const Chat = ({
 
     const [preferences] = useState(() => readPreferences(currentUser))
     const isGroup = room.type === 'group'
+    const [entries, setEntries] = useState(() => loadEntries(currentUser))
+    const meetings = findMeetings(room, messages, entries)
+    const saveMeeting = (meeting) => {
+        try {
+            setEntries(addMeeting(currentUser, meeting))
+            notify('내 일정에 추가했어요.')
+        } catch {
+            notify('일정을 저장하지 못했어요. 일정 관리에서 확인해 주세요.')
+        }
+    }
     const { relationsByEmployee } = useContext(RelationContext)
     const selectedRelation = employee ? relationsByEmployee[employee.id] : null
     const relation = selectedRelation === '상사' ? '직속 상사' : selectedRelation
@@ -380,6 +390,7 @@ const Chat = ({
                                     isGroup={isGroup}
                                     myId={currentUser.id}
                                     onOpenSchedule={onOpenSchedule}
+                                    onAddMeeting={saveMeeting}
                                     onChange={onChangeMessage}
                                 />
                             </Fragment>

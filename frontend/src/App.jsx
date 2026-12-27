@@ -16,7 +16,6 @@ import EmployeeList from './pages/EmployeeList'
 import { RelationContext } from './context/relations'
 import AccountPanel from './pages/AccountPanel'
 import Board from './pages/Board'
-import { registerMeeting } from './data/chatSchedule'
 import Schedule from './pages/Schedule'
 import './styles/ChatLayout.css'
 import './styles/Workspace.css'
@@ -93,7 +92,6 @@ function Workspace({ initial, endSession }) {
   }, [accountInfo, readThrough])
   const [searchTarget, setSearchTarget] = useState(null)
   const [roomId, setRoomId] = useState(null)
-  const [meetings, setMeetings] = useState({})
 
   const selectedRoom = rooms.find((room) => room.id === roomId)
   const selectedEmployee = selectedRoom?.employee ?? null
@@ -176,14 +174,6 @@ function Workspace({ initial, endSession }) {
     }
     const result = await chat.request('chat:message', { roomId, action: 'send', text, files })
     if (!result) return false
-    const message = { ...result.message, sender: 'me' }
-    let meeting
-    try {
-      meeting = registerMeeting(loginUser, selectedRoom, messagesByRoom[roomId]?.at(-1), message)
-    } catch {
-      meeting = { error: true }
-    }
-    if (meeting) setMeetings(prev => ({ ...prev, [message.id]: meeting }))
     setDraftsByRoom(prev => prev[roomId]?.trim() === text ? withoutRoom(prev, roomId) : prev)
     setFilesByRoom(prev => ({ ...prev, [roomId]: (prev[roomId] ?? []).filter(f => !attachments.includes(f)) }))
     return true
@@ -465,7 +455,6 @@ function Workspace({ initial, endSession }) {
                   employees={employees}
                   hasOlder={chat.more.includes(roomId)}
                   loadOlder={() => chat.loadOlder(selectedRoom)}
-                  meetings={meetings}
                   setReadThrough={setReadThrough}
                   searchTarget={searchTarget?.id === roomId ? searchTarget : null}
                   clearSearchTarget={setSearchTarget}

@@ -149,3 +149,26 @@
   cursor: pointer;
 }
 .chat-message .chat-calendar-link:hover { background: #e1ecff; }
+
+.chat-calendar-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 6px 6px 6px 12px;
+  margin-top: 4px;
+  color: #45416a;
+  background: white;
+  border: 1px solid #dfe3f4;
+  border-radius: 12px;
+  font-size: 13px;
+}
+.chat-calendar-ask button {
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 9px;
+  font: 600 13px/1.5 var(--sans, sans-serif);
+  cursor: pointer;
+}

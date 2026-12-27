@@ -115,7 +115,7 @@ const MessageActions = ({ item, onChange }) => {
   )
 }
 
-const ChatMessage = ({ item, isGroup, myId, onChange, onOpenSchedule }) => {
+const ChatMessage = ({ item, isGroup, myId, onChange, onOpenSchedule, onAddMeeting }) => {
   const text = messageText(item)
   return (
     <li data-message-id={item.id} className={`chat-message ${item.sender}`}>
@@ -128,13 +128,16 @@ const ChatMessage = ({ item, isGroup, myId, onChange, onOpenSchedule }) => {
         </div>
       </div>
       {item.status !== 2 && item.meeting && (
-        item.meeting.error ? (
-          <small role="alert">일정을 저장하지 못했어요. 일정 관리에서 확인해 주세요.</small>
+        !item.meeting.saved ? (
+          <div className="chat-calendar-ask">
+            <span>일정에 추가할까요? <b>{item.meeting.date} {item.meeting.time}</b></span>
+            <button type="button" aria-label={item.meeting.title + ' 일정에 추가'}
+              onClick={() => onAddMeeting(item.meeting)}>추가</button>
+          </div>
         ) : (
           <button type="button" className="chat-calendar-link"
             onClick={() => onOpenSchedule(item.meeting.date)}>
-            {item.meeting.duplicate ? '이미 등록된 일정' : '내 일정에 등록됨'}
-            {' · '}{item.meeting.date} {item.meeting.time} ›
+            내 일정에 등록됨{' · '}{item.meeting.date} {item.meeting.time} ›
           </button>
         )
       )}
