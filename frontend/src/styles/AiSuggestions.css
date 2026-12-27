@@ -1,0 +1,17 @@
+.chat-window > .wf-ai {
+    flex: none; min-width: 0; max-height: min(26dvh, 220px); overflow: auto;
+    padding: 9px 14px; background: #f4f5ff; color: #283451;
+    border-top: 1px solid #dce1f6; font-size: 13px;
+}
+.wf-ai .wf-ai-head { display: flex; gap: 10px; align-items: center; color: #525d78; }
+.wf-ai strong { color: #4438a3; }
+.wf-ai p { margin: 5px 0 0; }
+.wf-ai button { font: inherit; cursor: pointer; color: #4337a1; border: none; background: transparent; }
+.wf-ai .wf-ai-pick {
+    display: flex; gap: 10px; align-items: center; justify-content: space-between;
+    width: 100%; margin-top: 6px; padding: 9px 12px; border: 1px solid #dfe3f4;
+    border-radius: 12px; text-align: left; line-height: 1.5; background: white;
+}
+.wf-ai-pick span { overflow-wrap: anywhere; color: #1f2946; }
+.wf-ai-pick b { flex-shrink: 0; font-size: 12px; }
+.wf-ai .wf-ai-pick:hover, .wf-ai button:focus-visible { border-color: #8072d7; background: #eeebff; }

@@ -1,3 +1,4 @@
+import AiSuggestions from './AiSuggestions'
 import { readPreferences } from '../data/preferences'
 import { notify, confirmAction } from '../data/feedback'
 import { Fragment, useEffect, useRef, useContext, useState } from 'react'
@@ -47,6 +48,7 @@ const Chat = ({
     onFilesChange,
     onDraftChange: setInputText
 }) => {
+    const [applied, setApplied] = useState(null)
     const [sending, setSending] = useState(false)
     const [editingNotice, setEditingNotice] = useState(false)
     const [noticeDraft, setNoticeDraft] = useState('')
@@ -60,19 +62,6 @@ const Chat = ({
     const selectedRelation = employee ? relationsByEmployee[employee.id] : null
     const relation = selectedRelation === '상사' ? '직속 상사' : selectedRelation
 
-    const previewByRelation = {
-        '직속 상사': '네, 오늘 오후 4시까지 자료를 공유드리겠습니다.',
-        '거래처': '요청하신 자료를 오늘 오후 4시까지 전달드리겠습니다.',
-        '동료': '네, 오늘 오후 4시까지 자료 공유할게요.',
-        '후배': '오늘 오후 4시까지 자료 보내드릴게요.'
-    }
-    const previewByLevel = {
-        '격식 강조': '요청하신 자료를 오늘 오후 4시까지 공유드리겠습니다.',
-        '균형': previewByRelation[relation],
-        '부드럽게': '네, 오늘 오후 4시까지 자료 보내드릴게요.'
-    }
-
-    const previewText = previewByLevel[toneLevel]
     const lastMessage = messages[messages.length - 1]
     let suggestedReply = ''
 
@@ -94,11 +83,13 @@ const Chat = ({
         }
     }
 
-    // 상대 메시지에 맞는 추천을 우선하고 예시는 같은 자리에만 표시해요.
     const hasTone = toneEnabled && relation != null
     const reply = preferences.replies ? suggestedReply : ''
-    const panelText = reply || (hasTone ? previewText : '')
-
+    const panelText = !inputText.trim() && !room.closed ? reply : ''
+    const aiEnabled = preferences.replies && toneEnabled && !room.closed && !sending
+    const contextKey = JSON.stringify(messages.slice(-5).map(m => [m.id, m.status, m.editedAt, m.text]))
+    const aiRelation = isGroup ? '동료' : (selectedRelation === '직속 상사' ? '상사' : selectedRelation || '동료')
+    const alreadyApplied = applied && applied.text === inputText && applied.level === toneLevel && applied.relation === aiRelation
     const chatListRef = useRef(null)
     const inputRef = useRef(null)
     const followLatestRef = useRef(true)
@@ -390,10 +381,10 @@ const Chat = ({
                 </ul>
 
                 {panelText && (
-                    <section className="tone-preview" aria-label={reply ? '추천 답장' : '말투 미리보기'}>
+                    <section className="tone-preview" aria-label="추천 답장">
                         <strong>
                             {hasTone && <>{relation} · {toneLevel} · </>}
-                            {reply ? (hasTone ? '추천 답장' : '추천 답장 · 테스트') : '말투 예시'}
+                            추천 답장
                         </strong>
                         <p>{panelText}</p>
                         <button
@@ -421,6 +412,20 @@ const Chat = ({
                     inputRef.current?.focus({ preventScroll: true })
                 }}
             />}
+            {aiEnabled && text && !alreadyApplied && (
+                <AiSuggestions
+                    room={room}
+                    text={inputText}
+                    relation={aiRelation}
+                    level={toneLevel}
+                    contextKey={contextKey}
+                    onPick={value => {
+                        setApplied({ text: value, level: toneLevel, relation: aiRelation })
+                        setInputText(value)
+                        inputRef.current?.focus({ preventScroll: true })
+                    }}
+                />
+            )}
             <form className="chat-compose" onSubmit={handleSend}>
                 {!room.closed && <AttachButton onPick={pickFiles} />}
                 <label htmlFor="chatInput">메시지</label>
@@ -431,7 +436,7 @@ const Chat = ({
                     maxLength={MESSAGE_LIMIT}
                     type="text"
                     value={inputText}
-                    onChange={(e) => setInputText(e.target.value)}
+                    onChange={(e) => { setApplied(null); setInputText(e.target.value) }}
                     onKeyDown={(e) => {
                         if (e.key === 'Enter' && (!preferences.enter || e.nativeEvent.isComposing)) {
                             e.preventDefault()
