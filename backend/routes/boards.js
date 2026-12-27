@@ -2,6 +2,8 @@ const { createHash } = require('node:crypto')
 
 // BOARDS.BOARD_TYPE 값. 1은 상단 고정이 가능한 공지용으로 비워 둔다.
 const sectionTypes = { board: 0, celebrations: 2, condolences: 3 }
+// DB가 아직 2와 3을 허용하지 않아 글쓰기를 막아 둔다. DB를 바꾸면 여기에 추가한다.
+const writableTypes = [0]
 
 class BoardError extends Error {
   constructor(status, message) {
@@ -82,6 +84,7 @@ const list = (db, scope) => readPosts(db, scope)
 const read = (db, scope, req) => readPost(db, scope, readId(req.params.id))
 
 async function create(db, scope, { body }) {
+  check(writableTypes.includes(scope.type), 503, '아직 준비 중인 게시판이에요.')
   const values = [readText(body.title, 120, '제목은'), readText(body.content, 5000, '내용은')]
   const [result] = await db.query(
     'INSERT INTO BOARDS (COMPANY_ID, USER_ID, BOARD_TYPE, TITLE, CONTENT) VALUES (?,?,?,?,?)',

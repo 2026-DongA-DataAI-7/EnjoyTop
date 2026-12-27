@@ -4,6 +4,8 @@ import { createBoardApi } from '../api/boardApi'
 import '../styles/Board.css'
 
 const pageSize = 8
+// 경조사 게시판은 DB에서 종류를 구분할 수 있게 되면 여기에 추가해요.
+const openSections = ['board']
 const dateFormat = new Intl.DateTimeFormat('ko-KR', {
   year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Seoul',
 })
@@ -139,6 +141,7 @@ const BoardView = ({ section, sectionTitle, initialPosts }) => {
     celebrations: '축하의 마음을 댓글로 남겨 주세요.',
     condolences: '위로의 마음을 댓글로 남겨 주세요.',
   }[section]
+  const canWrite = openSections.includes(section)
   const [expanded, setExpanded] = useState(null)
   const updatePost = (updated) => {
     setPosts((prev) => prev.map((item) => item.id === updated.id ? updated : item))
@@ -258,7 +261,7 @@ const BoardView = ({ section, sectionTitle, initialPosts }) => {
                   placeholder="제목 또는 작성자 검색" value={keyword}
                   onChange={(e) => { setKeyword(e.target.value); setPage(1) }} />
               </div>
-              <button type="button" className="board-primary" disabled={busy}
+              <button type="button" className="board-primary" disabled={busy || !canWrite}
                 onClick={() => { setSelected(null); moveTo('create') }}>
                 <span aria-hidden="true">＋</span> 글쓰기
               </button>
@@ -276,6 +279,11 @@ const BoardView = ({ section, sectionTitle, initialPosts }) => {
                   <>
                     <strong>검색 결과가 없어요.</strong>
                     <button type="button" onClick={() => setKeyword('')}>전체 글 보기</button>
+                  </>
+                ) : !canWrite ? (
+                  <>
+                    <strong>준비 중인 게시판이에요.</strong>
+                    <p>아직 글을 쓸 수 없어요. 조금만 기다려 주세요.</p>
                   </>
                 ) : (
                   <>
