@@ -343,9 +343,11 @@ function Workspace({ initial, endSession }) {
           aria-pressed={['more', 'admin'].includes(page)}
           onClick={() => setPage('more')}
         >
-          <span className="account-avatar">{loginUser.photo ? <img src={loginUser.photo} alt="" /> : (loginUser.displayName || loginUser.name).slice(0, 1)}</span>
-          <span>
+          <span className="sidebar-account-name">
+            <span className="account-avatar">{loginUser.photo ? <img src={loginUser.photo} alt="" /> : (loginUser.displayName || loginUser.name).slice(0, 1)}</span>
             <strong>{loginUser.displayName || loginUser.name}</strong>
+          </span>
+          <span className="sidebar-account-info">
             <small>{loginUser.department} · {loginUser.position}</small>
             <small className="account-online">● {chat.status}{loginUser.statusText && ' · ' + loginUser.statusText}</small>
           </span>

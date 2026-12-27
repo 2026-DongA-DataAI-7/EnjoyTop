@@ -60,20 +60,6 @@ body:has(.workfit-shell[data-page="chat"]),
   color: white;
 }
 
-[data-page="chat"] .sidebar-account {
-  gap: 8px;
-  padding: 12px 10px;
-  line-height: 1.5;
-  word-break: keep-all;
-}
-
-[data-page="chat"] .sidebar-account strong {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  font-size: 15px;
-}
-
 /* 가운데 목록은 각 대화의 미리보기는 한 줄만 표시 */
 [data-page="chat"] .workfit-list {
   overflow: hidden auto;
@@ -267,7 +253,6 @@ body:has(.workfit-shell[data-page="chat"]),
   }
 
   [data-page="chat"] .workfit-nav .sidebar-account { margin: 0 0 0 auto; padding: 0; }
-  [data-page="chat"] .account-avatar { width: 36px; height: 36px; font-size: 16px; }
   [data-page="chat"] .sidebar-account > span:last-child { display: none; }
   [data-page="chat"] .room-row { margin-inline: 6px; width: calc(100% - 12px); padding: 12px 8px; }
 }

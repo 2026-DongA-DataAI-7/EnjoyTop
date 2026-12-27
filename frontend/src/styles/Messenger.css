@@ -40,7 +40,7 @@ body,
   border-right: 1px solid #E3E6EC;
 }
 
-.workfit-nav strong {
+.workfit-nav > strong {
   display: block;
   padding: 0 10px 18px;
   margin-bottom: 10px;

@@ -1,9 +1,12 @@
 .workfit-nav .sidebar-account {
   margin-top: auto;
   display: flex;
-  align-items: center;
+  flex: none;
+  flex-direction: column;
+  align-items: stretch;
   gap: 10px;
   padding: 12px;
+  line-height: 1.5;
   border-radius: 12px;
   background: #edf2fa;
 }
@@ -11,6 +14,32 @@
 .sidebar-account strong,
 .sidebar-account small {
   display: block;
+}
+
+/* 모든 메뉴에서 같은 모양: 사진과 이름, 가로줄, 부서·직급과 접속 상태 */
+.sidebar-account-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sidebar-account-name strong {
+  min-width: 0;
+  font-size: 15px;
+}
+
+.sidebar-account-info {
+  min-width: 0;
+  padding-top: 10px;
+  border-top: 1px solid #d9d6eb;
+  font-size: 14px;
+}
+
+/* 메뉴가 위로 올라가는 좁은 화면에서는 사진만 표시 */
+@media (max-width: 960px) {
+  .workspace .sidebar-account-info,
+  .workspace .sidebar-account-name strong { display: none; }
 }
 
 .account-online {
@@ -151,7 +180,7 @@
   .account-area { grid-column: 1; }
   .policy-fields { grid-template-columns: 1fr; }
   .workfit-nav .sidebar-account { margin: 0 0 0 auto; }
-  .sidebar-account small { display: none; }
+  .sidebar-account-info { display: none; }
 }
 
 .relation-modal {
