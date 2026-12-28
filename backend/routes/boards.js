@@ -1,10 +1,9 @@
 const { createHash } = require('node:crypto')
 const { check, createHandler } = require('../apiHandler')
 
-// BOARDS.BOARD_TYPE 값. 1은 상단 고정이 가능한 공지용으로 비워 둔다.
+// BOARDS.BOARD_TYPE 값. 0 일반, 1 공지(상단 고정 가능, 아직 화면 없음), 2 경사, 3 조사
+// STATUS 값은 글과 댓글 모두 0 정상, 1 수정, 2 삭제
 const sectionTypes = { board: 0, celebrations: 2, condolences: 3 }
-// DB가 아직 2와 3을 허용하지 않아 글쓰기를 막아 둔다. DB를 바꾸면 여기에 추가한다.
-const writableTypes = [0]
 
 const missing = '이미 삭제된 글이에요. 목록을 다시 열어 주세요.'
 
@@ -76,7 +75,6 @@ const list = (db, scope) => readPosts(db, scope)
 const read = (db, scope, req) => readPost(db, scope, readId(req.params.id))
 
 async function create(db, scope, { body }) {
-  check(writableTypes.includes(scope.type), 503, '아직 준비 중인 게시판이에요.')
   const values = [readText(body.title, 120, '제목은'), readText(body.content, 5000, '내용은')]
   const [result] = await db.query(
     'INSERT INTO BOARDS (COMPANY_ID, USER_ID, BOARD_TYPE, TITLE, CONTENT) VALUES (?,?,?,?,?)',
