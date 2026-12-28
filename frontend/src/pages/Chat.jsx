@@ -1,3 +1,4 @@
+import { useSchedules } from '../api/scheduleApi'
 import AiSuggestions from './AiSuggestions'
 import ScheduleDialog from './ScheduleDialog'
 import { readPreferences } from '../data/preferences'
@@ -16,7 +17,7 @@ import { AttachButton, ChatAttachments } from './ChatAttachments'
 import { prepareAttachments } from '../data/attachments'
 import { MESSAGE_LIMIT, messageText } from '../data/messages'
 import { useScheduleAI } from '../api/useScheduleAI'
-import { addMeeting, findMeetings, loadEntries, loadSkips, meetingDraft, skipKey, skipMeeting } from '../data/chatSchedule'
+import { addMeeting, findMeetings, loadSkips, meetingDraft, skipKey, skipMeeting } from '../data/chatSchedule'
 
 // 동시에 다른 참여자가 초대하면 이전 선택과 정원을 초기화한다.
 const memberKey = room => [room.maxMembers, ...room.memberIds].join('-')
@@ -90,14 +91,25 @@ const Chat = ({
 
     const [preferences] = useState(() => readPreferences(currentUser))
     const isGroup = room.type === 'group'
-    const [entries, setEntries] = useState(() => loadEntries(currentUser))
+    const { items: entries, setItems: setEntries } = useSchedules()
     const [skips, setSkips] = useState(() => loadSkips(currentUser))
     const scheduleAnswers = useScheduleAI(room, preferences.schedule ? messages : [])
     const meetings = findMeetings(room, messages, entries, undefined, scheduleAnswers)
     const [newMeeting, setNewMeeting] = useState(null)
-    const saveMeeting = (meeting) => {
-        setEntries(addMeeting(currentUser, meeting))
-        notify('내 일정에 추가했어요.')
+    const openRoomMeeting = () => {
+        setInviteOpen(false)
+        setEditingNotice(false)
+        const members = new Set(room.memberIds)
+        members.delete(currentUser.id)
+        const guests = employees.filter(person => members.has(person.id))
+        const groupRoomId = isGroup && guests.length === members.size ? room.id : null
+        setNewMeeting({ draft: meetingDraft(room, {}), guests, groupRoomId })
+    }
+    const saveMeeting = async (meeting) => {
+        setEntries(await addMeeting(entries, meeting))
+        notify(meeting.groupRoomId ? '내 일정에 추가하고 단체방에 초대를 보냈어요.' : meeting.targetIds.length
+            ? `내 일정에 추가하고 ${meeting.targetIds.length}명에게 초대를 보냈어요.`
+            : '내 일정에 추가했어요.')
     }
     const openNotice = () => {
         setInviteOpen(false)
@@ -321,6 +333,9 @@ const Chat = ({
                             </button>
                         )}
                         {!isGroup && noticeButton}
+                        {!room.closed && (
+                            <button type="button" onClick={openRoomMeeting}>일정 추가</button>
+                        )}
                         {(!isGroup || canLeaveRoom(room, currentUser.id)) && (
                             <LeaveRoom room={room} onLeave={() => onMemberAction(currentUser.id, 'leave')} />
                         )}
@@ -329,7 +344,9 @@ const Chat = ({
             </header>
 
             {newMeeting && (
-                <ScheduleDialog initial={newMeeting} onSave={saveMeeting} onClose={() => setNewMeeting(null)} />
+                <ScheduleDialog employees={employees} initial={newMeeting.draft} initialGuests={newMeeting.guests}
+                    groupRoomId={newMeeting.groupRoomId}
+                    onSave={saveMeeting} onClose={() => setNewMeeting(null)} />
             )}
 
             {canInvite && inviteOpen && (
@@ -436,7 +453,7 @@ const Chat = ({
                                     isGroup={isGroup}
                                     myId={currentUser.id}
                                     onOpenSchedule={onOpenSchedule}
-                                    onAddMeeting={() => setNewMeeting(meetings[item.id] ?? meetingDraft(room, item))}
+                                    onAddMeeting={() => setNewMeeting({ draft: meetings[item.id] ?? meetingDraft(room, item) })}
                                     meetingHidden={!preferences.schedule || (Boolean(meetings[item.id]) && skips.includes(skipKey(item.id, meetings[item.id])))}
                                     onSkipMeeting={() => setSkips(skipMeeting(currentUser, skipKey(item.id, meetings[item.id])))}
                                     onChange={onChangeMessage}

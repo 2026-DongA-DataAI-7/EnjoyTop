@@ -1,3 +1,5 @@
+import { respondToInvite } from '../api/scheduleApi'
+import { problemText } from '../api/request'
 import { useEffect, useId, useRef, useState } from 'react'
 import { MESSAGE_LIMIT, canEditText, canChangeMessage, messageText } from '../data/messages'
 import { ChatAttachments } from './ChatAttachments'
@@ -122,10 +124,49 @@ const MessageActions = ({ item, canChange, onChange, onAddMeeting }) => {
   )
 }
 
+function Invitation({ item, myId, onOpenSchedule }) {
+  const { targetId, response, date, hours, location, cancelled, version, counts } = item.invite
+  const [answer, setAnswer] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const status = response === 'pending' ? answer || response : response
+  async function respond(value) {
+    setBusy(true)
+    setError('')
+    try {
+      await respondToInvite(item.id, version, value)
+      setAnswer(value)
+    } catch (err) {
+      setError(problemText(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <div className="sc-invite">
+      {date && <div>{date} · {hours}</div>}
+      {location && <div>장소 · {location}</div>}
+      {cancelled ? '취소된 일정' : counts ? <>
+        <div>수락 {counts.accepted} · 대기 {counts.pending} · 거절 {counts.declined}</div>
+        <button type="button" onClick={() => onOpenSchedule(date)}>내 일정 보기 ›</button>
+      </> : status === 'accepted' ?
+        <button onClick={() => onOpenSchedule(date)}>수락됨 · 일정 보기 ›</button> :
+        status === 'declined' ? '거절됨' : targetId !== myId ? <>
+          <div>응답 대기 중</div>
+          <button type="button" onClick={() => onOpenSchedule(date)}>내 일정 보기 ›</button>
+        </> : <>
+          <button disabled={busy} onClick={() => respond('accepted')}>수락</button>
+          <button disabled={busy} onClick={() => respond('declined')}>거절</button>
+        </>}
+      {error && <div role="alert">{error}</div>}
+    </div>
+  )
+}
+
 const ChatMessage = ({ item, isGroup, myId, onChange, onOpenSchedule, onAddMeeting, meetingHidden, onSkipMeeting, timeHidden }) => {
   const text = messageText(item)
   const canChange = canChangeMessage(item, myId)
-  const showActions = item.status !== 2 && (canChange || !item.meeting?.saved)
+  const showActions = !item.invite && item.status !== 2 && (canChange || !item.meeting?.saved)
   const actions = showActions && (
     <MessageActions item={item} canChange={canChange} onChange={onChange} onAddMeeting={onAddMeeting} />
   )
@@ -136,6 +177,7 @@ const ChatMessage = ({ item, isGroup, myId, onChange, onOpenSchedule, onAddMeeti
         {item.sender === 'me' && actions}
         <div className={`chat-bubble ${item.sender}`} data-deleted={item.status === 2}>
           {text && <span>{text}</span>}
+          {item.invite && <Invitation item={item} myId={myId} onOpenSchedule={onOpenSchedule} />}
           {item.status !== 2 && <ChatAttachments items={item.attachments} />}
         </div>
         {item.sender !== 'me' && actions}

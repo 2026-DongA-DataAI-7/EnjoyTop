@@ -1,4 +1,4 @@
-import { readSchedule, saveSchedule } from '../api/scheduleApi'
+import { saveSchedule } from '../api/scheduleApi'
 import { notify } from './feedback'
 
 const pad = (n) => String(n).padStart(2, '0')
@@ -72,11 +72,12 @@ function parseMeeting(source, now, approved) {
 
 // 메시지에서 일정 후보를 찾기만 하고 저장하지 않아요.
 function findMeeting(room, previous, message, now, approved = false) {
+  if (message.invite) return
   const text = message.text?.trim()
   if (!text || message.status === 2 || blocked.test(text) || uncertain.test(text) || (question.test(text) && !request.test(text))) return
   let source = message
   if (/^(?:응|그래|좋아|오키|ㅇㅋ|콜|OK|알겠어|넹|그래요)[.!~ ]*$/i.test(text) || agreement.test(text) && /네|넵|예|좋아|좋습|알겠|오케이|뵐게|봬요|뵙겠|확정|진행|가능합니다/.test(text)) {
-    if (room.type === 'group' || !previous?.text || previous.status === 2 ||
+    if (room.type === 'group' || previous?.invite || !previous?.text || previous.status === 2 ||
       previous.sender === message.sender || !previous.sentAt) return
     const gap = new Date(message.sentAt ?? now) - new Date(previous.sentAt)
     if (!(gap >= 0 && gap <= 30 * 60 * 1000)) return
@@ -92,7 +93,7 @@ function findMeeting(room, previous, message, now, approved = false) {
   return { ...item, chatKey, memo: name + ' · 채팅에서 추가한 일정' }
 }
 
-const findSaved = (entries, item) => entries.find((entry) => entry.chatKey === item.chatKey ||
+const findSaved = (entries, item) => entries.find((entry) => (item.chatKey && entry.chatKey === item.chatKey) ||
   (entry.title === item.title && entry.date === item.date && entry.time === item.time && !entry.chatKey))
 
 const answerKey = (message) => message.id + ':' + message.text
@@ -117,11 +118,6 @@ function findMeetings(room, messages, entries, now = new Date(), answers = {}) {
   return found
 }
 
-function loadEntries(user) {
-  try { return readSchedule(user) }
-  catch { return [] }
-}
-
 // 메시지에서 날짜를 찾지 못해도 일정 추가 창에 내용을 미리 채워 줘요.
 function meetingDraft(room, message, now = new Date()) {
   return {
@@ -133,11 +129,9 @@ function meetingDraft(room, message, now = new Date()) {
 }
 
 // 일정 추가 창에서 저장을 눌렀을 때만 저장하고, 바뀐 일정 목록을 돌려줘요.
-function addMeeting(user, { title, date, time, category, chatKey, memo }) {
-  const entries = readSchedule(user)
-  const item = { title, date, time, category, chatKey, memo }
+function addMeeting(entries, item) {
   if (findSaved(entries, item)) throw new Error('이미 등록된 일정이에요.')
-  return saveSchedule(user, item)
+  return saveSchedule(item)
 }
 
 // X로 끈 일정 제안. 누른 메시지에서만 숨기고, 메시지를 고쳐 날짜나 시간이 바뀌면 다시 보여줘요.
@@ -158,4 +152,4 @@ function skipMeeting(user, key) {
   return keys
 }
 
-export { answerKey, findMeetings, findUnclear, loadEntries, addMeeting, meetingDraft, loadSkips, skipKey, skipMeeting }
+export { answerKey, findMeetings, findUnclear, addMeeting, meetingDraft, loadSkips, skipKey, skipMeeting }

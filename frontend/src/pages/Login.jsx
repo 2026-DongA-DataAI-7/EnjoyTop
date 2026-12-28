@@ -75,7 +75,7 @@ const Login = ({ organizationCode, onGoHome, onGoSignup, onLogin }) => {
                     비밀번호 표시
                 </label>
                 {loginError && <p role="alert">{loginError}</p>}
-                <button type="submit" className="lux-btn lux-btn-obsidian">로그인 →</button>
+                <button type="submit" className="lux-btn lux-btn-obsidian">로그인</button>
             </form>
             <div className='auth-links'>
                 <button type="button" className="lux-btn lux-btn-alabaster" onClick={onGoSignup}>회원가입</button>

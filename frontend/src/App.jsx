@@ -52,6 +52,7 @@ function App() {
   const [generation, setGeneration] = useState(0)
   const { setRelationsByEmployee } = useContext(RelationContext)
   const endSession = useCallback(() => {
+    window.history.replaceState(null, '')
     setRelationsByEmployee({})
     setInitial(null)
     setGeneration(value => value + 1)
@@ -80,8 +81,25 @@ function Workspace({ initial, endSession }) {
   }
   const { logout } = chat
 
-  const [page, setPage] = useState(initial ? 'chat' : 'home')
-  const [organizationCode, setOrganizationCode] = useState(initial?.organizationCode ?? '')
+  const entry = !initial && window.history.state?.workfitAuth
+  const [page, setPage] = useState(initial ? 'chat' : entry?.page ?? 'home')
+  const [organizationCode, setOrganizationCode] = useState(initial?.organizationCode ?? entry?.code ?? '')
+
+  useEffect(() => {
+    if (accountInfo) return
+    const restore = ({ state }) => {
+      setOrganizationCode(state?.workfitAuth?.code ?? '')
+      setPage(state?.workfitAuth?.page ?? 'home')
+    }
+    window.addEventListener('popstate', restore)
+    return () => window.removeEventListener('popstate', restore)
+  }, [accountInfo])
+
+  const enterAuth = (next, code) => {
+    window.history.pushState({ workfitAuth: { page: next, code } }, '')
+    setOrganizationCode(code)
+    setPage(next)
+  }
   const [pickerVersion, setPickerVersion] = useState(0)
   const [profileEmployee, setProfileEmployee] = useState(null)
   const [readThrough, setReadThrough] = useState(() => readMarkers(accountInfo))
@@ -244,16 +262,7 @@ function Workspace({ initial, endSession }) {
 
   if (page === 'home') {
     return (
-      <Home
-        onEnterOrganization={(code) => {
-          setOrganizationCode(code)
-          setPage('login')
-        }}
-        onGoSignup={(code) => {
-          if (typeof code === 'string') setOrganizationCode(code)
-          setPage('signup')
-        }}
-      />
+      <Home onEnterOrganization={(code) => enterAuth('login', code)} />
     )
   }
 
@@ -261,9 +270,10 @@ function Workspace({ initial, endSession }) {
     return (
       <Login
         organizationCode={organizationCode}
-        onGoHome={() => setPage('home')}
-        onGoSignup={() => setPage('signup')}
+        onGoHome={() => window.history.back()}
+        onGoSignup={() => enterAuth('signup', organizationCode)}
         onLogin={(user) => {
+          window.history.replaceState(null, '')
           const next = account(user)
           setReadThrough(readMarkers(next))
           setLoginUser(next)
@@ -277,8 +287,7 @@ function Workspace({ initial, endSession }) {
     return (
       <Signup
         organizationCode={organizationCode}
-        onGoHome={() => setPage('home')}
-        onGoLogin={() => setPage(organizationCode ? 'login' : 'home')}
+        onGoLogin={() => window.history.back()}
         onRequestSignup={addSignupRequest}
       />
     )
@@ -352,7 +361,7 @@ function Workspace({ initial, endSession }) {
       </nav>
 
       {page === 'schedule' ? (
-        <Schedule initialDate={calendarDate} key={loginUser.companyId + '-' + loginUser.id} user={loginUser} />
+        <Schedule initialDate={calendarDate} key={loginUser.companyId + '-' + loginUser.id} employees={employees} />
       ) : activeMenu?.board ? (
         <Board
           section={page}

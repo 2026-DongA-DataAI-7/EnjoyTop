@@ -96,7 +96,12 @@ export function useChat(userId, companyId, endSession) {
         if (current === version) pending = null
       }
     }
-    socket.on('connect', sync)
+    const refreshSchedule = () => window.dispatchEvent(new Event('schedule:changed'))
+    socket.on('connect', () => { sync(); refreshSchedule() })
+    socket.on('schedule:changed', shared => {
+      if (shared) sync()
+      refreshSchedule()
+    })
     socket.on('rooms:changed', sync)
     socket.on('message:changed', event => {
       pending?.push(event)

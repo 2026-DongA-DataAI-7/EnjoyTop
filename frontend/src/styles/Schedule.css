@@ -55,6 +55,14 @@
 .sc-dialog::backdrop { background: #14274666; }
 .sc-dialog form, .sc-dialog label { display: grid; gap: 12px; }
 .sc-dialog label { gap: 5px; }
+.sc-dialog fieldset { display: grid; gap: 10px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.sc-times { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+.sc-dialog small { color: #536386; }
+.sc-selected { display: flex; flex-wrap: wrap; gap: 6px; }
+.sc-dialog .sc-selected button { padding: 4px 9px; border-radius: 16px; background: #eef3ff; color: #2345ba; font-size: 13px; }
+.sc-invite { margin-top: 6px; line-height: 1.6; overflow-wrap: anywhere; }
+.sc-invite button { margin: 6px 6px 0 0; padding: 5px 12px; background: white; color: #2545a3; border: 1px solid #cad6fb; border-radius: 8px; cursor: pointer; }
+.sc-invite button:first-of-type { background: #2345ba; color: white; }
 :is(.schedule, .sc-dialog) :is(input,textarea,select) { width: 100%; padding: 9px; font: inherit; border: 1px solid #ccd7e4; border-radius: 8px; background: white; color: inherit; }
 .sc-dialog form .sc-bar { justify-content: flex-end; }
 .sc-dialog .sc-delete { color: #b12931; }

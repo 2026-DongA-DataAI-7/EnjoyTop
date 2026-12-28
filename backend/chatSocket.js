@@ -46,6 +46,9 @@ function attachChat(server, app, session, pool, origin) {
     serveClient: false,
   })
   app.get('/chat/files/:id', download(pool))
+  app.locals.scheduleChanged = (companyId, ids) => {
+    io.to(ids.map(id => userChannel(companyId, id))).emit('schedule:changed', ids.length > 1)
+  }
   app.locals.disconnectSession = id => io.in(sessionChannel(id)).disconnectSockets(true)
   io.engine.use((req, res, next) => req._query.sid ? next() : session(req, res, next))
   io.use((socket, next) => {

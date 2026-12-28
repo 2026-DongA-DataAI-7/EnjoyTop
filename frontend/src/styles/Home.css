@@ -61,28 +61,34 @@
   outline-offset: 3px;
 }
 
-.home-entry p {
-  margin: 10px 0;
-  color: #526460;
-  font-size: 14px;
-}
-
 .home-entry .home-error {
+  margin: 6px 0 0;
+  height: 1.5em;
+  overflow: auto;
+  font-size: 14px;
+  line-height: 1.5;
   color: #a12c22;
 }
 
 .home-entry button {
-  margin-top: 16px;
-  padding: 11px 24px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 13px;
   border: 0;
   border-radius: 10px;
   background: #073e4b;
   color: #fff;
   font: inherit;
+  font-weight: 600;
   cursor: pointer;
 }
 
+.home-entry button:hover:not(:disabled) { background: #105764; }
+.home-entry button:disabled { opacity: .7; cursor: wait; }
+
 @media (max-width: 640px) {
+  .home-entry .home-error { height: 3em; }
+
   .home-page {
     grid-template-columns: 1fr;
     align-content: center;

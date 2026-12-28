@@ -2,18 +2,19 @@ import { serverUrl } from '../api/server'
 import { useState } from 'react'
 import '../styles/Home.css'
 
-const Home = ({ onEnterOrganization, onGoSignup }) => {
+const Home = ({ onEnterOrganization }) => {
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
   const handleEnter = async (e) => {
     e.preventDefault()
+    if (loading) return
 
     const organizationCode = code.trim().toUpperCase()
 
     if (organizationCode === '') {
-      setError('회사 코드를 입력해 주세요.')
+      setError('회사코드를 입력해주세요.')
       return
     }
 
@@ -26,13 +27,18 @@ const Home = ({ onEnterOrganization, onGoSignup }) => {
       )
       const data = await response.json()
 
-      if (!response.ok) {
-        throw new Error(data.message || '회사 코드를 확인해 주세요.')
+      if (response.status === 404) {
+        setError('잘못된 회사코드입니다.')
+        return
+      }
+      if (!response.ok || !data.ok) {
+        setError(data.message || '회사 코드를 확인할 수 없습니다. 다시 시도해 주세요.')
+        return
       }
 
       onEnterOrganization(organizationCode)
-    } catch (err) {
-      setError(err.message || '회사 코드를 확인해 주세요.')
+    } catch {
+      setError('서버 연결을 확인한 후 다시 시도해 주세요.')
     } finally {
       setLoading(false)
     }
@@ -57,22 +63,15 @@ const Home = ({ onEnterOrganization, onGoSignup }) => {
               setError('')
             }}
             enterKeyHint="go"
-            aria-describedby="codeHint"
+            readOnly={loading}
+            aria-describedby={error ? 'codeError' : undefined}
             aria-invalid={Boolean(error)}
           />
-          <p id="codeHint">
-            코드를 입력한 뒤 Enter를 누르면 로그인 화면으로 이동해요.
-          </p>
-          {loading && <p>회사 코드를 확인하고 있습니다.</p>}
-          {error && <p className="home-error" role="alert">{error}</p>}
+          <div id="codeError" className="home-error" role="alert">{error}</div>
+          <button type="submit" disabled={loading}>
+            {loading ? '회사 코드 확인 중…' : '로그인 화면으로 이동'}
+          </button>
         </form>
-
-        <button
-          type="button"
-          onClick={() => onGoSignup(code.trim().toUpperCase())}
-        >
-          회원가입
-        </button>
       </section>
     </main>
   )

@@ -27,8 +27,12 @@ const createHandler = (pool, origin) => (operation) => async (req, res) => {
     const [[member]] = await db.query(
       'SELECT 1 FROM USERS WHERE COMPANY_ID=? AND USER_ID=? AND IS_APPROVED=1', [scope.companyId, scope.userId])
     check(member, 403, '승인된 계정으로 로그인해 주세요.')
-    const result = await operation(db, scope, req)
+    const callbacks = []
+    const result = await operation(db, scope, req, fn => callbacks.push(fn))
     await db.commit()
+    for (const fn of callbacks) {
+      try { fn() } catch (error) { console.error('저장 후 알림 실패', error) }
+    }
     if (result === undefined) res.sendStatus(204)
     else res.json(result)
   } catch (error) {

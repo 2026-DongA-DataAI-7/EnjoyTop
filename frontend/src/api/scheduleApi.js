@@ -1,29 +1,34 @@
-import { localId } from '../data/localId'
-const scheduleKey = ({ companyId, id }) => {
-  if (companyId == null || id == null) throw new Error('로그인 정보를 확인해 주세요.')
-  return 'workfit.schedule.v1.' + companyId + '.' + id
+import { useEffect, useState } from 'react'
+import { request, problemText } from './request'
+
+export function useSchedules() {
+  const [items, setItems] = useState([])
+  const [error, setError] = useState('')
+  useEffect(() => {
+    let seq = 0
+    async function refresh() {
+      const current = ++seq
+      try {
+        const result = await request('schedules')
+        if (current !== seq) return
+        setItems(result)
+        setError('')
+      } catch (err) {
+        if (current === seq) setError(problemText(err))
+      }
+    }
+    refresh()
+    window.addEventListener('schedule:changed', refresh)
+    return () => {
+      seq++
+      window.removeEventListener('schedule:changed', refresh)
+    }
+  }, [])
+  return { items, error, setItems }
 }
 
-const readSchedule = (user) => {
-  const items = JSON.parse(localStorage.getItem(scheduleKey(user)) ?? '[]')
-  if (!Array.isArray(items)) throw new Error('일정 데이터를 확인해 주세요.')
-  return items
-}
+export const saveSchedule = (item, remove = false) =>
+  request('schedules', remove ? 'DELETE' : 'POST', item)
 
-const saveSchedule = (user, item, remove = false) => {
-  const items = readSchedule(user)
-  const previous = items.find((entry) => entry.id === item.id)
-  if (item.id && (!previous || previous.version !== item.version)) {
-    throw new Error('다른 창에서 일정이 변경됐어요. 창을 닫고 다시 선택해 주세요.')
-  }
-  const next = items.filter((entry) => entry.id !== item.id)
-  if (!remove) {
-    if (!item.title.trim() || !item.date) throw new Error('제목과 날짜를 입력해 주세요.')
-    next.push({ ...item, title: item.title.trim(), id: item.id ?? localId(),
-      version: (item.version ?? 0) + 1 })
-  }
-  localStorage.setItem(scheduleKey(user), JSON.stringify(next))
-  return next
-}
-
-export { readSchedule, saveSchedule, scheduleKey }
+export const respondToInvite = (messageId, version, response) =>
+  request('schedules/respond', 'POST', { messageId, version, response })

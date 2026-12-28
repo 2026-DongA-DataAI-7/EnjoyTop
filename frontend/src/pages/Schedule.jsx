@@ -1,7 +1,7 @@
 import { holidays } from '../data/holidays'
 import { notify } from '../data/feedback'
-import { useEffect, useState } from 'react'
-import { readSchedule, saveSchedule, scheduleKey } from '../api/scheduleApi'
+import { useState } from 'react'
+import { saveSchedule, useSchedules } from '../api/scheduleApi'
 import MonthPicker from './MonthPicker'
 import ScheduleDialog from './ScheduleDialog'
 import '../styles/Schedule.css'
@@ -11,33 +11,15 @@ const dateKey = (date) => [
 ].join('-')
 const weekdays = ['일', '월', '화', '수', '목', '금', '토']
 
-const Schedule = ({ user, initialDate }) => {
+const Schedule = ({ employees, initialDate }) => {
   const [selected, setSelected] = useState(() => initialDate || dateKey(new Date()))
-  const [items, setItems] = useState([])
-  const [error, setError] = useState('')
+  const { items, setItems, error } = useSchedules()
   const [draft, setDraft] = useState(null)
   const today = dateKey(new Date())
   const [year, month, day] = selected.split('-').map(Number)
   const offset = new Date(year, month - 1, 1).getDay()
   const days = new Date(year, month, 0).getDate()
   const cells = Math.ceil((offset + days) / 7) * 7
-
-  useEffect(() => {
-    const refresh = () => {
-      try {
-        setItems(readSchedule(user))
-        setError('')
-      } catch {
-        setError('저장된 일정을 읽을 수 없어요. 브라우저의 저장 설정을 확인해 주세요.')
-      }
-    }
-    refresh()
-    const sync = (event) => {
-      if (!event.key || event.key === scheduleKey(user)) refresh()
-    }
-    window.addEventListener('storage', sync)
-    return () => window.removeEventListener('storage', sync)
-  }, [user])
 
   const byDay = new Map()
   const monthly = items.filter((item) => item.date.slice(0, 7) === selected.slice(0, 7))
@@ -55,8 +37,8 @@ const Schedule = ({ user, initialDate }) => {
   const open = (item) => {
     setDraft(item ?? { title: '', date: selected, time: '', category: '업무', memo: '' })
   }
-  const save = (item, remove) => {
-    setItems(saveSchedule(user, item, remove))
+  const save = async (item, remove) => {
+    setItems(await saveSchedule(item, remove))
     if (!remove) setSelected(item.date)
     notify(remove ? '일정을 삭제했어요.' : '일정을 저장했어요.')
   }
@@ -107,17 +89,19 @@ const Schedule = ({ user, initialDate }) => {
             {holidays[selected] && <div className="sc-holiday-note">{holidays[selected]}{year >= 2028 && ' (예상)'}</div>}
             {!agenda.length && !error && <p>등록된 일정이 없어요.</p>}
             {agenda.map((item) => (
-              <button key={item.id} onClick={() => open(item)} aria-label={item.title + ' 일정 수정'}>
-                <small data-kind={item.category}>{item.category}</small> {item.time || '종일'}
+              <button key={item.id} onClick={() => open(item)} aria-label={item.title + ' 일정 보기'}>
+                <small data-kind={item.category}>{item.category}</small> {item.time ? item.time + ' ~ ' + item.endTime : '종일'}
                 <strong>{item.title}</strong>
+                {item.shared === 1 && <span>{item.ownerName}님의 초대</span>}
+                {item.location && <span>장소 · {item.location}</span>}
                 {item.memo && <span>{item.memo}</span>}
               </button>
             ))}
           </aside>
         </div>
-        <p>개인 일정 · 현재 브라우저에만 저장돼요.</p>
+        <p>초대받은 일정은 채팅에서 수락하면 표시돼요.</p>
       </div>
-      {draft && <ScheduleDialog initial={draft} onSave={save} onClose={() => setDraft(null)} />}
+      {draft && <ScheduleDialog employees={employees} initial={draft} onSave={save} onClose={() => setDraft(null)} />}
     </section>
   )
 }

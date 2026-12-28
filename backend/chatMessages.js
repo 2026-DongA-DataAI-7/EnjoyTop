@@ -9,9 +9,34 @@ const fields = `m.MESSAGE_ID id, m.ROOM_ID roomId, m.USER_ID userId, u.NAME send
   IF(m.STATUS=2,NULL,m.CONTENT) text, m.STATUS status, m.SENT_AT sentAt,
   m.EDITED_AT editedAt, m.DELETED_AT deletedAt`
 
-async function attachMetadata(db, messages) {
+async function attachMetadata(db, messages, viewerId) {
   const byId = new Map(messages.filter(m => m.status !== 2).map(m => [m.id, m]))
   if (!byId.size) return
+  const [invites] = await db.query(
+    `SELECT i.MESSAGE_ID messageId, i.USER_ID targetId, i.RESPONSE response,
+       s.STATUS=2 cancelled, s.VERSION version, s.TITLE title, s.LOCATION location,
+       DATE_FORMAT(s.START_AT,'%Y-%m-%d') date,
+       IF(s.IS_ALL_DAY,'종일',CONCAT(DATE_FORMAT(s.START_AT,'%H:%i'),' ~ ',DATE_FORMAT(s.END_AT,'%H:%i'))) hours
+     FROM SCHEDULE_INVITES i JOIN SCHEDULES s USING (COMPANY_ID, SCHEDULE_ID)
+     WHERE i.MESSAGE_ID IN (?) AND (i.USER_ID=? OR s.USER_ID=?)`, [[...byId.keys()], viewerId, viewerId])
+  for (const invite of invites) {
+    const message = byId.get(invite.messageId)
+    if (message.userId === viewerId && message.invite) {
+      const counts = message.invite.counts
+      counts[invite.response]++
+      continue
+    }
+    if (message.userId === viewerId) {
+      invite.counts = { pending: 0, accepted: 0, declined: 0 }
+      invite.counts[invite.response]++
+    }
+    if (invite.response === 'declined' && message.userId !== viewerId) {
+      message.invite = { response: invite.response, targetId: invite.targetId }
+      continue
+    }
+    message.invite = invite
+    message.text = '[일정 초대] ' + invite.title
+  }
   const [files] = await db.query(
     `SELECT ATTACHMENT_ID id, MESSAGE_ID messageId, ATTACHMENT_NAME name,
             ATTACHMENT_EXT ext, ATTACHMENT_SIZE size
@@ -35,7 +60,7 @@ async function history(db, { companyId, userId }, cursor) {
     [companyId, userId, ...(cursor ? [cursor.roomId, cursor.before] : []), pageSize + 1])
   const more = messages.filter(m => m.rn > pageSize).map(m => m.roomId)
   const items = messages.filter(m => m.rn <= pageSize)
-  await attachMetadata(db, items)
+  await attachMetadata(db, items, userId)
   return { items, more }
 }
 
@@ -87,6 +112,7 @@ async function writeMessage(db, { companyId, userId }, room, payload, created) {
             : 'm.STATUS=1, m.CONTENT=?, m.EDITED_AT=GREATEST(NOW(),m.SENT_AT)'}
         WHERE m.COMPANY_ID=? AND m.ROOM_ID=? AND m.USER_ID=? AND m.MESSAGE_ID=?
           AND m.STATUS<>2 AND c.OUT_TIME IS NULL AND m.SENT_AT>=c.IN_TIME
+          AND NOT EXISTS (SELECT 1 FROM SCHEDULE_INVITES i WHERE i.MESSAGE_ID=m.MESSAGE_ID)
           AND (? OR EXISTS (SELECT 1 FROM ATTACHMENTS a WHERE a.MESSAGE_ID=m.MESSAGE_ID))`,
       [...(action === 'edit' ? [text || null] : []), companyId, roomId, userId, id, action === 'delete' || !!text])
     check(result.affectedRows, '본인이 작성한 메시지만 변경할 수 있습니다.')
@@ -94,7 +120,7 @@ async function writeMessage(db, { companyId, userId }, room, payload, created) {
   const [[message]] = await db.query(
     `SELECT ${fields} FROM MESSAGES m JOIN USERS u USING (COMPANY_ID, USER_ID)
       WHERE m.MESSAGE_ID=? AND m.COMPANY_ID=? AND m.ROOM_ID=?`, [id, companyId, roomId])
-  await attachMetadata(db, [message])
+  await attachMetadata(db, [message], userId)
   const [eligible] = await db.query(
     `SELECT USER_ID id FROM CHAT_MEMBERS JOIN USERS USING (COMPANY_ID, USER_ID)
       WHERE COMPANY_ID=? AND ROOM_ID=? AND OUT_TIME IS NULL AND IN_TIME<=? AND IS_APPROVED=1`,
