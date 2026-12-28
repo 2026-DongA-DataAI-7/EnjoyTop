@@ -1,9 +1,11 @@
 const { createHash } = require('node:crypto')
 const { check, createHandler } = require('../apiHandler')
 
-// BOARDS.BOARD_TYPE 값. 0 일반, 1 공지(상단 고정 가능, 아직 화면 없음), 2 경사, 3 조사
+// BOARDS.BOARD_TYPE 값. 0 일반, 1 공지, 2 경사, 3 조사
 // STATUS 값은 글과 댓글 모두 0 정상, 1 수정, 2 삭제
-const sectionTypes = { board: 0, celebrations: 2, condolences: 3 }
+// 공지는 일반 게시판에 함께 보여준다. 새 글은 맨 앞의 값으로 저장한다.
+const noticeType = 1
+const sectionTypes = { board: [0, noticeType], celebrations: [2], condolences: [3] }
 
 const missing = '이미 삭제된 글이에요. 목록을 다시 열어 주세요.'
 
@@ -23,13 +25,13 @@ function readId(value) {
 const versionOf = (title, content) => createHash('sha256').update(JSON.stringify([title, content])).digest('hex')
 
 // 글과 댓글을 화면에서 쓰는 모양으로 읽는다. id가 없으면 목록 전체를 읽는다.
-async function readPosts(db, { companyId, userId, type }, id) {
+async function readPosts(db, { companyId, userId, types }, id) {
   const [posts] = await db.query(
     `SELECT b.BOARD_ID id, b.TITLE title, b.CONTENT content, b.USER_ID authorId, u.NAME authorName,
-            b.CREATED_AT createdAt, b.EDITED_AT updatedAt
+            b.CREATED_AT createdAt, b.EDITED_AT updatedAt, b.BOARD_TYPE type
        FROM BOARDS b JOIN USERS u ON u.COMPANY_ID=b.COMPANY_ID AND u.USER_ID=b.USER_ID
-      WHERE b.COMPANY_ID=? AND b.BOARD_TYPE=? AND b.STATUS<>2 ${id ? 'AND b.BOARD_ID=?' : ''}
-      ORDER BY b.BOARD_ID DESC`, [companyId, type, ...(id ? [id] : [])])
+      WHERE b.COMPANY_ID=? AND b.BOARD_TYPE IN (?) AND b.STATUS<>2 ${id ? 'AND b.BOARD_ID=?' : ''}
+      ORDER BY b.BOARD_ID DESC`, [companyId, types, ...(id ? [id] : [])])
   if (!posts.length) return posts
   const [comments] = await db.query(
     `SELECT c.COMMENT_ID id, c.BOARD_ID boardId, c.CONTENT content, c.USER_ID authorId, u.NAME authorName,
@@ -39,6 +41,8 @@ async function readPosts(db, { companyId, userId, type }, id) {
       ORDER BY c.COMMENT_ID`, [companyId, posts.map(post => post.id)])
   const byId = new Map()
   for (const post of posts) {
+    post.isNotice = post.type === noticeType
+    delete post.type
     post.canManage = post.authorId === userId
     post.version = versionOf(post.title, post.content)
     post.comments = []
@@ -57,10 +61,10 @@ async function readPost(db, scope, id) {
 }
 
 // 수정과 삭제가 겹치지 않도록 글을 잠그고 확인한다.
-async function lockPost(db, { companyId, type }, id) {
+async function lockPost(db, { companyId, types }, id) {
   const [[post]] = await db.query(
     `SELECT USER_ID authorId, TITLE title, CONTENT content FROM BOARDS
-      WHERE COMPANY_ID=? AND BOARD_TYPE=? AND BOARD_ID=? AND STATUS<>2 FOR UPDATE`, [companyId, type, id])
+      WHERE COMPANY_ID=? AND BOARD_TYPE IN (?) AND BOARD_ID=? AND STATUS<>2 FOR UPDATE`, [companyId, types, id])
   check(post, 404, missing)
   return post
 }
@@ -74,11 +78,21 @@ async function lockOwnPost(db, scope, id, version) {
 const list = (db, scope) => readPosts(db, scope)
 const read = (db, scope, req) => readPost(db, scope, readId(req.params.id))
 
+// 로그인 뒤에 권한이 바뀌었을 수 있어 세션 대신 DB에서 관리자인지 확인한다.
+async function checkNotice(db, { companyId, userId, types }) {
+  check(types.includes(noticeType), 422, '공지를 등록할 수 없는 게시판이에요.')
+  const [[admin]] = await db.query(
+    'SELECT 1 FROM USERS WHERE COMPANY_ID=? AND USER_ID=? AND IS_ADMIN=1', [companyId, userId])
+  check(admin, 403, '관리자만 공지를 등록할 수 있어요.')
+}
+
 async function create(db, scope, { body }) {
+  const isNotice = body.isNotice === true
+  if (isNotice) await checkNotice(db, scope)
   const values = [readText(body.title, 120, '제목은'), readText(body.content, 5000, '내용은')]
   const [result] = await db.query(
     'INSERT INTO BOARDS (COMPANY_ID, USER_ID, BOARD_TYPE, TITLE, CONTENT) VALUES (?,?,?,?,?)',
-    [scope.companyId, scope.userId, scope.type, ...values])
+    [scope.companyId, scope.userId, isNotice ? noticeType : scope.types[0], ...values])
   return readPost(db, scope, result.insertId)
 }
 
@@ -129,7 +143,7 @@ module.exports = function registerBoards(app, pool, origin) {
   const handle = (operation) => createRoute((db, scope, req) => {
     const { section } = req.params
     check(Object.hasOwn(sectionTypes, section), 404, '없는 게시판이에요.')
-    return operation(db, { ...scope, type: sectionTypes[section] }, req)
+    return operation(db, { ...scope, types: sectionTypes[section] }, req)
   })
 
   const base = '/api/boards/:section'

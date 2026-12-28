@@ -14,21 +14,21 @@
   font: 14px/1.5 var(--sans, sans-serif);
 }
 .sc-wrap { max-width: 1280px; margin: auto; }
-.schedule h1, .schedule h2 { margin: 0; color: inherit; font-size: 18px; }
+.schedule h1, :is(.schedule, .sc-dialog) h2 { margin: 0; color: inherit; font-size: 18px; }
 .schedule h1 { font-size: 24px; }
 .schedule p { color: #586981; font-size: 13px; }
-.schedule [role="alert"] { color: #b12931; }
+:is(.schedule, .sc-dialog) [role="alert"] { color: #b12931; }
 .sc-bar { display: flex; align-items: center; gap: 8px; }
 .sc-bar h1, .sc-month button:last-child, .sc-delete { margin-right: auto; }
 .sc-month button:last-child { margin: 0 0 0 auto; }
-.schedule button {
+:is(.schedule, .sc-dialog) button {
   background: white; color: inherit; border: 1px solid #dce3ee;
   border-radius: 9px; font: inherit; padding: 8px 14px; cursor: pointer;
 }
-.schedule button:hover { background: #eef3ff; }
-.schedule button:focus-visible { outline: 2px solid #325de3; outline-offset: -2px; }
-.schedule .sc-primary { background: #315bdf; color: white; border-color: transparent; font-weight: 700; }
-.schedule .sc-primary:hover { background: #2345ba; }
+:is(.schedule, .sc-dialog) button:hover { background: #eef3ff; }
+:is(.schedule, .sc-dialog) button:focus-visible { outline: 2px solid #325de3; outline-offset: -2px; }
+:is(.schedule, .sc-dialog) .sc-primary { background: #315bdf; color: white; border-color: transparent; font-weight: 700; }
+:is(.schedule, .sc-dialog) .sc-primary:hover { background: #2345ba; }
 .sc-layout { margin: 18px 0; display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 18px; align-items: start; }
 .sc-card { background: white; border: 1px solid #dfe6ef; border-radius: 16px; overflow: hidden; }
 .sc-month { padding: 16px; }
@@ -51,13 +51,13 @@
 .sc-agenda button { width: 100%; text-align: left; margin-top: 12px; overflow-wrap: anywhere; }
 .sc-agenda strong, .sc-agenda span { display: block; margin-top: 6px; }
 .sc-agenda span { color: #5b6a80; white-space: pre-wrap; font-size: 13px; }
-.schedule dialog { width: min(420px,94vw); margin: auto; border: 0; border-radius: 16px; padding: 22px; color: inherit; background: white; max-height: 90dvh; }
-.schedule dialog::backdrop { background: #14274666; }
-.schedule form, .schedule label { display: grid; gap: 12px; }
-.schedule label { gap: 5px; }
-.schedule :is(input,textarea,select) { width: 100%; padding: 9px; font: inherit; border: 1px solid #ccd7e4; border-radius: 8px; background: white; color: inherit; }
-.schedule form .sc-bar { justify-content: flex-end; }
-.schedule .sc-delete { color: #b12931; }
+.sc-dialog { font: 14px/1.5 var(--sans, sans-serif); color-scheme: light; width: min(420px,94vw); margin: auto; border: 0; border-radius: 16px; padding: 22px; color: #182438; background: white; max-height: 90dvh; }
+.sc-dialog::backdrop { background: #14274666; }
+.sc-dialog form, .sc-dialog label { display: grid; gap: 12px; }
+.sc-dialog label { gap: 5px; }
+:is(.schedule, .sc-dialog) :is(input,textarea,select) { width: 100%; padding: 9px; font: inherit; border: 1px solid #ccd7e4; border-radius: 8px; background: white; color: inherit; }
+.sc-dialog form .sc-bar { justify-content: flex-end; }
+.sc-dialog .sc-delete { color: #b12931; }
 @media(max-width: 1100px) {
   .sc-layout { grid-template-columns: minmax(0,1fr); }
 }

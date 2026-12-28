@@ -384,3 +384,19 @@
 }
 .board-card > .board-empty { padding-block: 12px; }
 .board-card > .board-list:has(+ .board-pager) { border-radius: 0; }
+
+/* 공지 글은 제목 앞의 빨간 표시로 구분합니다. */
+.notice-badge {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  vertical-align: middle;
+  color: #fff;
+  background: #d3323c;
+}
+.board-form .notice-check { justify-content: flex-start; align-items: center; gap: 8px; width: fit-content; margin-bottom: 18px; cursor: pointer; }
+.board-page .board-form .notice-check input { flex: none; width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0; }

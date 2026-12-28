@@ -7,7 +7,8 @@ import '../styles/Preferences.css'
 const options = [
   ['enter', 'Enter 키로 메시지 전송'],
   ['replies', '추천 답장 표시'],
-  ['nearby', '주변 음식점 추천 표시']
+  ['nearby', '주변 음식점 추천 표시'],
+  ['schedule', '채팅 일정 추가 제안 표시']
 ]
 
 function Preferences({ user, onClose }) {

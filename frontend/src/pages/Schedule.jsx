@@ -1,23 +1,21 @@
 import { holidays } from '../data/holidays'
-import { notify, confirmAction } from '../data/feedback'
-import { useEffect, useRef, useState } from 'react'
+import { notify } from '../data/feedback'
+import { useEffect, useState } from 'react'
 import { readSchedule, saveSchedule, scheduleKey } from '../api/scheduleApi'
 import MonthPicker from './MonthPicker'
+import ScheduleDialog from './ScheduleDialog'
 import '../styles/Schedule.css'
 
 const dateKey = (date) => [
   date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0'),
 ].join('-')
 const weekdays = ['일', '월', '화', '수', '목', '금', '토']
-const categories = ['업무', '회의', '마감', '개인']
 
 const Schedule = ({ user, initialDate }) => {
   const [selected, setSelected] = useState(() => initialDate || dateKey(new Date()))
   const [items, setItems] = useState([])
   const [error, setError] = useState('')
   const [draft, setDraft] = useState(null)
-  const [warning, setWarning] = useState('')
-  const dialog = useRef(null)
   const today = dateKey(new Date())
   const [year, month, day] = selected.split('-').map(Number)
   const offset = new Date(year, month - 1, 1).getDay()
@@ -55,21 +53,12 @@ const Schedule = ({ user, initialDate }) => {
     setSelected(dateKey(new Date(nextYear, nextMonth - 1, Math.min(day, last))))
   }
   const open = (item) => {
-    setWarning('')
     setDraft(item ?? { title: '', date: selected, time: '', category: '업무', memo: '' })
-    dialog.current.showModal()
   }
-  const change = (e) => setDraft({ ...draft, [e.target.name]: e.target.value })
-  const save = async (remove) => {
-    if (remove && !await confirmAction(draft.title + ' 일정을 삭제할까요?', '일정 삭제')) return
-    try {
-      setItems(saveSchedule(user, draft, remove))
-      if (!remove) setSelected(draft.date)
-      dialog.current.close()
-      notify(remove ? '일정을 삭제했어요.' : '일정을 저장했어요.')
-    } catch (err) {
-      setWarning(err instanceof DOMException ? '저장 공간과 브라우저 설정을 확인해 주세요.' : err.message)
-    }
+  const save = (item, remove) => {
+    setItems(saveSchedule(user, item, remove))
+    if (!remove) setSelected(item.date)
+    notify(remove ? '일정을 삭제했어요.' : '일정을 저장했어요.')
   }
 
   return (
@@ -128,26 +117,7 @@ const Schedule = ({ user, initialDate }) => {
         </div>
         <p>개인 일정 · 현재 브라우저에만 저장돼요.</p>
       </div>
-      <dialog ref={dialog} aria-labelledby="sc-title" onClose={() => setDraft(null)}>
-        {draft && (
-          <form onSubmit={(event) => { event.preventDefault(); save(false) }}>
-            <h2 id="sc-title">{draft.id ? '일정 수정' : '일정 추가'}</h2>
-            <label>제목<input required autoFocus name="title" maxLength={100} value={draft.title} onChange={change} /></label>
-            <label>날짜<input type="date" required min="1000-01-01" max="9999-12-31" name="date" value={draft.date} onChange={change} /></label>
-            <label>시작 시간 (비우면 종일)<input type="time" name="time" value={draft.time} onChange={change} /></label>
-            <label>분류<select name="category" value={draft.category} onChange={change}>
-              {categories.map((kind) => <option key={kind}>{kind}</option>)}
-            </select></label>
-            <label>메모<textarea rows={3} maxLength={1000} name="memo" value={draft.memo} onChange={change} /></label>
-            {warning && <p role="alert">{warning}</p>}
-            <div className="sc-bar">
-              {draft.id && <button className="sc-delete" type="button" onClick={() => save(true)}>삭제</button>}
-              <button type="button" onClick={() => dialog.current.close()}>취소</button>
-              <button className="sc-primary" type="submit">저장</button>
-            </div>
-          </form>
-        )}
-      </dialog>
+      {draft && <ScheduleDialog initial={draft} onSave={save} onClose={() => setDraft(null)} />}
     </section>
   )
 }

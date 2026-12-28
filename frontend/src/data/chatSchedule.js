@@ -1,4 +1,5 @@
 import { readSchedule, saveSchedule } from '../api/scheduleApi'
+import { notify } from './feedback'
 
 const pad = (n) => String(n).padStart(2, '0')
 const blocked = /취소|보류|미정|미확정|변경|연기|거절|어려|어렵|불가|아직|아닌|아니|않|못|안\s*(되|돼|할|함)|잠정|검토\s*(?:중|후)|예시|테스트\s*(?:입니다|이에요|예요|중|메시지|$)|만약|혹은|또는|매주|매일|마다|분\s*전|이후|이전|까지는/
@@ -111,7 +112,7 @@ function findMeetings(room, messages, entries, now = new Date(), answers = {}) {
   const found = {}
   messages.forEach((message, index) => {
     const item = findMeeting(room, messages[index - 1], message, now, answers[answerKey(message)])
-    if (item) found[message.id] = { ...item, saved: Boolean(findSaved(entries, item)) }
+    if (item) found[message.id] = { ...item, saved: findSaved(entries, item) }
   })
   return found
 }
@@ -121,14 +122,25 @@ function loadEntries(user) {
   catch { return [] }
 }
 
-// 사용자가 추가를 눌렀을 때만 저장하고, 바뀐 일정 목록을 돌려줘요.
+// 메시지에서 날짜를 찾지 못해도 일정 추가 창에 내용을 미리 채워 줘요.
+function meetingDraft(room, message, now = new Date()) {
+  return {
+    title: (message.text ?? '').replace(/\s+/g, ' ').trim().slice(0, 100),
+    date: [now.getFullYear(), pad(now.getMonth() + 1), pad(now.getDate())].join('-'),
+    time: '', category: '업무',
+    memo: (room.name || room.employee?.name || '채팅') + ' · 채팅에서 추가한 일정',
+  }
+}
+
+// 일정 추가 창에서 저장을 눌렀을 때만 저장하고, 바뀐 일정 목록을 돌려줘요.
 function addMeeting(user, { title, date, time, category, chatKey, memo }) {
   const entries = readSchedule(user)
   const item = { title, date, time, category, chatKey, memo }
-  return findSaved(entries, item) ? entries : saveSchedule(user, item)
+  if (findSaved(entries, item)) throw new Error('이미 등록된 일정이에요.')
+  return saveSchedule(user, item)
 }
 
-// X로 끈 일정 제안. 메시지를 고쳐 날짜나 시간이 바뀌면 다시 보여줘요.
+// X로 끈 일정 제안. 누른 메시지에서만 숨기고, 메시지를 고쳐 날짜나 시간이 바뀌면 다시 보여줘요.
 const skipStorage = (user) => 'workfit.scheduleSkips.v1.' + user.companyId + '.' + user.id
 const skipKey = (messageId, meeting) => [messageId, meeting.date, meeting.time].join('|')
 
@@ -142,8 +154,8 @@ function loadSkips(user) {
 function skipMeeting(user, key) {
   const keys = [...loadSkips(user).filter((item) => item !== key), key].slice(-500)
   try { localStorage.setItem(skipStorage(user), JSON.stringify(keys)) }
-  catch { /* 저장하지 못해도 지금 화면에서는 숨겨요. */ }
+  catch { notify('브라우저 저장 공간이 부족해 다음에 다시 보일 수 있어요.') }
   return keys
 }
 
-export { answerKey, findMeetings, findUnclear, loadEntries, addMeeting, loadSkips, skipKey, skipMeeting }
+export { answerKey, findMeetings, findUnclear, loadEntries, addMeeting, meetingDraft, loadSkips, skipKey, skipMeeting }

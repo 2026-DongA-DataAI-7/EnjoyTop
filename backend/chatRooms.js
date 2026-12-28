@@ -21,7 +21,7 @@ async function directory(db, { companyId, userId }) {
 async function listRooms(db, { companyId, userId }, people) {
   const [rows] = await db.query(
     `SELECT r.ROOM_ID id, r.ROOM_TYPE kind, r.ROOM_NAME name, r.ROOM_MAX maxMembers,
-            r.ROOM_OWNER_ID ownerId, m.USER_ID userId, m.RM_PERMISSION rmPermission,
+            r.ROOM_OWNER_ID ownerId, r.NOTICE notice, m.USER_ID userId, m.RM_PERMISSION rmPermission,
             u.NAME memberName, m.OUT_TIME leftAt, mine.CHAT_MEMBER_ID membershipId
        FROM CHAT_MEMBERS mine
        JOIN CHAT_ROOMS r USING (COMPANY_ID, ROOM_ID)
@@ -32,9 +32,9 @@ async function listRooms(db, { companyId, userId }, people) {
       ORDER BY r.ROOM_ID DESC, m.CHAT_MEMBER_ID`, [companyId, userId])
   const rooms = new Map()
   for (const row of rows) {
-    const { id, name, maxMembers, ownerId, membershipId } = row
+    const { id, name, maxMembers, ownerId, notice, membershipId } = row
     if (!rooms.has(id)) {
-      rooms.set(id, { id, name, maxMembers, ownerId, membershipId,
+      rooms.set(id, { id, name, maxMembers, ownerId, notice, membershipId,
         type: row.kind ? 'group' : 'direct', members: [] })
     }
     const room = rooms.get(id)
@@ -65,8 +65,9 @@ async function openDirect(db, { companyId, userId }, { targetId }) {
   const [result] = await db.query(
     'INSERT INTO CHAT_ROOMS (COMPANY_ID, ROOM_TYPE, ROOM_MAX) VALUES (?,0,2)', [companyId])
   const roomId = result.insertId
-  await db.query('INSERT INTO CHAT_MEMBERS (COMPANY_ID, ROOM_ID, USER_ID) VALUES ?',
-    [ids.map(id => [companyId, roomId, id])])
+  // 방을 만든 사람은 RM_PERMISSION을 1로 시작한다.
+  await db.query('INSERT INTO CHAT_MEMBERS (COMPANY_ID, ROOM_ID, USER_ID, RM_PERMISSION) VALUES ?',
+    [ids.map(id => [companyId, roomId, id, id === userId])])
   return { roomId, recipients: ids }
 }
 
@@ -84,6 +85,13 @@ async function lockRoom(db, { companyId, userId }, roomId) {
   const self = members.find(m => m.id === userId)
   check(self?.approved)
   return { ...room, members, self, owner: room.ownerId === userId }
+}
+
+async function setOnlyManager(db, companyId, roomId, managerId, userIds) {
+  await db.query(
+    `UPDATE CHAT_MEMBERS SET RM_PERMISSION=(USER_ID=?)
+      WHERE COMPANY_ID=? AND ROOM_ID=? AND USER_ID IN (?) AND OUT_TIME IS NULL`,
+    [managerId, companyId, roomId, userIds])
 }
 
 async function invite(db, { companyId, userId }, room, { roomId, ids, maxMembers }) {
@@ -105,6 +113,8 @@ async function invite(db, { companyId, userId }, room, { roomId, ids, maxMembers
     `UPDATE CHAT_ROOMS SET ROOM_TYPE=1, ROOM_NAME=?, ROOM_OWNER_ID=?, ROOM_MAX=?
       WHERE COMPANY_ID=? AND ROOM_ID=?`,
     [room.name ?? room.self.name + '님의 단체방', room.ownerId ?? userId, maxMembers, companyId, roomId])
+  // 1:1 방이 단체방으로 바뀌면 단체방을 만든 사람만 권한을 갖는다.
+  if (!room.kind) await setOnlyManager(db, companyId, roomId, userId, current)
   if (ids.length) {
     // DATETIME 정밀도가 초 단위이므로 직전 메시지와 입장 시각이 겹치지 않게 한다.
     const [[{ joined }]] = await db.query(
@@ -139,12 +149,24 @@ async function changeMember(db, { companyId, userId }, room, { roomId, targetId,
       const name = room.name === room.self.name + '님의 단체방' ? target.name + '님의 단체방' : room.name
       await db.query('UPDATE CHAT_ROOMS SET ROOM_OWNER_ID=?, ROOM_NAME=? WHERE COMPANY_ID=? AND ROOM_ID=?',
         [targetId, name, companyId, roomId])
+      // 새 방장에게 권한을 주고, 이전 방장은 일반 참여자가 된다.
+      await setOnlyManager(db, companyId, roomId, targetId, [userId, targetId])
+    } else {
+      await db.query(
+        `UPDATE CHAT_MEMBERS SET RM_PERMISSION=?
+          WHERE COMPANY_ID=? AND ROOM_ID=? AND USER_ID=? AND OUT_TIME IS NULL`, [action === 'grant', ...keys])
     }
-    await db.query(
-      `UPDATE CHAT_MEMBERS SET RM_PERMISSION=?
-        WHERE COMPANY_ID=? AND ROOM_ID=? AND USER_ID=? AND OUT_TIME IS NULL`, [action === 'grant', ...keys])
   }
   return { roomId, recipients: room.members.map(m => m.id) }
 }
 
-module.exports = { ChatError, check, validId, directory, listRooms, openDirect, lockRoom, invite, changeMember }
+// 공지는 방에 있는 누구나 바꿀 수 있다. 참여 여부는 lockRoom에서 확인하고, 빈 내용은 공지를 내린다.
+async function changeNotice(db, { companyId }, room, { roomId, text }) {
+  check(room.kind || (room.members.length === 2 && room.members.every(m => m.approved)), '종료된 대화입니다.')
+  check(typeof text === 'string' && text.trim().length <= 500, '공지는 500자까지 입력할 수 있습니다.')
+  await db.query('UPDATE CHAT_ROOMS SET NOTICE=? WHERE COMPANY_ID=? AND ROOM_ID=?',
+    [text.trim() || null, companyId, roomId])
+  return { roomId, recipients: room.members.map(m => m.id) }
+}
+
+module.exports = { ChatError, check, validId, directory, listRooms, openDirect, lockRoom, invite, changeMember, changeNotice }

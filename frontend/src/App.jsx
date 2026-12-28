@@ -111,29 +111,11 @@ function Workspace({ initial, endSession }) {
 
   const [draftsByRoom, setDraftsByRoom] = useState({})
   const [filesByRoom, setFilesByRoom] = useState({})
-  const [noticesByRoom, setNoticesByRoom] = useState({})
 
-  const saveRoomNotice = (text) => {
-    const notice = text.trim()
-    if (!loginUser.isAdmin || !roomId || !notice) return
-
-    setNoticesByRoom((prev) => ({
-      ...prev,
-      [roomId]: notice,
-    }))
-  }
+  // 방에 있는 누구나 공지를 바꿀 수 있고, 빈 내용을 보내면 공지를 내려요.
+  const changeNotice = (text) => chat.request('room:notice', { roomId, text })
 
   const [toneEnabledByRoom, setToneEnabledByRoom] = useState({})
-
-  const removeRoomNotice = () => {
-    if (!loginUser.isAdmin || !roomId) return
-
-    setNoticesByRoom((prev) => {
-      const next = { ...prev }
-      delete next[roomId]
-      return next
-    })
-  }
 
   const toggleRoomTone = () => {
     setToneEnabledByRoom((prev) => ({
@@ -211,7 +193,7 @@ function Workspace({ initial, endSession }) {
       localStorage.setItem(storage, JSON.stringify(withoutRoom(prefs, 'room-' + roomId)))
     } catch { /* 저장소가 차단된 브라우저에서도 나가기는 가능하다. */ }
     setPickerVersion(n => n + 1)
-    for (const update of [setDraftsByRoom, setFilesByRoom, setReadThrough, setNoticesByRoom, setToneEnabledByRoom]) {
+    for (const update of [setDraftsByRoom, setFilesByRoom, setReadThrough, setToneEnabledByRoom]) {
       update(prev => withoutRoom(prev, roomId))
     }
     setSearchTarget(null)
@@ -375,6 +357,7 @@ function Workspace({ initial, endSession }) {
         <Board
           section={page}
           sectionTitle={activeMenu.label}
+          isAdmin={loginUser.isAdmin}
         />
       ) : page === 'more' || page === 'admin' ? (
           <AccountPanel
@@ -476,10 +459,9 @@ function Workspace({ initial, endSession }) {
                   canInvite={canInvite}
                   canSetLimit={canSetLimit}
                   onApplyInvite={applyRoomInvite}
-                  notice={noticesByRoom[roomId] ?? ''}
-                  canManageNotice={loginUser.isAdmin}
-                  onSaveNotice={saveRoomNotice}
-                  onRemoveNotice={removeRoomNotice}
+                  notice={selectedRoom.notice ?? ''}
+                  canManageNotice={!selectedRoom.closed}
+                  onChangeNotice={changeNotice}
                   toneEnabled={toneEnabledByRoom[roomId] ?? true}
                   onToggleTone={toggleRoomTone}
                   employee={selectedEmployee}

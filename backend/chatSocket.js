@@ -1,6 +1,6 @@
 const { Server } = require('socket.io')
 const fs = require('node:fs/promises')
-const { ChatError, check, directory, listRooms, openDirect, lockRoom, invite, changeMember } = require('./chatRooms')
+const { ChatError, check, directory, listRooms, openDirect, lockRoom, invite, changeMember, changeNotice } = require('./chatRooms')
 const { history, writeMessage, download } = require('./chatMessages')
 
 const userChannel = (companyId, userId) => 'user:' + companyId + ':' + userId
@@ -16,6 +16,7 @@ async function execute(db, user, event, data, created) {
   const room = await lockRoom(db, user, data.roomId)
   if (event === 'room:invite') return invite(db, user, room, data)
   if (event === 'room:member') return changeMember(db, user, room, data)
+  if (event === 'room:notice') return changeNotice(db, user, room, data)
   if (event === 'chat:history') return history(db, user, data)
   return writeMessage(db, user, room, data, created)
 }
@@ -60,7 +61,7 @@ function attachChat(server, app, session, pool, origin) {
     const expires = setTimeout(() => socket.disconnect(true), req.session.cookie.maxAge)
     socket.on('disconnect', () => clearTimeout(expires))
 
-    for (const event of ['chat:sync', 'chat:history', 'room:open', 'room:invite', 'room:member', 'chat:message']) {
+    for (const event of ['chat:sync', 'chat:history', 'room:open', 'room:invite', 'room:member', 'room:notice', 'chat:message']) {
       socket.on(event, async (data, ack) => {
         if (typeof ack !== 'function') return
         try {

@@ -1,4 +1,5 @@
 import AiSuggestions from './AiSuggestions'
+import ScheduleDialog from './ScheduleDialog'
 import { readPreferences } from '../data/preferences'
 import { notify, confirmAction } from '../data/feedback'
 import { Fragment, useEffect, useRef, useContext, useState } from 'react'
@@ -15,7 +16,7 @@ import { AttachButton, ChatAttachments } from './ChatAttachments'
 import { prepareAttachments } from '../data/attachments'
 import { MESSAGE_LIMIT, messageText } from '../data/messages'
 import { useScheduleAI } from '../api/useScheduleAI'
-import { addMeeting, findMeetings, loadEntries, loadSkips, skipKey, skipMeeting } from '../data/chatSchedule'
+import { addMeeting, findMeetings, loadEntries, loadSkips, meetingDraft, skipKey, skipMeeting } from '../data/chatSchedule'
 
 // 동시에 다른 참여자가 초대하면 이전 선택과 정원을 초기화한다.
 const memberKey = room => [room.maxMembers, ...room.memberIds].join('-')
@@ -41,8 +42,7 @@ const Chat = ({
     onChangeMessage,
     notice,
     canManageNotice,
-    onSaveNotice,
-    onRemoveNotice,
+    onChangeNotice,
     toneLevel,
     inputText,
     toneEnabled,
@@ -92,16 +92,21 @@ const Chat = ({
     const isGroup = room.type === 'group'
     const [entries, setEntries] = useState(() => loadEntries(currentUser))
     const [skips, setSkips] = useState(() => loadSkips(currentUser))
-    const scheduleAnswers = useScheduleAI(room, messages)
+    const scheduleAnswers = useScheduleAI(room, preferences.schedule ? messages : [])
     const meetings = findMeetings(room, messages, entries, undefined, scheduleAnswers)
+    const [newMeeting, setNewMeeting] = useState(null)
     const saveMeeting = (meeting) => {
-        try {
-            setEntries(addMeeting(currentUser, meeting))
-            notify('내 일정에 추가했어요.')
-        } catch {
-            notify('일정을 저장하지 못했어요. 일정 관리에서 확인해 주세요.')
-        }
+        setEntries(addMeeting(currentUser, meeting))
+        notify('내 일정에 추가했어요.')
     }
+    const openNotice = () => {
+        setInviteOpen(false)
+        setNoticeDraft(notice)
+        setEditingNotice(true)
+    }
+    const noticeButton = canManageNotice && (
+        <button type="button" onClick={openNotice}>{notice ? '공지 수정' : '공지 쓰기'}</button>
+    )
     const { relationsByEmployee } = useContext(RelationContext)
     const selectedRelation = employee ? relationsByEmployee[employee.id] : null
     const relation = selectedRelation === '상사' ? '직속 상사' : selectedRelation
@@ -308,17 +313,24 @@ const Chat = ({
                                 onMemberAction={onMemberAction}
                             />
                         )}
+                        {/* 공지는 항상 두 번째에 둬요. 1:1 방은 참여자 메뉴가 없어 초대 다음에 와요. */}
+                        {isGroup && noticeButton}
                         {canInvite && (
                             <button type="button" onClick={() => setInviteOpen(true)}>
                                 {canSetLimit ? '초대 · 인원 설정' : '초대'}
                             </button>
                         )}
+                        {!isGroup && noticeButton}
                         {(!isGroup || canLeaveRoom(room, currentUser.id)) && (
                             <LeaveRoom room={room} onLeave={() => onMemberAction(currentUser.id, 'leave')} />
                         )}
                     </RoomMenu>
                 </div>
             </header>
+
+            {newMeeting && (
+                <ScheduleDialog initial={newMeeting} onSave={saveMeeting} onClose={() => setNewMeeting(null)} />
+            )}
 
             {canInvite && inviteOpen && (
                 <RoomInvite
@@ -335,14 +347,13 @@ const Chat = ({
 
             {/* 상단 바는 그대로 두고 이 영역만 채팅 목록과 너비를 나눠요. */}
             <div className="chat-body">
-                {(notice || canManageNotice) && (
+                {(notice || (canManageNotice && editingNotice)) && (
                     <section className="room-notice" aria-label="채팅방 공지">
                         {canManageNotice && editingNotice ? (
                             <form
-                                onSubmit={(e) => {
+                                onSubmit={async (e) => {
                                     e.preventDefault()
-                                    if (!noticeDraft.trim()) return
-                                    onSaveNotice(noticeDraft)
+                                    if (!noticeDraft.trim() || !await onChangeNotice(noticeDraft)) return
                                     notify('공지를 저장했어요.')
                                     setEditingNotice(false)
                                 }}
@@ -352,6 +363,7 @@ const Chat = ({
                                     id="roomNotice"
                                     autoFocus
                                     value={noticeDraft}
+                                    maxLength={500}
                                     placeholder="채팅방에 알릴 내용을 입력하세요"
                                     onChange={(e) => setNoticeDraft(e.target.value)}
                                 />
@@ -367,7 +379,7 @@ const Chat = ({
                                         className="lux-btn lux-btn-soft"
                                         onClick={async () => {
                                             if (!await confirmAction('이 채팅방의 공지를 내릴까요?', '공지 내리기')) return
-                                            onRemoveNotice()
+                                            if (!await onChangeNotice('')) return
                                             notify('공지를 내렸어요.')
                                             setNoticeDraft('')
                                             setEditingNotice(false)
@@ -380,18 +392,15 @@ const Chat = ({
                         ) : (
                             <div className="room-notice-bar">
                                 <strong>공지</strong>
-                                <span>{notice || '등록된 공지가 없어요.'}</span>
+                                <span>{notice}</span>
 
                                 {canManageNotice && (
                                     <button
                                         type="button"
                                         className="lux-btn lux-btn-soft"
-                                        onClick={() => {
-                                            setNoticeDraft(notice)
-                                            setEditingNotice(true)
-                                        }}
+                                        onClick={openNotice}
                                     >
-                                        {notice ? '수정' : '등록'}
+                                        수정
                                     </button>
                                 )}
                             </div>
@@ -427,8 +436,8 @@ const Chat = ({
                                     isGroup={isGroup}
                                     myId={currentUser.id}
                                     onOpenSchedule={onOpenSchedule}
-                                    onAddMeeting={saveMeeting}
-                                    meetingHidden={Boolean(meetings[item.id]) && skips.includes(skipKey(item.id, meetings[item.id]))}
+                                    onAddMeeting={() => setNewMeeting(meetings[item.id] ?? meetingDraft(room, item))}
+                                    meetingHidden={!preferences.schedule || (Boolean(meetings[item.id]) && skips.includes(skipKey(item.id, meetings[item.id])))}
                                     onSkipMeeting={() => setSkips(skipMeeting(currentUser, skipKey(item.id, meetings[item.id])))}
                                     onChange={onChangeMessage}
                                 />

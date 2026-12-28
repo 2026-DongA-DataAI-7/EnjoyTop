@@ -79,7 +79,7 @@ body, #root, #root:has(.home-page), #root :where(.workfit-shell,.signup-page,.au
   color: #205a60;
   border-color: #bde2de;
 }
-#root :where(.board-danger,.sc-delete,.message-buttons .remove,.message-menu button:last-child,.approval-actions button:last-child,button[aria-label*="삭제"]) {
+#root :where(.board-danger,.sc-delete,.message-buttons .remove,.message-menu .remove,.approval-actions button:last-child,button[aria-label*="삭제"]) {
   background: linear-gradient(115deg,#ffe4ec,#ffede3);
   color: #992d50;
   border-color: #f5cad5;

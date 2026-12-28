@@ -1,4 +1,4 @@
-const defaults = { size: 'normal', urban: true, transparency: 40, wallpaper: '', enter: true, replies: true, nearby: true }
+const defaults = { size: 'normal', urban: true, transparency: 40, wallpaper: '', enter: true, replies: true, nearby: true, schedule: true }
 const key = user => 'workfit.preferences.v1.' + JSON.stringify([user.companyId, user.id])
 
 function readPreferences(user) {

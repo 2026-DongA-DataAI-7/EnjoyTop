@@ -10,8 +10,11 @@ const dateFormat = new Intl.DateTimeFormat('ko-KR', {
 })
 const dateText = (date) => dateFormat.format(new Date(date))
 
+const NoticeBadge = ({ post }) => post.isNotice ? <span className="notice-badge">공지</span> : null
+
 // 글쓰기와 수정에서 같은 입력 폼을 사용해요.
-const PostForm = ({ post, busy, onSave, onCancel }) => {
+const PostForm = ({ post, busy, canNotice, onSave, onCancel }) => {
+  const [isNotice, setIsNotice] = useState(false)
   const [title, setTitle] = useState(post?.title ?? '')
   const [content, setContent] = useState(post?.content ?? '')
   const [warning, setWarning] = useState('')
@@ -24,11 +27,18 @@ const PostForm = ({ post, busy, onSave, onCancel }) => {
       return
     }
     setWarning('')
-    onSave({ title: title.trim(), content: content.trim() })
+    onSave({ title: title.trim(), content: content.trim(), ...(canNotice && { isNotice }) })
   }
 
   return (
     <form className="board-card board-form" onSubmit={submit}>
+      {canNotice && (
+        <label className="notice-check">
+          <input type="checkbox" checked={isNotice} disabled={busy}
+            onChange={(e) => setIsNotice(e.target.checked)} />
+          공지로 등록
+        </label>
+      )}
       <label htmlFor="postTitle">제목 <span>{title.length} / 120</span></label>
       <input id="postTitle" name="title" value={title} maxLength={120} disabled={busy}
         placeholder="제목을 입력해 주세요" onChange={(e) => setTitle(e.target.value)} />
@@ -127,7 +137,7 @@ const Comments = ({ post, api, onUpdate, hint }) => {
   )
 }
 
-const BoardView = ({ section, sectionTitle, initialPosts }) => {
+const BoardView = ({ section, sectionTitle, initialPosts, isAdmin }) => {
   const api = useMemo(() => createBoardApi(section), [section])
   const commentHint = {
     celebrations: '축하의 마음을 댓글로 남겨 주세요.',
@@ -292,7 +302,7 @@ const BoardView = ({ section, sectionTitle, initialPosts }) => {
                       }}>
                         <span className="board-number">{posts.length - posts.indexOf(post)}</span>
                         <button className="post-title" type="button" disabled={busy}
-                          onClick={() => openPost(post.id)}>{post.title}</button>
+                          onClick={() => openPost(post.id)}><NoticeBadge post={post} />{post.title}</button>
                         <button type="button" className="comment-toggle" aria-expanded={expanded === post.id}
                           aria-label={post.title + (commentHint && !post.comments?.length ? ' 댓글 쓰기' : ' 댓글 ' + (post.comments?.length ?? 0) + '개')}
                           disabled={busy} onClick={() => setExpanded(expanded === post.id ? null : post.id)}>
@@ -320,13 +330,14 @@ const BoardView = ({ section, sectionTitle, initialPosts }) => {
         )}
 
         {(view === 'create' || view === 'edit') && (
-          <PostForm post={selected} busy={busy} onSave={savePost}
+          <PostForm post={selected} busy={busy}
+            canNotice={isAdmin && view === 'create' && section === 'board'} onSave={savePost}
             onCancel={() => moveTo(view === 'edit' ? 'detail' : 'list')} />
         )}
 
         {view === 'detail' && selected && (
           <article className="board-card board-detail">
-            <h2>{selected.title}</h2>
+            <h2><NoticeBadge post={selected} />{selected.title}</h2>
             <div className="board-meta">
               <strong>{selected.authorName}</strong>
               <time dateTime={selected.createdAt}>{dateText(selected.createdAt)}</time>
@@ -365,7 +376,7 @@ const BoardView = ({ section, sectionTitle, initialPosts }) => {
 // 응답이 늦거나 실패하면 새 게시판으로 넘어가 불러오는 상태나 오류를 보여줘요.
 const waitLimit = 400
 
-const Board = ({ section = 'board', sectionTitle = '게시판' }) => {
+const Board = ({ section = 'board', sectionTitle = '게시판', isAdmin = false }) => {
   const [shown, setShown] = useState(null)
   const ready = shown?.section === section
 
@@ -385,7 +396,7 @@ const Board = ({ section = 'board', sectionTitle = '게시판' }) => {
   if (!shown) return <section className="board-page" aria-busy="true" />
   return (
     <BoardView key={shown.section} section={shown.section} sectionTitle={shown.sectionTitle}
-      initialPosts={shown.posts} />
+      initialPosts={shown.posts} isAdmin={isAdmin} />
   )
 }
 

@@ -62,7 +62,7 @@ const MessageDialog = ({ item, action, onChange, onClose }) => {
   )
 }
 
-const MessageActions = ({ item, onChange }) => {
+const MessageActions = ({ item, canChange, onChange, onAddMeeting }) => {
   const [mode, setMode] = useState('')
   const toolsRef = useRef(null)
   const triggerRef = useRef(null)
@@ -96,7 +96,7 @@ const MessageActions = ({ item, onChange }) => {
         ref={triggerRef}
         type="button"
         className="message-more"
-        aria-label="내 메시지 더보기"
+        aria-label="메시지 더보기"
         aria-expanded={mode === 'menu'}
         onClick={() => setMode(mode === 'menu' ? '' : 'menu')}
       >
@@ -104,8 +104,15 @@ const MessageActions = ({ item, onChange }) => {
       </button>
       {mode === 'menu' && (
         <div className="message-menu" role="group" aria-label="메시지 관리">
-          <button type="button" onClick={() => setMode('edit')}>수정</button>
-          <button type="button" onClick={() => setMode('delete')}>삭제</button>
+          {!item.meeting?.saved && (
+            <button type="button" onClick={() => { close(); onAddMeeting() }}>일정 추가</button>
+          )}
+          {canChange && (
+            <>
+              <button type="button" onClick={() => setMode('edit')}>수정</button>
+              <button type="button" className="remove" onClick={() => setMode('delete')}>삭제</button>
+            </>
+          )}
         </div>
       )}
       {(mode === 'edit' || mode === 'delete') && (
@@ -117,29 +124,35 @@ const MessageActions = ({ item, onChange }) => {
 
 const ChatMessage = ({ item, isGroup, myId, onChange, onOpenSchedule, onAddMeeting, meetingHidden, onSkipMeeting, timeHidden }) => {
   const text = messageText(item)
+  const canChange = canChangeMessage(item, myId)
+  const showActions = item.status !== 2 && (canChange || !item.meeting?.saved)
+  const actions = showActions && (
+    <MessageActions item={item} canChange={canChange} onChange={onChange} onAddMeeting={onAddMeeting} />
+  )
   return (
     <li data-message-id={item.id} className={`chat-message ${item.sender}`}>
       {isGroup && item.sender === 'other' && <strong className="chat-sender">{item.senderName}</strong>}
       <div className="message-line">
-        {canChangeMessage(item, myId) && <MessageActions item={item} onChange={onChange} />}
+        {item.sender === 'me' && actions}
         <div className={`chat-bubble ${item.sender}`} data-deleted={item.status === 2}>
           {text && <span>{text}</span>}
           {item.status !== 2 && <ChatAttachments items={item.attachments} />}
         </div>
+        {item.sender !== 'me' && actions}
       </div>
       {item.status !== 2 && item.meeting && (
         !item.meeting.saved ? !meetingHidden && (
           <div className="chat-calendar-ask">
             <span>일정에 추가할까요? <b>{item.meeting.date} {item.meeting.time}</b></span>
             <button type="button" aria-label={item.meeting.title + ' 일정에 추가'}
-              onClick={() => onAddMeeting(item.meeting)}>추가</button>
+              onClick={onAddMeeting}>추가</button>
             <button type="button" className="chat-calendar-skip" title="닫기"
               aria-label={item.meeting.title + ' 일정 제안 닫기'} onClick={onSkipMeeting}>×</button>
           </div>
         ) : (
           <button type="button" className="chat-calendar-link"
-            onClick={() => onOpenSchedule(item.meeting.date)}>
-            내 일정에 등록됨{' · '}{item.meeting.date} {item.meeting.time} ›
+            onClick={() => onOpenSchedule(item.meeting.saved.date)}>
+            내 일정에 등록됨{' · '}{item.meeting.saved.date} {item.meeting.saved.time} ›
           </button>
         )
       )}
