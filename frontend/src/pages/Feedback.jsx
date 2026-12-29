@@ -1,3 +1,4 @@
+import { Check, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import '../styles/Feedback.css'
 
@@ -40,9 +41,9 @@ const Feedback = () => {
   return <>
     <div className="wf-notices" role="status" aria-live="polite" aria-atomic="true">
       {notice && <div className="wf-toast">
-        <span aria-hidden="true">✓</span>
+        <span aria-hidden="true"><Check size={18} /></span>
         <div>{notice.message}</div>
-        <button type="button" aria-label="알림 닫기" onClick={() => setNotice(null)}>×</button>
+        <button type="button" aria-label="알림 닫기" onClick={() => setNotice(null)}><X size={18} aria-hidden="true" /></button>
       </div>}
     </div>
     <dialog className="wf-confirm" ref={dialog} aria-labelledby="wf-confirm-title"

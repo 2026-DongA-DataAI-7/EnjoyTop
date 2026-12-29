@@ -1,3 +1,4 @@
+import { X } from 'lucide-react'
 import { respondToInvite } from '../api/scheduleApi'
 import { problemText } from '../api/request'
 import { useEffect, useId, useRef, useState } from 'react'
@@ -194,7 +195,7 @@ const ChatMessage = ({ item, unread, isGroup, myId, onChange, onOpenSchedule, on
             <button type="button" aria-label={item.meeting.title + ' 일정에 추가'}
               onClick={onAddMeeting}>추가</button>
             <button type="button" className="chat-calendar-skip" title="닫기"
-              aria-label={item.meeting.title + ' 일정 제안 닫기'} onClick={onSkipMeeting}>×</button>
+              aria-label={item.meeting.title + ' 일정 제안 닫기'} onClick={onSkipMeeting}><X size={18} aria-hidden="true" /></button>
           </div>
         ) : (
           <button type="button" className="chat-calendar-link"

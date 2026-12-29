@@ -1,3 +1,4 @@
+import { X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { findRestaurants } from '../api/nearbyRestaurants'
 import '../styles/NearbyRestaurants.css'
@@ -56,7 +57,7 @@ const NearbyRestaurants = ({ draft, onPick, limit }) => {
       }}>
         <header>
           <h2 id="food-title">주변 음식점</h2>
-          <button type="button" aria-label="닫기" onClick={() => dialog.current.close()}>×</button>
+          <button type="button" aria-label="닫기" onClick={() => dialog.current.close()}><X size={18} aria-hidden="true" /></button>
         </header>
         <p>내 위치에서 직선거리 1km 이내의 음식점을 가까운 순서로 최대 5곳 보여드려요.</p>
         <p>검색하면 위치를 소수점 둘째 자리로 반올림해 외부 지도 서비스(Overpass)에 보냅니다. 채팅에는 내 위치가 표시되지 않아요.</p>

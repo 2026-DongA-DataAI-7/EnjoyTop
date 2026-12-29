@@ -18,8 +18,8 @@
   flex: none;
   margin-bottom: 2px;
   padding: 1px 4px;
-  color: #5846aa;
-  background: #ffffffea;
+  color: var(--wf-primary);
+  background: var(--wf-bg);
   border-radius: 6px;
   font-size: 12px;
   font-weight: 700;
@@ -27,9 +27,9 @@
 }
 
 .message-line .chat-bubble[data-deleted="true"] {
-  border: 1px dashed #bdc8d7;
-  background: #f7f9fc;
-  color: #58687c;
+  border: 1px dashed var(--wf-line);
+  background: var(--wf-side);
+  color: var(--wf-text-sub);
   font-size: 13px;
 }
 
@@ -54,10 +54,10 @@
   height: 36px;
   padding: 0;
   border-radius: 50%;
-  background: #ffffffed;
-  color: #38475c;
+  background: var(--wf-bg);
+  color: var(--wf-text);
   font: bold 22px/1 var(--sans);
-  box-shadow: 0 1px 5px #1824381a;
+  box-shadow: none;
 }
 
 /* 터치 화면은 버튼을 항상 표시하고, PC는 마우스나 키보드로 접근하면 표시해요. */
@@ -82,10 +82,10 @@
   flex-direction: column;
   width: 112px;
   padding: 3px;
-  background: white;
+  background: var(--wf-bg);
   border: 1px solid var(--urban-border);
   border-radius: 12px;
-  box-shadow: 0 4px 18px #18243824;
+  box-shadow: none;
 }
 
 /* 상대 메시지는 ⋮가 말풍선 오른쪽에 있어서 메뉴도 오른쪽으로 열어요. */
@@ -116,23 +116,23 @@
 }
 
 .message-menu button:hover { background: var(--urban-accent-soft); }
-.message-menu .remove { color: #b12931; }
-.message-menu .remove:hover { background: #fff0f0; }
+.message-menu .remove { color: var(--wf-danger); }
+.message-menu .remove:hover { background: var(--wf-side); }
 
 .message-dialog {
   width: min(420px, calc(100% - 28px));
   max-height: 85dvh;
   padding: 22px;
   border: 1px solid var(--urban-border);
-  border-radius: 18px;
-  background: white;
+  border-radius: 12px;
+  background: var(--wf-bg);
   color: var(--urban-ink);
-  box-shadow: 0 18px 55px #14264230;
+  box-shadow: var(--wf-shadow);
   line-height: 1.55;
   text-align: left;
 }
 
-.message-dialog::backdrop { background: rgb(17 27 53 / 36%); }
+.message-dialog::backdrop { background: var(--wf-overlay); }
 
 .message-dialog h2 {
   margin: 0 0 14px;
@@ -146,7 +146,7 @@
   width: 100%;
   padding: 12px;
   resize: vertical;
-  border: 1px solid #c6d1e0;
+  border: 1px solid var(--wf-line);
   border-radius: 10px;
   font-size: 16px;
   line-height: 1.55;
@@ -165,25 +165,25 @@
 .message-buttons button {
   padding: 10px 18px;
   border-radius: 10px;
-  background: #eff2f6;
+  background: var(--wf-side);
 }
 
-.message-buttons .save { color: white; background: var(--urban-accent); }
-.message-buttons .remove { color: white; background: #b12931; }
-.message-buttons button:disabled { background: #e3e8f0; color: #657185; cursor: default; }
+.message-buttons .save { color: var(--wf-on-primary); background: var(--urban-accent); }
+.message-buttons .remove { color: var(--wf-on-primary); background: var(--wf-danger); }
+.message-buttons button:disabled { background: var(--wf-selected); color: var(--wf-text-sub); cursor: default; }
 
 .chat-message .chat-calendar-link {
   max-width: 100%;
   padding: 7px 12px;
   margin-top: 4px;
-  color: #1e49ab;
-  background: #f1f6ff;
-  border: 1px solid #c9d9ff;
+  color: var(--wf-primary);
+  background: var(--wf-side);
+  border: 1px solid var(--wf-line);
   border-radius: 12px;
   font: 600 13px/1.5 var(--sans, sans-serif);
   cursor: pointer;
 }
-.chat-message .chat-calendar-link:hover { background: #e1ecff; }
+.chat-message .chat-calendar-link:hover { background: var(--wf-selected); }
 
 .chat-calendar-ask {
   display: flex;
@@ -193,9 +193,9 @@
   box-sizing: border-box;
   padding: 6px 6px 6px 12px;
   margin-top: 4px;
-  color: #45416a;
-  background: white;
-  border: 1px solid #dfe3f4;
+  color: var(--wf-text-sub);
+  background: var(--wf-bg);
+  border: 1px solid var(--wf-line);
   border-radius: 12px;
   font-size: 13px;
 }
@@ -217,8 +217,8 @@
   margin-left: -4px;
   background: transparent;
   box-shadow: none;
-  color: #6b6885;
+  color: var(--wf-text-sub);
   font-size: 18px;
   line-height: 1;
 }
-#root .chat-calendar-skip:hover { background: #eeeaff; }
+#root .chat-calendar-skip:hover { background: var(--wf-side); }

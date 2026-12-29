@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react'
 import { notify, confirmAction } from '../data/feedback'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createBoardApi } from '../api/boardApi'
@@ -265,7 +266,7 @@ const BoardView = ({ section, sectionTitle, initialPosts, isAdmin }) => {
               </div>
               <button type="button" className="board-primary" disabled={busy}
                 onClick={() => { setSelected(null); moveTo('create') }}>
-                <span aria-hidden="true">＋</span> 글쓰기
+                <Plus size={18} aria-hidden="true" /> 글쓰기
               </button>
             </div>
 

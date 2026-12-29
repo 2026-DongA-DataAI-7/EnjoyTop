@@ -1,8 +1,4 @@
-import refresh24 from '../assets/refresh-24.png'
-import refresh30 from '../assets/refresh-30.png'
-import refresh36 from '../assets/refresh-36.png'
-import refresh48 from '../assets/refresh-48.png'
-import refresh72 from '../assets/refresh-72.png'
+import { RefreshCw, X } from 'lucide-react'
 import Preferences from './Preferences'
 import { notify, confirmAction } from '../data/feedback'
 import { request, problemText } from '../api/request'
@@ -105,7 +101,7 @@ const AccountPanel = ({
                   <h2 id="relation-heading">관계 설정</h2>
                   <small>직원별 관계와 말투 강도를 선택하세요.</small>
                 </div>
-                <button type="button" aria-label="닫기" onClick={closeRelations}>×</button>
+                <button type="button" aria-label="닫기" onClick={closeRelations}><X size={18} aria-hidden="true" /></button>
               </header>
               <div className="relation-list">
                 {employees.length === 0 && <p>표시할 직원이 없습니다.</p>}
@@ -270,8 +266,7 @@ function AdminPanel({ setPage }) {
               setNotice('')
               setReload(n => n + 1)
             }}>
-            <img width="24" height="24" alt="" src={refresh24}
-              srcSet={`${refresh24} 1x, ${refresh30} 1.25x, ${refresh36} 1.5x, ${refresh48} 2x, ${refresh72} 3x`} />
+            <RefreshCw size={18} aria-hidden="true" />
           </button>
         </div>
         <h1>관리자 설정</h1>

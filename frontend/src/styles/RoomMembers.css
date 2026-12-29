@@ -6,10 +6,10 @@
   overflow-y: auto;
   padding: 20px;
   border: 1px solid var(--urban-border);
-  border-radius: 20px;
+  border-radius: 12px;
   background: var(--urban-surface);
   color: var(--urban-ink);
-  box-shadow: 0 20px 70px #17295626;
+  box-shadow: var(--wf-shadow);
   text-align: left;
   line-height: 1.5;
   overscroll-behavior: contain;
@@ -17,7 +17,7 @@
 
 /* showModal()로 창을 열면 뒤의 채팅 화면이 조금 어두워져요. */
 .room-members::backdrop {
-  background: rgb(17 27 53 / 34%);
+  background: var(--wf-overlay);
 }
 
 .members-heading,
@@ -110,13 +110,13 @@
 .room-members .members-permission {
   background: var(--urban-accent-soft);
   border-color: transparent;
-  color: #2448c7;
+  color: var(--wf-primary);
 }
 
 .room-members .members-remove {
-  background: #fff;
-  border-color: #f3d2d2;
-  color: #ae3030;
+  background: var(--wf-bg);
+  border-color: var(--wf-danger-line);
+  color: var(--wf-danger);
 }
 
 .room-members button:hover {
@@ -140,9 +140,9 @@
 }
 
 #root .chat-header button.exit-room {
-  background: linear-gradient(120deg,#ffe5eb,#ffefea);
-  color: #94294b;
-  border: 1px solid #f6cdda;
+  background: var(--wf-danger-soft);
+  color: var(--wf-danger);
+  border: 1px solid var(--wf-danger-line);
   white-space: nowrap;
 }
 #root .exit-confirm h2 { margin: 0 0 14px; font-size: 19px; }

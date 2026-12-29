@@ -90,7 +90,7 @@ function Preferences({ user, onClose }) {
       {!draft.enter && <small>메시지는 전송 버튼으로 보낼 수 있어요.</small>}
       {error && <p role="alert">{error}</p>}
       <div className="wf-actions">
-        <button type="button" disabled={busy} onClick={() => { setMode("city"); setDraft({ ...defaults }); setError('') }}>기본값 복원</button>
+        <button type="button" disabled={busy} onClick={() => { setMode(defaults.urban ? 'city' : 'off'); setDraft({ ...defaults }); setError('') }}>기본값 복원</button>
         <button type="button" onClick={onClose}>취소</button>
         <button type="submit" disabled={busy || missing}>저장</button>
       </div>

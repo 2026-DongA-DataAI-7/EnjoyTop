@@ -7,8 +7,8 @@
 [data-page="schedule"] .workfit-nav { overflow: auto; }
 .schedule {
   padding: 24px clamp(16px, 3vw, 48px);
-  background: #f5f7fb;
-  color: #182438;
+  background: var(--wf-side);
+  color: var(--wf-text);
   overflow: auto;
   color-scheme: light;
   font: 14px/1.5 var(--sans, sans-serif);
@@ -16,58 +16,59 @@
 .sc-wrap { max-width: 1280px; margin: auto; }
 .schedule h1, :is(.schedule, .sc-dialog) h2 { margin: 0; color: inherit; font-size: 18px; }
 .schedule h1 { font-size: 24px; }
-.schedule p { color: #586981; font-size: 13px; }
-:is(.schedule, .sc-dialog) [role="alert"] { color: #b12931; }
+.schedule p { color: var(--wf-text-sub); font-size: 13px; }
+:is(.schedule, .sc-dialog) [role="alert"] { color: var(--wf-danger); }
 .sc-bar { display: flex; align-items: center; gap: 8px; }
 .sc-bar h1, .sc-month button:last-child, .sc-delete { margin-right: auto; }
 .sc-month button:last-child { margin: 0 0 0 auto; }
 :is(.schedule, .sc-dialog) button {
-  background: white; color: inherit; border: 1px solid #dce3ee;
+  background: var(--wf-bg); color: inherit; border: 1px solid var(--wf-line);
   border-radius: 9px; font: inherit; padding: 8px 14px; cursor: pointer;
 }
-:is(.schedule, .sc-dialog) button:hover { background: #eef3ff; }
-:is(.schedule, .sc-dialog) button:focus-visible { outline: 2px solid #325de3; outline-offset: -2px; }
-:is(.schedule, .sc-dialog) .sc-primary { background: #315bdf; color: white; border-color: transparent; font-weight: 700; }
-:is(.schedule, .sc-dialog) .sc-primary:hover { background: #2345ba; }
+:is(.schedule, .sc-dialog) button:hover { background: var(--wf-side); }
+:is(.schedule, .sc-dialog) button:focus-visible { outline: 2px solid var(--wf-primary); outline-offset: -2px; }
+:is(.schedule, .sc-dialog) .sc-primary { background: var(--wf-primary); color: var(--wf-on-primary); border-color: transparent; font-weight: 700; }
+:is(.schedule, .sc-dialog) .sc-primary:hover { background: var(--wf-primary); }
 .sc-layout { margin: 18px 0; display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 18px; align-items: start; }
-.sc-card { background: white; border: 1px solid #dfe6ef; border-radius: 16px; overflow: hidden; }
+.sc-card { background: var(--wf-bg); border: 1px solid var(--wf-line); border-radius: 12px; overflow: hidden; }
 /* 양 끝 칸의 폭을 같게 해서 "오늘" 버튼과 관계없이 화살표와 연월을 가운데에 둡니다. */
 .sc-month { display: grid; grid-template-columns: 1fr auto auto auto 1fr; padding: 16px; }
 .sc-month > button:first-child { grid-column: 2; }
+.sc-month > button:last-child { white-space: nowrap; }
 #root .sc-arrow { display: grid; place-items: center; flex: none; width: 34px; height: 34px; padding: 0; }
-.sc-grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 1px; background: #e7edf5; }
-.sc-grid > strong, .sc-grid > div { text-align: center; background: #f8faff; padding-block: 8px; }
-.sc-grid > :nth-child(7n+1) { color: #bc404d; }
-.sc-grid > :nth-child(7n) { color: #2955bf; }
+.sc-grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 1px; background: var(--wf-selected); }
+.sc-grid > strong, .sc-grid > div { text-align: center; background: var(--wf-bg); padding-block: 8px; }
+.sc-grid > :nth-child(7n+1) { color: var(--wf-danger); }
+.sc-grid > :nth-child(7n) { color: var(--wf-primary); }
 .schedule .sc-day { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 5px; border: 0; border-radius: 0; text-align: left; }
-.sc-day[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #3967eb; background: #f1f6ff; }
+.sc-day[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--wf-primary); background: var(--wf-side); }
 .sc-day span { width: 24px; line-height: 24px; text-align: center; border-radius: 50%; }
-.sc-day[aria-current] span { color: white; background: #315bdf; }
-.sc-day em { font: 11px var(--sans); color: #475673; }
-.schedule [data-kind] { background: #e7efff; color: #2248a5; border-radius: 5px; padding: 1px 5px; font-size: 12px; }
-.schedule [data-kind="회의"] { background: #dff6ef; color: #076959; }
-.schedule [data-kind="마감"] { background: #ffebec; color: #a32539; }
-.schedule [data-kind="개인"] { background: #f2eaff; color: #6e36ad; }
+.sc-day[aria-current] span { color: var(--wf-on-primary); background: var(--wf-primary); }
+.sc-day em { font: 11px var(--sans); color: var(--wf-text-sub); }
+.schedule [data-kind] { background: var(--wf-side); color: var(--wf-primary); border-radius: 8px; padding: 1px 5px; font-size: 12px; }
+.schedule [data-kind="회의"] { background: var(--wf-selected); color: var(--wf-primary); }
+.schedule [data-kind="마감"] { background: var(--wf-danger-soft); color: var(--wf-danger); }
+.schedule [data-kind="개인"] { background: var(--wf-bubble); color: var(--wf-text-sub); }
 .sc-day small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sc-agenda { padding: 18px; }
 .sc-agenda button { width: 100%; text-align: left; margin-top: 12px; overflow-wrap: anywhere; }
 .sc-agenda strong, .sc-agenda span { display: block; margin-top: 6px; }
-.sc-agenda span { color: #5b6a80; white-space: pre-wrap; font-size: 13px; }
-.sc-dialog { font: 14px/1.5 var(--sans, sans-serif); color-scheme: light; width: min(420px,94vw); margin: auto; border: 0; border-radius: 16px; padding: 22px; color: #182438; background: white; max-height: 90dvh; }
-.sc-dialog::backdrop { background: #14274666; }
+.sc-agenda span { color: var(--wf-text-sub); white-space: pre-wrap; font-size: 13px; }
+.sc-dialog { font: 14px/1.5 var(--sans, sans-serif); color-scheme: light; width: min(420px,94vw); margin: auto; border: 0; border-radius: 12px; padding: 22px; color: var(--wf-text); background: var(--wf-bg); max-height: 90dvh; }
+.sc-dialog::backdrop { background: var(--wf-overlay); }
 .sc-dialog form, .sc-dialog label { display: grid; gap: 12px; }
 .sc-dialog label { gap: 5px; }
 .sc-dialog fieldset { display: grid; gap: 10px; border: 0; margin: 0; padding: 0; min-width: 0; }
 .sc-times { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
-.sc-dialog small { color: #536386; }
+.sc-dialog small { color: var(--wf-text-sub); }
 .sc-selected { display: flex; flex-wrap: wrap; gap: 6px; }
-.sc-dialog .sc-selected button { padding: 4px 9px; border-radius: 16px; background: #eef3ff; color: #2345ba; font-size: 13px; }
+.sc-dialog .sc-selected button { padding: 4px 9px; border-radius: 12px; background: var(--wf-side); color: var(--wf-primary); font-size: 13px; }
 .sc-invite { margin-top: 6px; line-height: 1.6; overflow-wrap: anywhere; }
-.sc-invite button { margin: 6px 6px 0 0; padding: 5px 12px; background: white; color: #2545a3; border: 1px solid #cad6fb; border-radius: 8px; cursor: pointer; }
-.sc-invite button:first-of-type { background: #2345ba; color: white; }
-:is(.schedule, .sc-dialog) :is(input,textarea,select) { width: 100%; padding: 9px; font: inherit; border: 1px solid #ccd7e4; border-radius: 8px; background: white; color: inherit; }
+.sc-invite button { margin: 6px 6px 0 0; padding: 5px 12px; background: var(--wf-bg); color: var(--wf-primary); border: 1px solid var(--wf-line); border-radius: 8px; cursor: pointer; }
+.sc-invite button:first-of-type { background: var(--wf-primary); color: var(--wf-on-primary); }
+:is(.schedule, .sc-dialog) :is(input,textarea,select) { width: 100%; padding: 9px; font: inherit; border: 1px solid var(--wf-line); border-radius: 8px; background: var(--wf-bg); color: inherit; }
 .sc-dialog form .sc-bar { justify-content: flex-end; }
-.sc-dialog .sc-delete { color: #b12931; }
+.sc-dialog .sc-delete { color: var(--wf-danger); }
 @media(max-width: 1100px) {
   .sc-layout { grid-template-columns: minmax(0,1fr); }
 }
@@ -166,8 +167,8 @@
 /* 공휴일은 날짜와 같은 줄에 두어 일정 표시 공간을 유지 */
 #root .sc-day[data-holiday]:not([aria-current]) > span,
 #root .sc-grid .sc-day:nth-child(7n+1):not([aria-current]) > span,
-.sc-holiday, .sc-holiday-note { color: #b32d49; font-weight: 700; }
-#root .sc-day[data-holiday][aria-current] > span { background: #bd3651; color: white; }
+.sc-holiday, .sc-holiday-note { color: var(--wf-danger); font-weight: 700; }
+#root .sc-day[data-holiday][aria-current] > span { background: var(--wf-danger); color: var(--wf-on-primary); }
 .sc-holiday {
   position: absolute; top: 2px; left: 30px; right: 3px;
   font-size: 12px; line-height: 24px; text-align: left;
@@ -175,12 +176,12 @@
 }
 .sc-day:has(em) .sc-holiday { right: 27px; }
 .sc-holiday-note {
-  background: #fff0f3; padding: 7px 12px; font-size: 14px; border-radius: 10px;
+  background: var(--wf-side); padding: 7px 12px; font-size: 14px; border-radius: 10px;
 }
 @container day (max-width: 74px) or ((max-width: 98px) and (min-height: 69px)) {
   .sc-day .sc-holiday, .sc-day:has(em) .sc-holiday {
     top: 9px; right: auto; width: 6px; height: 6px;
-    font-size: 0; background: #c63251; border-radius: 50%;
+    font-size: 0; background: var(--wf-danger); border-radius: 50%;
   }
 }
 @container day (max-width: 42px) {
@@ -194,7 +195,7 @@
 #root .schedule .sc-grid > strong,
 #root .schedule .sc-grid > div,
 #root .schedule .sc-grid > button.sc-day {
-  background: #fff;
+  background: var(--wf-bg);
 }
 
 /* "n년 n월"을 누르면 열리는 연도·월 선택 창 */
@@ -226,20 +227,20 @@
   width: 248px;
   box-sizing: border-box;
   padding: 12px;
-  border: 1px solid #dcd9ec;
-  border-radius: 14px;
-  background: white;
-  box-shadow: 0 12px 32px #2f2a5526;
+  border: 1px solid var(--wf-line);
+  border-radius: 12px;
+  background: var(--wf-bg);
+  box-shadow: var(--wf-shadow);
 }
 .month-picker-year { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 #root .month-picker-year label { display: flex; align-items: center; gap: 6px; font-size: 15px; }
 #root .month-picker-year input { width: 68px; padding: 6px; text-align: center; font-weight: 700; }
-#root .month-picker-year input[aria-invalid="true"] { border-color: #b12931; }
+#root .month-picker-year input[aria-invalid="true"] { border-color: var(--wf-danger); }
 .month-picker-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 #root .month-picker-grid button { padding: 8px 0; border-color: transparent; background: transparent; box-shadow: none; }
 #root .month-picker-grid button:hover:enabled { background: var(--wf-soft); }
-#root .month-picker-grid button[aria-current] { border-color: #6a69c7; }
-#root .month-picker-grid button[aria-pressed="true"] { background: #6a69c7; color: white; font-weight: 700; }
+#root .month-picker-grid button[aria-current] { border-color: var(--wf-primary); }
+#root .month-picker-grid button[aria-pressed="true"] { background: var(--wf-primary); color: var(--wf-on-primary); font-weight: 700; }
 .month-picker button:disabled { opacity: .4; cursor: default; }
 @media (prefers-reduced-motion: no-preference) {
   .month-picker-panel { transform-origin: top; animation: menu-open 160ms ease-out; }

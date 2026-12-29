@@ -4,47 +4,47 @@
   max-height: 88dvh;
   overflow: auto;
   padding: 0;
-  border: 1px solid #deddf1;
-  border-radius: 22px;
-  color: #27263f;
-  background: linear-gradient(145deg, #f6f3ff, white 45%);
-  box-shadow: 0 20px 60px #28285926;
+  border: 1px solid var(--wf-line);
+  border-radius: 12px;
+  color: var(--wf-text);
+  background: var(--wf-side);
+  box-shadow: var(--wf-shadow);
 }
-.wf-preferences::backdrop { background: #20233b59; }
+.wf-preferences::backdrop { background: var(--wf-overlay); }
 .wf-settings { display: grid; gap: 10px; padding: clamp(16px, 4vw, 26px); }
 .wf-settings h2 { margin: 0; font-size: 21px; }
-.wf-settings small { color: #58617b; }
+.wf-settings small { color: var(--wf-text-sub); }
 .wf-settings label {
   display: flex; align-items: center; justify-content: space-between;
-  min-height: 40px; font-size: 15px; border-bottom: 1px solid #edeafa;
+  min-height: 40px; font-size: 15px; border-bottom: 1px solid var(--wf-line);
 }
-.wf-settings input[type="checkbox"] { width: 18px; height: 18px; accent-color: #6251c6; }
+.wf-settings input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--wf-primary); }
 .wf-settings select, .wf-actions button {
-  border: 1px solid #deddf1; border-radius: 10px; padding: 8px 12px;
-  background: white; color: inherit; font: inherit; cursor: pointer;
+  border: 1px solid var(--wf-line); border-radius: 10px; padding: 8px 12px;
+  background: var(--wf-bg); color: inherit; font: inherit; cursor: pointer;
 }
-.wf-sample { padding: 14px; border-radius: 12px; background: #edf2ff; font-size: 14px; }
+.wf-sample { padding: 14px; border-radius: 12px; background: var(--wf-side); font-size: 14px; }
 .wf-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; font-size: 14px; }
 .wf-actions button:first-child { margin-right: auto; }
-.wf-actions button[type="submit"] { background: linear-gradient(110deg,#6754ca,#4161bc); color: white; }
-.wf-settings [role="alert"] { color: #ac2440; }
+.wf-actions button[type="submit"] { background: var(--wf-primary); color: var(--wf-on-primary); }
+.wf-settings [role="alert"] { color: var(--wf-danger); }
 #root .chat-list[data-size="small"] .chat-bubble, .wf-sample[data-size="small"] { font-size: 13px; }
 #root .chat-list[data-size="large"] .chat-bubble, .wf-sample[data-size="large"] { font-size: 18px; }
 
 .wf-settings input[type=file] { min-width: 0; width: 100%; font-size: 13px; }
 .wf-settings input::file-selector-button {
-  border: 0; border-radius: 10px; background: #ebe8ff; color: #48388f;
+  border: 0; border-radius: 10px; background: var(--wf-side); color: var(--wf-primary);
   padding: 9px 12px; margin-right: 10px; cursor: pointer;
 }
 .wf-background-preview {
   height: 108px; display: grid; place-items: center;
-  background-color: #f3f5fa; border-radius: 14px; border: 1px solid #e4e4f2;
+  background-color: var(--wf-side); border-radius: 12px; border: 1px solid var(--wf-line);
 }
 .wf-background-preview span {
-  padding: 7px 12px; border-radius: 12px; background: #fffffff2; color: #343450; font-size: 13px;
+  padding: 7px 12px; border-radius: 12px; background: var(--wf-bg); color: var(--wf-text); font-size: 13px;
 }
 .wf-settings button:disabled { opacity: .55; cursor: default; }
 
 .wf-settings .wf-fade { gap: 12px; }
-.wf-fade input[type="range"] { flex: 1; min-width: 0; width: 0; accent-color: #7055cb; cursor: pointer; }
-.wf-fade output { min-width: 4ch; text-align: right; color: #5541a9; font-variant-numeric: tabular-nums; }
+.wf-fade input[type="range"] { flex: 1; min-width: 0; width: 0; accent-color: var(--wf-primary); cursor: pointer; }
+.wf-fade output { min-width: 4ch; text-align: right; color: var(--wf-primary); font-variant-numeric: tabular-nums; }

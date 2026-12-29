@@ -13,24 +13,24 @@
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  border-radius: 16px;
-  background: linear-gradient(110deg, #effbf7, #efecff);
-  color: #303558;
-  border: 1px solid #cccbed;
-  box-shadow: 0 10px 34px #3c347b26;
+  border-radius: 12px;
+  background: var(--wf-side);
+  color: var(--wf-text);
+  border: 1px solid var(--wf-line);
+  box-shadow: var(--wf-shadow);
   font-size: 14px;
   overflow-wrap: anywhere;
   pointer-events: auto;
 }
-.wf-toast span { color: #176453; font-weight: bold; }
+.wf-toast span { color: var(--wf-primary); font-weight: bold; }
 #root .wf-toast button { background: transparent; font-size: 21px; padding: 0 6px; }
 #root .wf-confirm {
   box-sizing: border-box;
   width: min(390px, 92vw);
   padding: 24px;
-  border: 1px solid #ded9f3;
-  border-radius: 20px;
-  color: #343055;
+  border: 1px solid var(--wf-line);
+  border-radius: 12px;
+  color: var(--wf-text);
   text-align: left;
 }
 .wf-confirm h2 { font-size: 19px; font-weight: 700; margin: 0; }
@@ -39,11 +39,11 @@
 .wf-confirm button, .wf-toast button {
   cursor: pointer; border: 0; border-radius: 10px; font: inherit; font-size: 14px; padding: 10px 16px;
 }
-#root .wf-confirm button:last-child { color: #94234c; background: linear-gradient(115deg,#ffdeec,#ffe9dc); }
-#root .wf-confirm button[data-variant="primary"] { background: var(--wf-mine); color: white; }
+#root .wf-confirm button:last-child { color: var(--wf-danger); background: var(--wf-danger-soft); }
+#root .wf-confirm button[data-variant="primary"] { background: var(--wf-primary); color: var(--wf-on-primary); }
 #root p[role="alert"] {
-  box-sizing: border-box; padding: 9px 12px; border-radius: 10px; color: #912440;
-  background: linear-gradient(115deg,#ffe8f1,#fff2ed); font-size: 13px; line-height: 1.5;
+  box-sizing: border-box; padding: 9px 12px; border-radius: 10px; color: var(--wf-danger);
+  background: var(--wf-side); font-size: 13px; line-height: 1.5;
 }
 @media (prefers-reduced-motion: no-preference) {
   .wf-toast, .wf-confirm[open] { animation: wf-appear 160ms ease-out; }

@@ -1,7 +1,7 @@
 .counter {
   font-size: 16px;
   padding: 5px 10px;
-  border-radius: 5px;
+  border-radius: 8px;
   color: var(--accent);
   background: var(--accent-bg);
   border: 2px solid transparent;
@@ -118,7 +118,7 @@
   a {
     color: var(--text-h);
     font-size: 16px;
-    border-radius: 6px;
+    border-radius: 8px;
     background: var(--social-bg);
     display: flex;
     padding: 6px 12px;
@@ -196,7 +196,7 @@
   margin: 16px 0;
   padding: 20px 16px;
   list-style: none;
-  background: #fff9e9;
+  background: var(--wf-side);
   border-radius: 12px;
 }
 
@@ -205,10 +205,10 @@
   box-sizing: border-box;
   max-width: 80%;
   padding: 10px 14px;
-  border: 1px solid #d9d5cb;
-  border-radius: 14px 14px 14px 4px;
-  background: #fff;
-  color: #243330;
+  border: 1px solid var(--wf-line);
+  border-radius: 12px 12px 12px 4px;
+  background: var(--wf-bg);
+  color: var(--wf-text);
   text-align: left;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -216,34 +216,34 @@
 
 .chat-bubble.me {
   align-self: flex-end;
-  background: #073e4b;
-  border-color: #073e4b;
-  border-radius: 14px 14px 4px 14px;
-  color: #fff;
+  background: var(--wf-primary);
+  border-color: var(--wf-primary);
+  border-radius: 12px 12px 4px 12px;
+  color: var(--wf-on-primary);
 }
 
 .chat-header {
   padding: 16px 20px;
-  background: #fff;
-  border-bottom: 1px solid #d9d5cb;
+  background: var(--wf-bg);
+  border-bottom: 1px solid var(--wf-line);
   text-align: left;
 }
 
 .chat-header h1 {
   margin: 0;
-  color: #073e4b;
+  color: var(--wf-text);
   font-size: 20px;
 }
 
 .chat-header h1 span {
-  color: #526460;
+  color: var(--wf-text-sub);
   font-size: 15px;
   font-weight: 500;
 }
 
 .chat-header p {
   margin: 4px 0 0;
-  color: #526460;
+  color: var(--wf-text-sub);
   font-size: 14px;
 }
 
@@ -256,32 +256,32 @@
 
 .relation-options button {
   padding: 6px 12px;
-  border: 1px solid #c8d3d0;
-  border-radius: 20px;
-  background: #fff;
-  color: #25413d;
+  border: 1px solid var(--wf-line);
+  border-radius: 12px;
+  background: var(--wf-bg);
+  color: var(--wf-text);
   cursor: pointer;
 }
 
 .relation-options button[aria-pressed="true"] {
-  border-color: #073e4b;
-  background: #073e4b;
-  color: #fff;
+  border-color: var(--wf-primary);
+  background: var(--wf-primary);
+  color: var(--wf-on-primary);
 }
 
 .relation-options button[aria-pressed="true"] {
-  background: #073e4b;
-  border-color: #073e4b;
-  color: #fff;
+  background: var(--wf-primary);
+  border-color: var(--wf-primary);
+  color: var(--wf-on-primary);
 }
 
 .tone-preview {
   margin: 12px 0;
   padding: 12px 16px;
-  border: 1px solid #e5d49a;
+  border: 1px solid var(--wf-line);
   border-radius: 12px;
-  background: #fff5cc;
-  color: #493d20;
+  background: var(--wf-selected);
+  color: var(--wf-text);
   text-align: left;
 }
 
@@ -321,10 +321,10 @@
   min-width: 0;
   height: 48px;
   padding: 0 14px;
-  border: 1px solid #d8d8cc;
-  border-radius: 14px;
-  background: #fffdf7;
-  color: #243330;
+  border: 1px solid var(--wf-line);
+  border-radius: 12px;
+  background: var(--wf-side);
+  color: var(--wf-text);
   font: inherit;
 }
 
@@ -332,17 +332,17 @@
   height: 44px;
   padding: 0 18px;
   border: 0;
-  border-radius: 999px;
-  background: #073e4b;
-  color: #fff;
+  border-radius: 10px;
+  background: var(--wf-primary);
+  color: var(--wf-on-primary);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 
 .chat-compose input:focus-visible {
-  border-color: #548580;
-  outline: 2px solid #c6dfda;
+  border-color: var(--wf-primary);
+  outline: 2px solid var(--wf-line);
   outline-offset: 1px;
 }
 
@@ -351,8 +351,8 @@
   width: 100%;
   max-width: 390px;
   margin-inline: auto;
-  border: 1px solid rgba(7, 62, 75, 0.32);
-  border-radius: 14px;
+  border: 1px solid var(--wf-primary);
+  border-radius: 12px;
   overflow: hidden;
 }
 
@@ -398,16 +398,16 @@ body:has(.chat-window),
 
 .chat-time {
   font-size: 12px;
-  color: #526460;
+  color: var(--wf-text-sub);
 }
 
 .chat-date {
   align-self: center;
   padding: 4px 12px;
-  border: 1px solid #e5d49a;
-  border-radius: 20px;
-  background: #fff5cc;
-  color: #574c32;
+  border: 1px solid var(--wf-line);
+  border-radius: 12px;
+  background: var(--wf-selected);
+  color: var(--wf-text);
   font-size: 12px;
 }
 
@@ -415,27 +415,27 @@ body:has(.chat-window),
 
 .chat-empty {
   margin: auto;
-  color: #526460;
+  color: var(--wf-text-sub);
   font-size: 14px;
   text-align: center;
 }
 
 .chat-compose button:not(.lux-btn):disabled {
-  background: #dce5e3;
-  color: #526460;
+  background: var(--wf-selected);
+  color: var(--wf-text-sub);
   cursor: default;
 }
 
 .chat-compose .draft-status {
   grid-column: 1 / -1;
-  color: #075c55;
+  color: var(--wf-text);
   font-size: 13px;
 }
 
 .department-children {
   margin: 6px 0 10px 12px;
   padding-left: 10px;
-  border-left: 2px solid #c8d8d4;
+  border-left: 2px solid var(--wf-line);
 }
 
 .department-children input {
@@ -450,10 +450,10 @@ body:has(.chat-window),
   align-items: center;
   gap: 4px 8px;
   padding: 10px;
-  border: 1px solid #d8dedb;
+  border: 1px solid var(--wf-line);
   border-radius: 8px;
-  background: #fff;
-  color: #183b3b;
+  background: var(--wf-bg);
+  color: var(--wf-text);
   text-align: left;
 }
 
@@ -464,7 +464,7 @@ body:has(.chat-window),
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: #fff1c7;
+  background: var(--wf-selected);
   font-weight: 700;
 }
 
@@ -474,7 +474,7 @@ body:has(.chat-window),
 }
 
 .employee-info small {
-  color: #526460;
+  color: var(--wf-text-sub);
 }
 
 .employee-relation {
@@ -482,88 +482,80 @@ body:has(.chat-window),
   justify-self: start;
   padding: 2px 7px;
   border-radius: 12px;
-  background: #fff5d5;
-  color: #594923;
+  background: var(--wf-selected);
+  color: var(--wf-text-sub);
   font-size: 12px;
 }
 
 .employee-panel .employee-card[aria-current="true"] {
-  border-color: #075360;
+  border-color: var(--wf-primary);
 }
 
 /* 라벤더-블루 파스텔 (전송, 로그인) */
 .lux-btn-obsidian {
-  border: 1px solid #C2CCF5;
+  border: 1px solid var(--wf-line);
   background:
-    radial-gradient(120% 100% at 18% 0%, rgba(255, 255, 255, 0.72) 0%, transparent 55%),
-    linear-gradient(135deg, #D8E2FF 0%, #E4DBFF 52%, #F3DCFF 100%);
-  color: #1E2547;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 16px rgba(129, 140, 248, 0.22);
+    var(--wf-side);
+  color: var(--wf-text);
+  box-shadow: none;
 }
 
 .lux-btn-obsidian:hover {
-  transform: translateY(-1px);
-  border-color: #A5B4FC;
+  transform: none;
+  border-color: var(--wf-line);
   background:
-    radial-gradient(120% 100% at 18% 0%, rgba(255, 255, 255, 0.85) 0%, transparent 58%),
-    linear-gradient(135deg, #CEDBFF 0%, #DCD1FF 52%, #EED1FF 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 22px rgba(129, 140, 248, 0.3);
+    var(--wf-side);
+  box-shadow: none;
 }
 
 /* 스카이-민트 파스텔 (관계 말투 ON) */
 .lux-btn-cobalt {
-  border: 1px solid #A7DFEA;
+  border: 1px solid var(--wf-line);
   background:
-    radial-gradient(120% 100% at 15% 0%, rgba(255, 255, 255, 0.75) 0%, transparent 52%),
-    linear-gradient(135deg, #D2F1FE 0%, #D9F7EE 52%, #E3F9E5 100%);
-  color: #0F3A42;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 6px 18px rgba(56, 189, 248, 0.2);
+    var(--wf-side);
+  color: var(--wf-text);
+  box-shadow: none;
 }
 
 .lux-btn-cobalt:hover {
-  transform: translateY(-1px);
-  border-color: #7DD3FC;
+  transform: none;
+  border-color: var(--wf-line);
   background:
-    radial-gradient(120% 100% at 15% 0%, rgba(255, 255, 255, 0.85) 0%, transparent 56%),
-    linear-gradient(135deg, #C4ECFE 0%, #CCF4E8 52%, #D7F6DA 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 10px 24px rgba(56, 189, 248, 0.28);
+    var(--wf-side);
+  box-shadow: none;
 }
 
 /* 피치-블러쉬 파스텔 (적용, 회원가입) */
 .lux-btn-alabaster {
-  border: 1px solid #F3C6D3;
+  border: 1px solid var(--wf-danger-line);
   background:
-    radial-gradient(120% 100% at 20% 0%, rgba(255, 255, 255, 0.78) 0%, transparent 60%),
-    linear-gradient(135deg, #FFE8DC 0%, #FFE0E6 52%, #FDE2F3 100%);
-  color: #4A1D2B;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 4px 12px rgba(244, 114, 182, 0.16);
+    var(--wf-danger-soft);
+  color: var(--wf-danger);
+  box-shadow: none;
 }
 
 .lux-btn-alabaster:hover {
-  transform: translateY(-1px);
-  border-color: #F4A8BE;
+  transform: none;
+  border-color: var(--wf-danger-line);
   background:
-    radial-gradient(120% 100% at 20% 0%, rgba(255, 255, 255, 0.88) 0%, transparent 60%),
-    linear-gradient(135deg, #FFE0CF 0%, #FFD6DE 52%, #FCD6EE 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 8px 18px rgba(244, 114, 182, 0.24);
+    var(--wf-side);
+  box-shadow: none;
 }
 
 /* 샴페인-크림 파스텔 (상사·격식) */
 .lux-btn-soft {
-  border: 1px solid #E3DEC9;
+  border: 1px solid var(--wf-line);
   background:
-    radial-gradient(120% 100% at 15% 0%, rgba(255, 255, 255, 0.8) 0%, transparent 55%),
-    linear-gradient(135deg, #FFF7E0 0%, #F7F5EE 52%, #EBF2FF 100%);
-  color: #262C3A;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 3px 10px rgba(148, 163, 184, 0.16);
+    var(--wf-side);
+  color: var(--wf-text);
+  box-shadow: none;
 }
 
 .lux-btn-soft:hover {
-  transform: translateY(-1px);
-  border-color: #CFC8AC;
+  transform: none;
+  border-color: var(--wf-line);
   background:
-    radial-gradient(120% 100% at 15% 0%, rgba(255, 255, 255, 0.9) 0%, transparent 55%),
-    linear-gradient(135deg, #FFF2CF 0%, #F2EFE4 52%, #E0ECFF 100%);
+    var(--wf-side);
 }
 
 /* 공통 알약 버튼 베이스 (입력창에 넣기, 전송 등 모든 lux-btn 통일) */
@@ -577,7 +569,7 @@ body:has(.chat-window),
   justify-content: center;
   gap: 6px;
   padding: 8px 16px;
-  border-radius: 9999px;
+  border-radius: 10px;
   font-family: var(--sans);
   font-size: 13px;
   font-weight: 600;
@@ -592,7 +584,7 @@ body:has(.chat-window),
 .lux-btn-cobalt:active,
 .lux-btn-alabaster:active,
 .lux-btn-soft:active {
-  transform: translateY(0) scale(0.98);
+  transform: none;
 }
 
 .lux-btn:disabled,

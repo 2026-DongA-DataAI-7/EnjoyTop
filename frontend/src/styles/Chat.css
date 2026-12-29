@@ -1,15 +1,15 @@
 
 :root {
   --urban-ground: var(--wf-ground);
-  --urban-surface: #FFFFFF;
-  --urban-surface-subtle: #F8F9FB;
-  --urban-ink: #111318;
-  --urban-muted: #5F6672;
-  --urban-border: #E3E6EC;
-  --urban-primary: #141821;
-  --urban-on-primary: #FFFFFF;
-  --urban-accent: #2F54EB;
-  --urban-accent-soft: #EEF2FF;
+  --urban-surface: var(--wf-bg);
+  --urban-surface-subtle: var(--wf-side);
+  --urban-ink: var(--wf-text);
+  --urban-muted: var(--wf-text-sub);
+  --urban-border: var(--wf-line);
+  --urban-primary: var(--wf-primary);
+  --urban-on-primary: var(--wf-on-primary);
+  --urban-accent: var(--wf-primary);
+  --urban-accent-soft: var(--wf-side);
 }
 
 .chat-window {
@@ -59,41 +59,39 @@
   gap: 6px;
   height: 36px;
   padding: 0 16px;
-  border-radius: 9999px;
-  border: 1px solid #B4E6CE;
+  border-radius: 10px;
+  border: 1px solid var(--wf-line);
   background:
-    radial-gradient(120% 100% at 15% 0%, rgba(255, 255, 255, 0.8) 0%, transparent 55%),
-    linear-gradient(135deg, #DCFCE7 0%, #D9F7EE 52%, #E0F2FE 100%);
-  color: #0F3A32;
+    var(--wf-side);
+  color: var(--wf-text);
   font-family: var(--sans);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: -0.01em;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 8px rgba(52, 211, 153, 0.16);
+  box-shadow: none;
   transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease, background 140ms ease;
 }
 
 .chat-header button:hover {
-  transform: translateY(-1px);
-  border-color: #86EFAC;
+  transform: none;
+  border-color: var(--wf-line);
 }
 
 .chat-header button:active {
-  transform: translateY(0) scale(0.98);
+  transform: none;
 }
 
 /* 눌렀을 때 (활성 상태 — 관계 말투 ON 색상) */
 .chat-header button[aria-pressed="true"],
 .chat-header button[aria-expanded="true"],
 .chat-header button.active {
-  border-color: #B4C2FA;
+  border-color: var(--wf-line);
   background:
-    radial-gradient(120% 100% at 18% 0%, rgba(255, 255, 255, 0.8) 0%, transparent 55%),
-    linear-gradient(135deg, #D8E2FF 0%, #E4DBFF 52%, #FCE7F3 100%);
-  color: #1E2547;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 12px rgba(129, 140, 248, 0.22);
+    var(--wf-side);
+  color: var(--wf-text);
+  box-shadow: none;
 }
 
 /* Message List */
@@ -122,7 +120,7 @@
 .chat-date {
   align-self: center;
   padding: 4px 12px;
-  border-radius: 9999px;
+  border-radius: 10px;
   background-color: var(--urban-surface);
   border: 1px solid var(--urban-border);
   font-family: var(--sans);
@@ -142,7 +140,7 @@
   content: "";
   width: 100%;
   height: 1px;
-  background: #4a466e2e;
+  background: var(--wf-line);
 }
 
 .chat-message {
@@ -160,7 +158,7 @@
 
 .chat-bubble {
   padding: 12px 16px;
-  border-radius: 14px;
+  border-radius: 12px;
   background-color: var(--urban-surface);
   border: 1px solid var(--urban-border);
   color: var(--urban-ink);
@@ -219,7 +217,7 @@
 }
 .tone-preview button:not(.lux-btn) {
   padding: 6px 14px;
-  border-radius: 9999px;
+  border-radius: 10px;
   background-color: var(--urban-surface-subtle);
   border: 1px solid var(--urban-border);
   font-family: var(--sans);
@@ -263,7 +261,7 @@
 .chat-compose input {
   flex: 1;
   padding: 11px 16px;
-  border-radius: 9999px;
+  border-radius: 10px;
   border: 1px solid var(--urban-border);
   background-color: var(--urban-surface-subtle);
   font-family: var(--sans);
@@ -284,7 +282,7 @@
 
 .chat-compose button[type="submit"]:not(.lux-btn) {
   padding: 11px 22px;
-  border-radius: 9999px;
+  border-radius: 10px;
   border: none;
   background-color: var(--urban-primary);
   color: var(--urban-on-primary);
@@ -358,7 +356,7 @@
 }
 
 .workfit-detail .chat-list[data-scrolling] {
-  --scroll-thumb: #bcbbe5;
+  --scroll-thumb: var(--wf-selected);
 }
 
 @supports selector(::-webkit-scrollbar) {
@@ -372,7 +370,7 @@
     background: var(--scroll-thumb);
     border-radius: 6px;
   }
-  .chat-list[data-scrolling]::-webkit-scrollbar-thumb:hover { background: var(--wf-mine); }
+  .chat-list[data-scrolling]::-webkit-scrollbar-thumb:hover { background: var(--wf-primary); }
 }
 
 .workfit-detail .chat-list>li {
@@ -382,9 +380,9 @@
 .room-notice {
   flex: 0 0 auto;
   padding: 8px 16px;
-  border-bottom: 1px solid #dce4f3;
-  background: #f1f5ff;
-  color: #263a60;
+  border-bottom: 1px solid var(--wf-line);
+  background: var(--wf-side);
+  color: var(--wf-primary);
   font-size: 14px;
 }
 
@@ -417,9 +415,9 @@
 .room-notice input,
 .room-notice button:not(.lux-btn) {
   padding: 6px 9px;
-  border: 1px solid #c8d4eb;
+  border: 1px solid var(--wf-line);
   border-radius: 8px;
-  background: white;
+  background: var(--wf-bg);
   color: inherit;
   font: inherit;
 }
@@ -436,13 +434,11 @@
   max-height: 360px;       /* 세로 최대 높이 제한 */
   overflow-y: auto;
   margin: 10px auto;       /* 가운데 정렬 (오른쪽에 붙이려면 10px 16px 10px auto) */
-  border-radius: 18px;
-  border: 1px solid #E2E7F4;
+  border-radius: 12px;
+  border: 1px solid var(--wf-line);
   background:
-    radial-gradient(110% 90% at 0% 0%, rgba(216, 226, 255, 0.38) 0%, transparent 55%),
-    radial-gradient(90% 90% at 100% 100%, rgba(253, 226, 243, 0.38) 0%, transparent 55%),
-    linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 52%, #FDF7FB 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 12px 32px rgba(100, 116, 139, 0.1);
+    var(--wf-side);
+  box-shadow: var(--wf-shadow);
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -471,23 +467,23 @@
   align-items: center;
   justify-content: center;
   font-size: 14px;
-  border: 1px solid #D8E0F8;
-  background: linear-gradient(135deg, #E8EEFF 0%, #F3E8FF 100%);
-  color: #3B4678;
+  border: 1px solid var(--wf-line);
+  background: var(--wf-side);
+  color: var(--wf-text-sub);
 }
 
 .invite-title {
   font-size: 16px;
   font-weight: 700;
-  color: #141821;
+  color: var(--wf-text);
 }
 
 .invite-count-badge {
   padding: 5px 12px;
   border-radius: 9999px;
-  border: 1px solid #A7DFEA;
-  background: linear-gradient(135deg, #D2F1FE 0%, #D9F7EE 55%, #E3F9E5 100%);
-  color: #0F3A42;
+  border: 1px solid var(--wf-line);
+  background: var(--wf-side);
+  color: var(--wf-text);
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
@@ -500,9 +496,9 @@
   justify-content: space-between;
   gap: 12px;
   padding: 14px 16px;
-  border-radius: 14px;
-  border: 1px solid #E5EAF5;
-  background: rgba(255, 255, 255, 0.85);
+  border-radius: 12px;
+  border: 1px solid var(--wf-line);
+  background: var(--wf-bg);
 }
 
 .invite-limit-text {
@@ -514,16 +510,16 @@
 .invite-limit-text strong {
   font-size: 14px;
   font-weight: 700;
-  color: #141821;
+  color: var(--wf-text);
 }
 
 .invite-limit-text small {
   font-size: 12px;
-  color: #6B7280;
+  color: var(--wf-text-sub);
 }
 
 .invite-limit-text small.invite-error {
-  color: #DC2626;
+  color: var(--wf-danger);
   font-weight: 600;
 }
 
@@ -532,10 +528,10 @@
   align-items: center;
   gap: 4px;
   padding: 4px;
-  border-radius: 9999px;
-  border: 1px solid #D9E1F5;
-  background: linear-gradient(135deg, #FFFFFF 0%, #F3F6FF 100%);
-  box-shadow: inset 0 1px 0 #FFFFFF, 0 2px 6px rgba(129, 140, 248, 0.1);
+  border-radius: 10px;
+  border: 1px solid var(--wf-line);
+  background: var(--wf-side);
+  box-shadow: none;
 }
 
 .stepper-btn {
@@ -543,8 +539,8 @@
   height: 28px;
   border-radius: 50%;
   border: none;
-  background: #EEF1FC;
-  color: #3B4678;
+  background: var(--wf-side);
+  color: var(--wf-text-sub);
   font-size: 16px;
   font-weight: 600;
   line-height: 1;
@@ -556,7 +552,7 @@
 }
 
 .stepper-btn:hover:not(:disabled) {
-  background: #DCE4FF;
+  background: var(--wf-selected);
 }
 
 .stepper-btn:disabled {
@@ -571,7 +567,7 @@
   text-align: center;
   font-size: 14px;
   font-weight: 700;
-  color: #141821;
+  color: var(--wf-text);
   outline: none;
   appearance: textfield;
 }
@@ -592,7 +588,7 @@
 .invite-section-label {
   font-size: 12px;
   font-weight: 600;
-  color: #5F6672;
+  color: var(--wf-text-sub);
 }
 
 .invite-empty {
@@ -600,7 +596,7 @@
   padding: 12px;
   text-align: center;
   font-size: 13px;
-  color: #6B7280;
+  color: var(--wf-text-sub);
 }
 
 .invite-member-list {
@@ -621,24 +617,23 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px 14px;
-  border-radius: 14px;
-  border: 1px solid #E5EAF5;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(248, 250, 255, 0.92) 100%);
+  border-radius: 12px;
+  border: 1px solid var(--wf-line);
+  background: var(--wf-side);
   cursor: pointer;
   transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease, transform 140ms ease;
 }
 
 .member-card:hover {
-  border-color: #C7D2FE;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(129, 140, 248, 0.12);
+  border-color: var(--wf-line);
+  transform: none;
+  box-shadow: none;
 }
 
 .member-card[data-selected="true"] {
-  border-color: #B4C2FA;
+  border-color: var(--wf-line);
   background:
-    radial-gradient(120% 100% at 10% 0%, rgba(255, 255, 255, 0.8) 0%, transparent 60%),
-    linear-gradient(135deg, #E8EEFF 0%, #EFE8FF 55%, #FCE7F3 100%);
+    var(--wf-side);
 }
 
 .member-card[data-disabled="true"] {
@@ -661,8 +656,8 @@
   justify-content: center;
   font-size: 14px;
   font-weight: 700;
-  color: #1E2547;
-  background: linear-gradient(135deg, #DCE6FF 0%, #EBDCFF 100%);
+  color: var(--wf-text);
+  background: var(--wf-side);
   flex-shrink: 0;
 }
 
@@ -675,33 +670,33 @@
 .member-text strong {
   font-size: 14px;
   font-weight: 700;
-  color: #141821;
+  color: var(--wf-text);
 }
 
 .member-text span {
   font-size: 12px;
-  color: #6B7280;
+  color: var(--wf-text-sub);
 }
 
 .member-check-circle {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  border: 1.5px solid #CBD5E1;
-  background: #FFFFFF;
+  border: 1.5px solid var(--wf-line);
+  background: var(--wf-bg);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 12px;
   font-weight: 700;
-  color: #FFFFFF;
+  color: var(--wf-on-primary);
   flex-shrink: 0;
   transition: all 140ms ease;
 }
 
 .member-card[data-selected="true"] .member-check-circle {
-  border-color: #818CF8;
-  background: linear-gradient(135deg, #818CF8 0%, #A78BFA 100%);
+  border-color: var(--wf-line);
+  background: var(--wf-side);
 }
 
 /* 하단 버튼 */
@@ -714,12 +709,11 @@
 
 .btn-cancel {
   padding: 11px 18px;
-  border-radius: 9999px;
-  border: 1px solid #E3DEC9;
+  border-radius: 10px;
+  border: 1px solid var(--wf-line);
   background:
-    radial-gradient(120% 100% at 15% 0%, rgba(255, 255, 255, 0.85) 0%, transparent 55%),
-    linear-gradient(135deg, #FFF9EB 0%, #F7F5EE 55%, #EFF3FA 100%);
-  color: #333A48;
+    var(--wf-side);
+  color: var(--wf-text);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -729,16 +723,15 @@
 .btn-create {
   flex: 1;
   padding: 11px 20px;
-  border-radius: 9999px;
-  border: 1px solid #C2CCF5;
+  border-radius: 10px;
+  border: 1px solid var(--wf-line);
   background:
-    radial-gradient(120% 100% at 18% 0%, rgba(255, 255, 255, 0.78) 0%, transparent 55%),
-    linear-gradient(135deg, #D8E2FF 0%, #E4DBFF 52%, #F3DCFF 100%);
-  color: #1E2547;
+    var(--wf-side);
+  color: var(--wf-text);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 16px rgba(129, 140, 248, 0.24);
+  box-shadow: none;
 }
 
 .btn-create:disabled {
@@ -754,30 +747,26 @@
   font-size: 14px;
   font-weight: 700;
   letter-spacing: -0.01em;
-  border: 1px solid #C2CCF5;
+  border: 1px solid var(--wf-line);
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
-    inset 0 -1px 2px rgba(129, 140, 248, 0.14),
-    0 6px 18px rgba(129, 140, 248, 0.24);
+    none;
 }
 
 .chat-compose .chat-send-btn:hover:not(:disabled) {
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
-    inset 0 -1px 2px rgba(129, 140, 248, 0.18),
-    0 10px 24px rgba(129, 140, 248, 0.32);
+    none;
 }
 
 .chat-compose .chat-send-btn:disabled {
   opacity: 0.55;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  box-shadow: none;
 }
 
 /* Keep the chat mounted so its scroll position and draft survive. */
 #root .chat-window:has(> .invite-view) {
   position: relative;
   overflow: hidden;
-  background: var(--wf-paper, white);
+  background: var(--wf-paper, var(--wf-bg));
 }
 #root .chat-window:has(> .invite-view) > .chat-body {
   visibility: hidden;
@@ -788,7 +777,7 @@
   z-index: 2;
   overflow: auto;
   overscroll-behavior: contain;
-  background: var(--wf-paper, white);
+  background: var(--wf-paper, var(--wf-bg));
   text-align: left;
 }
 #root .invite-view .invite-panel {
@@ -815,9 +804,9 @@
   overflow: hidden auto;
   overscroll-behavior: contain;
   padding: 8px;
-  border: 1px solid #dfe3f1;
-  border-radius: 14px;
-  background: #f7f8fc;
+  border: 1px solid var(--wf-line);
+  border-radius: 12px;
+  background: var(--wf-side);
 }
 .invite-view .member-card { flex: none; }
 .invite-view .invite-chips { max-height: 66px; overflow-y: auto; }
@@ -827,7 +816,7 @@
   z-index: 1;
   margin: 0;
   padding-top: 4px;
-  background: white;
+  background: var(--wf-bg);
 }
 #root .invite-view .invite-close {
   position: absolute;
@@ -842,7 +831,7 @@
   font-size: 22px;
   cursor: pointer;
 }
-.invite-view .member-card:focus-within { outline: 2px solid #7555ca; }
+.invite-view .member-card:focus-within { outline: 2px solid var(--wf-primary); }
 
 .invite-filters, .invite-results, .invite-chips {
   display: flex;
@@ -854,7 +843,7 @@
   box-sizing: border-box;
   min-width: 0;
   height: 40px;
-  border: 1px solid #d9d6eb;
+  border: 1px solid var(--wf-line);
   border-radius: 11px;
   padding: 0 10px;
   font: inherit;
@@ -862,14 +851,14 @@
 }
 .invite-filters input { flex: 2 1 175px; }
 .invite-filters select { flex: 1 1 110px; }
-.invite-results { justify-content: space-between; font-size: 12px; color: #57506d; }
+.invite-results { justify-content: space-between; font-size: 12px; color: var(--wf-text-sub); }
 .invite-results button, .invite-chips button {
   border: 0;
   padding: 6px 10px;
-  border-radius: 16px;
+  border-radius: 12px;
   font: inherit;
   font-size: 12px;
   cursor: pointer;
 }
-#root .invite-chips button { background: var(--wf-active); color: #423b7c; }
+#root .invite-chips button { background: var(--wf-active); color: var(--wf-text-sub); }
 .invite-results button:disabled { cursor: default; }
