@@ -62,6 +62,7 @@ app.use(cors({
 
 app.use(express.urlencoded({ extended: true }));
 app.use('/api/profile', express.json({ limit: '256kb' }));
+app.use('/api/admin/logo', express.json({ limit: '512kb' }));
 app.use(express.json());
 app.use(cookieParser());
 

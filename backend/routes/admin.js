@@ -1,5 +1,6 @@
 const { createHandler, check } = require('../apiHandler')
 const { validId } = require('../chatRooms')
+const { readLogo, saveLogo } = require('../companyLogo')
 
 async function requireAdmin(db, { companyId, userId }) {
   const [[admin]] = await db.query(
@@ -59,4 +60,6 @@ module.exports = (app, pool, origin) => {
   app.get('/api/admin', admin(readAdmin))
   app.put('/api/admin/policy', admin(savePolicy))
   app.post('/api/admin/review', admin(review))
+  app.put('/api/admin/logo', admin(saveLogo))
+  app.get('/api/logo', createHandler(pool, origin)(readLogo))
 }

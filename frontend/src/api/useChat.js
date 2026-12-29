@@ -157,6 +157,9 @@ export function useChat(userId, companyId, endSession) {
     const refreshSignups = () => window.dispatchEvent(new Event('signup:changed'))
     socket.on('signup:changed', refreshSignups)
     socket.on('connect', refreshSignups)
+    const refreshLogo = () => window.dispatchEvent(new Event('logo:changed'))
+    socket.on('logo:changed', refreshLogo)
+    socket.on('connect', refreshLogo)
     const changed = event => {
       pending?.push(event)
       setState(prev => applyChange(prev, event, userId))

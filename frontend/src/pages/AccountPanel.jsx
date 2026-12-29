@@ -4,12 +4,13 @@ import Preferences from './Preferences'
 import { notify, confirmAction } from '../data/feedback'
 import { request, problemText } from '../api/request'
 import ProfileEditor from './ProfileEditor'
+import LogoEditor from './LogoEditor'
 import { useEffect, useRef, useState } from 'react'
 import '../styles/Account.css'
 
 const AccountPanel = ({
   onProfileSave, employees, relations, onSaveRelations,
-  page, setPage, user, onLogout,
+  page, setPage, user, onLogout, logo, onLogoChange,
 }) => {
   const preferencesRef = useRef(null)
   const [showPreferences, setShowPreferences] = useState(false)
@@ -83,7 +84,7 @@ const AccountPanel = ({
             {user.isAdmin && (
               <button type="button" onClick={() => setPage('admin')}>
                 <strong>관리자 설정</strong>
-                <small>기업 정보 · 기본 문체 · 가입 승인</small>
+                <small>기업 정보 · 로고 · 기본 문체 · 가입 승인</small>
               </button>
             )}
           </div>
@@ -139,10 +140,10 @@ const AccountPanel = ({
   }
 
   if (!user.isAdmin) return <p>관리자 권한이 필요해요.</p>
-  return <AdminPanel setPage={setPage} />
+  return <AdminPanel setPage={setPage} logo={logo} onLogoChange={onLogoChange} />
 }
 
-function AdminPanel({ setPage }) {
+function AdminPanel({ setPage, logo, onLogoChange }) {
   const [policy, setPolicy] = useState(null)
   const [companyInput, setCompanyInput] = useState(null)
   const [saving, setSaving] = useState(0)
@@ -269,6 +270,7 @@ function AdminPanel({ setPage }) {
             <h2>기업 정보 · 정책</h2>
             <small role="status">{saving ? '저장 중…' : companyInput ? '입력 중' : saveLabel}</small>
           </div>
+          <LogoEditor logo={logo} onChange={onLogoChange} />
           <div className="policy-fields">
             <label>
               기업명

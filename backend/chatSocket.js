@@ -50,6 +50,7 @@ function attachChat(server, app, session, pool, origin) {
   })
   app.get('/chat/files/:id', download(pool))
   app.locals.profileChanged = companyId => io.to('company:' + companyId).emit('profile:changed')
+  app.locals.logoChanged = companyId => io.to('company:' + companyId).emit('logo:changed')
   app.locals.signupChanged = (companyId, approved) => {
     io.to('admins:' + companyId).emit('signup:changed')
     if (approved) app.locals.profileChanged(companyId)

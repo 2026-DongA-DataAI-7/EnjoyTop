@@ -3,6 +3,7 @@ import RoomPicker from './pages/RoomPicker'
 import { useCallback, useContext, useEffect, useLayoutEffect, useState } from 'react'
 import { useChat } from './api/useChat'
 import { serverUrl } from './api/server'
+import { request } from './api/request'
 import { readRelations, saveRelations } from './api/relationApi'
 import { notify } from './data/feedback'
 import { CalendarDays, FileCheck, BookOpen, ClipboardList, MessageCircle, Users, X } from 'lucide-react'
@@ -172,6 +173,26 @@ function Workspace({ initial, endSession }) {
     return () => { active = false }
   }, [userId, companyId, setRelationsByEmployee])
 
+  // 관리자가 올린 회사 로고. 채팅 서버에 연결될 때와 로고가 바뀔 때 다시 불러와요.
+  const [logoImage, setLogoImage] = useState(null)
+  useEffect(() => {
+    if (!userId) return
+    let version = 0
+    const refresh = async () => {
+      const current = ++version
+      try {
+        const { logo } = await request('logo')
+        if (version === current) setLogoImage(logo)
+      } catch { /* 불러오지 못하면 지금 로고를 그대로 보여줘요. */ }
+    }
+    refresh()
+    window.addEventListener('logo:changed', refresh)
+    return () => {
+      version++
+      window.removeEventListener('logo:changed', refresh)
+    }
+  }, [userId, companyId])
+
   const changeRelations = async (relations) => {
     setRelationsByEmployee(await saveRelations(relations))
   }
@@ -293,7 +314,9 @@ function Workspace({ initial, endSession }) {
     { id: 'approval', label: '전자결재', icon: FileCheck, planned: true }
   ]
   const unreadTotal = rooms.reduce((sum, room) => sum + (chat.counts[room.id] ?? 0), 0)
-  const logo = companyLogo(organizationCode)
+  const logo = logoImage
+    ? { name: loginUser.company || '회사 로고', image: logoImage }
+    : companyLogo(organizationCode)
   const activeMenu = menus.find((menu) => menu.id === page)
 
   return (
@@ -366,6 +389,8 @@ function Workspace({ initial, endSession }) {
           page={page}
           setPage={setPage}
           user={loginUser}
+          logo={logo}
+          onLogoChange={setLogoImage}
           employees={employees}
           relations={relationsByEmployee}
           onSaveRelations={changeRelations}
