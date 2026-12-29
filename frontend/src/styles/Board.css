@@ -336,9 +336,8 @@
 }
 
 .board-page .board-row {
-  grid-template-columns: 44px minmax(0,1fr) repeat(3, 100px);
+  grid-template-columns: 44px minmax(0,1fr) 68px 92px 164px;
 }
-/* 댓글, 작성자, 등록일은 같은 폭의 칸 가운데에 맞춥니다. */
 @media (min-width: 941px) {
   .board-page .board-row .post-title { padding-left: 10px; }
   .board-row > :nth-child(n + 3) { justify-self: center; max-width: 100%; }

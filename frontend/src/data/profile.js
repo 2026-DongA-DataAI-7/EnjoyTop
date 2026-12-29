@@ -1,4 +1,8 @@
+import { request } from '../api/request'
+import { serverUrl } from '../api/server'
+
 const key = user => 'workfit.profile.v1.' + user.companyId + '.' + user.id
+export const photoUrl = key => key ? serverUrl + '/api/profile/images/' + encodeURIComponent(key) : ''
 
 function fields(value) {
   const text = (field, limit) => typeof field === 'string' ? field.trim().slice(0, limit) : ''
@@ -15,12 +19,14 @@ export function loadProfile(user) {
   catch { return fields({}) }
 }
 
-export function saveProfile(user, draft) {
-  const next = fields(draft)
-  if (!next.displayName) throw new Error('표시 이름을 입력해 주세요.')
-  try { localStorage.setItem(key(user), JSON.stringify(next)) }
-  catch { throw new Error('저장 공간이나 브라우저 설정을 확인해 주세요.') }
-  return next
+export async function saveProfile(user, draft) {
+  const { displayName, contactEmail, statusText, photo } = draft
+  const saved = await request('profile', 'PUT', {
+    displayName, contactEmail, statusText,
+    photo: photo?.startsWith('data:') ? photo : photo ? undefined : null,
+  })
+  try { localStorage.removeItem(key(user)) } catch { /* 서버 저장은 완료됨 */ }
+  return { ...saved, photo: photoUrl(saved.photoKey) }
 }
 
 export async function resizePhoto(file) {

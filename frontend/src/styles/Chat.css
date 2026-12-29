@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Noto+Sans+KR:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap');
 
 :root {
   --urban-ground: #F4F5F7;
@@ -20,7 +19,7 @@
   min-height: 100vh;
   background-color: var(--urban-ground);
   color: var(--urban-ink);
-  font-family: "Plus Jakarta Sans", "Noto Sans KR", sans-serif;
+  font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
   max-width: none;
   width: 100%;
@@ -39,7 +38,7 @@
 
 .chat-header h1 {
   margin: 0;
-  font-family: "Space Grotesk", "Noto Sans KR", sans-serif;
+  font-family: var(--sans);
   font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -47,7 +46,7 @@
 }
 
 .chat-header h1 span {
-  font-family: "Plus Jakarta Sans", "Noto Sans KR", sans-serif;
+  font-family: var(--sans);
   font-size: 13px;
   font-weight: 500;
   color: var(--urban-muted);
@@ -66,7 +65,7 @@
     radial-gradient(120% 100% at 15% 0%, rgba(255, 255, 255, 0.8) 0%, transparent 55%),
     linear-gradient(135deg, #DCFCE7 0%, #D9F7EE 52%, #E0F2FE 100%);
   color: #0F3A32;
-  font-family: "Plus Jakarta Sans", "Noto Sans KR", sans-serif;
+  font-family: var(--sans);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -126,7 +125,7 @@
   border-radius: 9999px;
   background-color: var(--urban-surface);
   border: 1px solid var(--urban-border);
-  font-family: "JetBrains Mono", monospace;
+  font-family: var(--sans);
   font-size: 11px;
   color: var(--urban-muted);
   font-variant-numeric: tabular-nums;
@@ -177,7 +176,7 @@
 }
 
 .chat-time {
-  font-family: "JetBrains Mono", monospace;
+  font-family: var(--sans);
   font-size: 11px;
   color: var(--urban-muted);
   font-variant-numeric: tabular-nums;
@@ -223,7 +222,7 @@
   border-radius: 9999px;
   background-color: var(--urban-surface-subtle);
   border: 1px solid var(--urban-border);
-  font-family: "Plus Jakarta Sans", "Noto Sans KR", sans-serif;
+  font-family: var(--sans);
   font-size: 12px;
   font-weight: 600;
   color: var(--urban-ink);
@@ -267,7 +266,7 @@
   border-radius: 9999px;
   border: 1px solid var(--urban-border);
   background-color: var(--urban-surface-subtle);
-  font-family: "Plus Jakarta Sans", "Noto Sans KR", sans-serif;
+  font-family: var(--sans);
   font-size: 14px;
   color: var(--urban-ink);
   outline: none;
@@ -289,7 +288,7 @@
   border: none;
   background-color: var(--urban-primary);
   color: var(--urban-on-primary);
-  font-family: "Plus Jakarta Sans", "Noto Sans KR", sans-serif;
+  font-family: var(--sans);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -353,7 +352,27 @@
   overflow-y: auto;
   overscroll-behavior-y: contain;
   scrollbar-gutter: stable;
-  scrollbar-color: #94a3b8 #edf1f5;
+  --scroll-thumb: transparent;
+  scrollbar-color: var(--scroll-thumb) transparent;
+  scrollbar-width: thin;
+}
+
+.workfit-detail .chat-list[data-scrolling] {
+  --scroll-thumb: #bcbbe5;
+}
+
+@supports selector(::-webkit-scrollbar) {
+  .workfit-detail .chat-list {
+    scrollbar-color: auto;
+    scrollbar-width: auto;
+  }
+  .chat-list::-webkit-scrollbar { width: 6px; background: transparent; }
+  .chat-list::-webkit-scrollbar-button { display: none; }
+  .chat-list::-webkit-scrollbar-thumb {
+    background: var(--scroll-thumb);
+    border-radius: 6px;
+  }
+  .chat-list[data-scrolling]::-webkit-scrollbar-thumb:hover { background: var(--wf-mine); }
 }
 
 .workfit-detail .chat-list>li {

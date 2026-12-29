@@ -20,8 +20,8 @@ const EmployeeList = ({
     const keyword = searchText.trim().toLowerCase()
 
     const matches = employees.filter((employee) =>
-        [employee.name, employee.department, employee.position].some((value) =>
-            value.toLowerCase().includes(keyword)
+        [employee.name, employee.realName, employee.department, employee.position].some((value) =>
+            value?.toLowerCase().includes(keyword)
         )
     )
 
@@ -49,7 +49,7 @@ const EmployeeList = ({
                 onClick={() => onSelectEmployee(employee)}
             >
                 <span className="directory-avatar" aria-hidden="true">
-                    {employee.name.slice(0, 1)}
+                    {employee.photo ? <img src={employee.photo} alt="" /> : employee.name.slice(0, 1)}
                 </span>
 
                 <span className="directory-person">

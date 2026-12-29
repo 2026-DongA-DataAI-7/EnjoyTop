@@ -40,6 +40,7 @@
   cursor: pointer; border: 0; border-radius: 10px; font: inherit; font-size: 14px; padding: 10px 16px;
 }
 #root .wf-confirm button:last-child { color: #94234c; background: linear-gradient(115deg,#ffdeec,#ffe9dc); }
+#root .wf-confirm button[data-variant="primary"] { background: var(--wf-mine); color: white; }
 #root p[role="alert"] {
   box-sizing: border-box; padding: 9px 12px; border-radius: 10px; color: #912440;
   background: linear-gradient(115deg,#ffe8f1,#fff2ed); font-size: 13px; line-height: 1.5;

@@ -578,7 +578,7 @@ body:has(.chat-window),
   gap: 6px;
   padding: 8px 16px;
   border-radius: 9999px;
-  font-family: "Plus Jakarta Sans", "Noto Sans KR", sans-serif;
+  font-family: var(--sans);
   font-size: 13px;
   font-weight: 600;
   line-height: 1.2;

@@ -49,8 +49,6 @@ const Home = ({ onEnterOrganization }) => {
       <div className="home-brand">WORKFIT</div>
 
       <section className="home-entry">
-        <h1>회사 코드를 입력해 주세요.</h1>
-
         <form onSubmit={handleEnter}>
           <label htmlFor="organizationCode">회사 코드</label>
           <input

@@ -11,8 +11,8 @@ const dateKey = (date) => [
 ].join('-')
 const weekdays = ['일', '월', '화', '수', '목', '금', '토']
 
-const Schedule = ({ employees, initialDate }) => {
-  const [selected, setSelected] = useState(() => initialDate || dateKey(new Date()))
+const Schedule = ({ employees, initialDate, onDateChange: setSelected }) => {
+  const selected = initialDate || dateKey(new Date())
   const { items, setItems, error } = useSchedules()
   const [draft, setDraft] = useState(null)
   const today = dateKey(new Date())

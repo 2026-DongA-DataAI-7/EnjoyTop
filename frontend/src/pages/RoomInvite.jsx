@@ -208,7 +208,7 @@ const RoomInvite = ({ room, employees, canSetLimit, onApply, onClose }) => {
                       onChange={() => toggleEmployee(person.id)}
                     />
                     <div className="member-info">
-                      <span className="member-avatar">{person.name?.[0] || '?'}</span>
+                      <span className="member-avatar">{person.photo ? <img src={person.photo} alt="" /> : person.name?.[0] || '?'}</span>
                       <div className="member-text">
                         <strong>{person.name}</strong>
                         {meta && <span>{meta}</span>}

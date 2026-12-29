@@ -33,9 +33,8 @@
 .chat-results span { display: block; color: #464359; }
 .chat-results mark { background: #ffecaa; color: #45341e; }
 .chat-results small { color: #69647f; }
-#root .chat-message.search-hit .chat-bubble,
-#root .chat-message.search-hit .sent-files {
-  outline: 3px solid #9475dd;
+#root .chat-message :is(.chat-bubble, .attachment-card).search-hit {
+  outline: 3px solid #6741ce;
   outline-offset: 2px;
+  box-shadow: 0 0 0 7px rgb(119 80 220 / 16%), 0 3px 14px rgb(83 48 170 / 20%);
 }
-#root .chat-message.search-hit { background: #fff1b999; border-radius: 12px; }

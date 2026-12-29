@@ -1,6 +1,9 @@
 /* 페이지 배경과 카드 위 로고 */
 #root:has(.signup-page) {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border: 0;
   min-height: 100dvh;
   padding: 0;
   background: linear-gradient(145deg, #edf2ff, #f7f8fb 58%, #eff4fa);
@@ -9,8 +12,8 @@
 .signup-page {
   box-sizing: border-box;
   width: min(100%, 560px);
-  margin: 0 auto;
-  padding: 24px 16px 32px;
+  margin: auto;
+  padding: 24px 16px;
   color-scheme: light;
 }
 
@@ -40,6 +43,7 @@
 
 /* 카드와 입력칸 배치 */
 .signup-page .signup-card {
+  box-sizing: border-box;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px 12px;

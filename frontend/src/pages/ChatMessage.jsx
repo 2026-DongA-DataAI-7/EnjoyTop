@@ -163,8 +163,11 @@ function Invitation({ item, myId, onOpenSchedule }) {
   )
 }
 
-const ChatMessage = ({ item, isGroup, myId, onChange, onOpenSchedule, onAddMeeting, meetingHidden, onSkipMeeting, timeHidden }) => {
+const ChatMessage = ({ item, unread, isGroup, myId, onChange, onOpenSchedule, onAddMeeting, meetingHidden, onSkipMeeting, timeHidden }) => {
   const text = messageText(item)
+  const receipt = unread > 0 && (
+    <span className="message-unread" aria-label={`읽지 않은 사람 ${unread}명`} title={`읽지 않은 사람 ${unread}명`}>{unread}</span>
+  )
   const canChange = canChangeMessage(item, myId)
   const showActions = !item.invite && item.status !== 2 && (canChange || !item.meeting?.saved)
   const actions = showActions && (
@@ -175,11 +178,13 @@ const ChatMessage = ({ item, isGroup, myId, onChange, onOpenSchedule, onAddMeeti
       {isGroup && item.sender === 'other' && <strong className="chat-sender">{item.senderName}</strong>}
       <div className="message-line">
         {item.sender === 'me' && actions}
+        {item.sender === 'me' && receipt}
         <div className={`chat-bubble ${item.sender}`} data-deleted={item.status === 2}>
           {text && <span>{text}</span>}
           {item.invite && <Invitation item={item} myId={myId} onOpenSchedule={onOpenSchedule} />}
           {item.status !== 2 && <ChatAttachments items={item.attachments} />}
         </div>
+        {item.sender !== 'me' && receipt}
         {item.sender !== 'me' && actions}
       </div>
       {item.status !== 2 && item.meeting && (

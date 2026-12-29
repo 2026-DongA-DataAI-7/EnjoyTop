@@ -1,5 +1,4 @@
 /* styles/Auth.css — Urban Modern Auth Stylesheet */
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Noto+Sans+KR:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap');
 
 #root:has(> .auth-card) {
   min-height: 100vh;
@@ -19,12 +18,12 @@
   border: 1px solid #E3E6EC;
   border-radius: 12px;
   color: #111318;
-  font-family: "Plus Jakarta Sans", "Noto Sans KR", sans-serif;
+  font-family: var(--sans);
 }
 
 .auth-card > h1 {
   margin: 0 0 10px;
-  font-family: "Space Grotesk", "Noto Sans KR", sans-serif;
+  font-family: var(--sans);
   font-size: 28px;
   font-weight: 700;
   line-height: 34px;
@@ -40,7 +39,7 @@
   border-radius: 9999px;
   background-color: #EEF2FF;
   color: #2F54EB;
-  font-family: "JetBrains Mono", "Noto Sans KR", monospace;
+  font-family: var(--sans);
   font-size: 12px;
   font-weight: 500;
 }

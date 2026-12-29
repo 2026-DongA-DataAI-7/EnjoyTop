@@ -2,8 +2,9 @@ const { createHash, randomUUID } = require('node:crypto')
 
 // Read-only. The browser supplies the draft, never the history or speaker identities.
 const historySql = `
- SELECT m.USER_ID AS author, m.CONTENT AS body
+ SELECT m.USER_ID AS author, m.CONTENT AS body, co.DEFAULT_TONE AS defaultTone
  FROM CHAT_MEMBERS c
+ JOIN COMPANIES co ON co.COMPANY_ID=c.COMPANY_ID
  JOIN CHAT_ROOMS r ON r.COMPANY_ID=c.COMPANY_ID AND r.ROOM_ID=c.ROOM_ID
  JOIN USERS u ON u.COMPANY_ID=c.COMPANY_ID AND u.USER_ID=c.USER_ID
  LEFT JOIN MESSAGES m ON m.COMPANY_ID=c.COMPANY_ID AND m.ROOM_ID=c.ROOM_ID
@@ -52,7 +53,6 @@ module.exports = function registerAI(app, pool, origin) {
         typeof text !== 'string' || !text.trim() || [...text].length > 700)
       return fail(422, '추천할 문장이나 설정을 확인해 주세요.')
     const draft_id = createHash('sha256').update(JSON.stringify([req.sessionID,companyId,userId,roomId,membershipId,draft])).digest('hex')
-    const formal = level === '격식 강조' || (level === '균형' && ['상사','거래처'].includes(relation))
     const controller = new AbortController()
     let pending = false
     // Reserve the next odd revision to invalidate this exact draft on disconnect.
@@ -70,6 +70,8 @@ module.exports = function registerAI(app, pool, origin) {
       const [rows] = await pool.query(historySql, [companyId,userId,roomId,membershipId])
       if (res.destroyed) return
       if (!rows.length) return fail(403, '현재 참여 중인 대화방을 확인해 주세요.')
+      const formal = level === '격식 강조' || (level === '균형' &&
+        (rows[0].defaultTone === '합쇼체' || ['상사','거래처'].includes(relation)))
       const history = rows.filter(x => x.body?.trim()).reverse().map(x => ({
         speaker: x.author === userId ? 'self' : 'other', text: [...x.body].slice(-240).join('')
       }))

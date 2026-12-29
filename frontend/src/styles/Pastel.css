@@ -28,7 +28,7 @@ body, #root, #root:has(.home-page), #root :where(.workfit-shell,.signup-page,.au
 }
 #root dialog::backdrop { background: #31294652; }
 #root :where(h1,h2,h3,.workfit-nav > strong) { color: #333257; }
-#root :where(.sc-month,.board-columns,.directory-tabs,.post-comments,.attachment-card,.chat-date,.food-row) {
+#root :where(.sc-month,.board-columns,.post-comments,.attachment-card,.chat-date,.food-row) {
   background: var(--wf-soft);
   color: #45416a;
   border-color: var(--border);
@@ -103,7 +103,7 @@ body, #root, #root:has(.home-page), #root :where(.workfit-shell,.signup-page,.au
 }
 @media (hover:hover) {
   #root button:enabled:hover { filter: brightness(.96) saturate(1.12); }
-  #root :where(.workfit-nav,.account-links,.sc-grid) button:not([aria-pressed=true]):hover { background: var(--wf-soft); }
+  #root :where(.workfit-nav,.sc-grid) button:not([aria-pressed=true]):hover { background: var(--wf-soft); }
 }
 #root button:enabled:active { filter: brightness(.91); }
 @media (prefers-reduced-motion:no-preference) {

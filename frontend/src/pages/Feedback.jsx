@@ -57,7 +57,7 @@ const Feedback = () => {
       <p id="wf-confirm-message">{prompt?.message}</p>
       <footer>
         <button type="button" onClick={() => dialog.current.close('cancel')}>취소</button>
-        <button type="button" onClick={() => dialog.current.close('accept')}>{prompt?.action}</button>
+        <button type="button" data-variant={prompt?.variant} onClick={() => dialog.current.close('accept')}>{prompt?.action}</button>
       </footer>
     </dialog>
   </>

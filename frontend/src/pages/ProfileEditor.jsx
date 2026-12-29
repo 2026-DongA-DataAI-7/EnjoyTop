@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { resizePhoto, saveProfile } from '../data/profile'
+import { problemText } from '../api/request'
 
 const ProfileEditor = ({ user, onSave }) => {
   const dialog = useRef(null)
@@ -39,20 +40,22 @@ const ProfileEditor = ({ user, onSave }) => {
       if (id === revision.current) setBusy(false)
     }
   }
-  const submit = event => {
+  const submit = async event => {
     event.preventDefault()
     if (busy) return
     try {
-      onSave(saveProfile(user, draft))
-      dialog.current.close()
-    } catch (err) { setError(err.message) }
+      setBusy(true)
+      onSave(await saveProfile(user, draft))
+      dialog.current?.close()
+    } catch (err) { setError(problemText(err)) }
+    finally { setBusy(false) }
   }
   return <>
-    <button type="button" className="profile-edit" aria-haspopup="dialog" onClick={open}>프로필 수정</button>
+    <button type="button" className="profile-edit" disabled={!user.profileReady || busy} aria-haspopup="dialog" onClick={open}>프로필 수정</button>
     <dialog className="profile-dialog" aria-labelledby="profile-title" ref={dialog}>
       <form onSubmit={submit}>
         <h2 id="profile-title">프로필 수정</h2>
-        <small>이 브라우저에만 저장돼요. 로그인 정보는 그대로 유지돼요.</small>
+        <small>저장하면 같은 회사 직원에게 프로필이 표시돼요. 로그인 정보는 그대로 유지돼요.</small>
         <div className="profile-photo">
           <span className="account-avatar">
             {draft.photo ? <img src={draft.photo} alt="사진 미리보기" /> : draft.displayName?.trim()[0] || '나'}

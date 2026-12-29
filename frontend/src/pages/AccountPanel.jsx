@@ -1,16 +1,19 @@
+import refresh24 from '../assets/refresh-24.png'
+import refresh30 from '../assets/refresh-30.png'
+import refresh36 from '../assets/refresh-36.png'
+import refresh48 from '../assets/refresh-48.png'
+import refresh72 from '../assets/refresh-72.png'
 import Preferences from './Preferences'
-import { notify } from '../data/feedback'
-import { problemText } from '../api/request'
+import { notify, confirmAction } from '../data/feedback'
+import { request, problemText } from '../api/request'
 import ProfileEditor from './ProfileEditor'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import '../styles/Account.css'
 
 const AccountPanel = ({
   onProfileSave, employees, relations, tones, onSaveRelations,
-  page, setPage, user, policy, onSavePolicy, requests, onReview, onLogout,
+  page, setPage, user, onLogout,
 }) => {
-  const [draft, setDraft] = useState(policy)
-  const [notice, setNotice] = useState('')
   const preferencesRef = useRef(null)
   const [showPreferences, setShowPreferences] = useState(false)
   const dialogRef = useRef(null)
@@ -41,13 +44,6 @@ const AccountPanel = ({
     }
   }
 
-  const pending = requests.filter((item) => item.status === '대기')
-
-  const update = (key, value) => {
-    setNotice('')
-    setDraft((prev) => ({ ...prev, [key]: value }))
-  }
-
   if (page === 'more') {
     return (
       <section className="account-area">
@@ -59,8 +55,11 @@ const AccountPanel = ({
             <div>
               <h2>{user.displayName || user.name}</h2>
               {user.statusText && <p>{user.statusText}</p>}
+              {user.profileReady && user.photo?.startsWith('data:') && (
+                <small>이 사진은 현재 브라우저에만 있어요. 프로필 수정에서 저장하면 다른 기기에서도 볼 수 있어요.</small>
+              )}
               <dl>
-                <dt>회사</dt><dd>{policy.company}</dd>
+                <dt>회사</dt><dd>{user.company || '조회 중'}</dd>
                 <dt>부서</dt><dd>{user.department}</dd>
                 <dt>직급</dt><dd>{user.position}</dd>
                 <dt>이메일</dt><dd>{user.contactEmail || user.email || '미등록'}</dd>
@@ -68,7 +67,7 @@ const AccountPanel = ({
             </div>
             <ProfileEditor user={user} onSave={fields => {
               onProfileSave(fields)
-              notify('이 브라우저에 프로필을 저장했어요.')
+              notify('프로필을 저장했어요.')
             }} />
           </article>
 
@@ -153,40 +152,149 @@ const AccountPanel = ({
   }
 
   if (!user.isAdmin) return <p>관리자 권한이 필요해요.</p>
+  return <AdminPanel setPage={setPage} />
+}
+
+function AdminPanel({ setPage }) {
+  const [policy, setPolicy] = useState(null)
+  const [companyInput, setCompanyInput] = useState(null)
+  const [saving, setSaving] = useState(0)
+  const [saveLabel, setSaveLabel] = useState('자동 저장')
+  const queue = useRef(Promise.resolve(null))
+  const [requests, setRequests] = useState([])
+  const [notice, setNotice] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [reload, setReload] = useState(0)
+  const draft = policy
+  const pending = requests.filter(item => item.status === '대기')
+  useEffect(() => {
+    let version = 0
+    const refresh = async () => {
+      const current = ++version
+      try {
+        const data = await request('admin')
+        if (version !== current) return
+        setPolicy(prev => !prev || prev.version <= data.policy.version ? data.policy : prev)
+        // 처리 상태로 서버 정렬이 바뀌어도 현재 목록의 기존 행은 제자리에 둔다.
+        setRequests(previous => {
+          const rows = new Map(data.requests.map(row => [row.id, row]))
+          const existing = previous.map(row => rows.get(row.id)).filter(Boolean)
+          for (const row of existing) rows.delete(row.id)
+          return [...rows.values(), ...existing]
+        })
+      } catch (err) {
+        if (version === current) setNotice(problemText(err))
+      }
+    }
+    refresh()
+    window.addEventListener('signup:changed', refresh)
+    return () => {
+      version++
+      window.removeEventListener('signup:changed', refresh)
+    }
+  }, [reload])
+
+  // 기업명 입력 후 바로 다른 항목을 바꿔도 앞선 저장의 버전을 이어서 사용한다.
+  function persist(key, value) {
+    setSaving(n => n + 1)
+    setNotice('')
+    queue.current = queue.current.then(async previous => {
+      const base = previous && previous.version > policy.version ? previous : policy
+      try {
+        const saved = await request('admin/policy', 'PUT', { ...base, [key]: value })
+        setPolicy(prev => prev.version > saved.version ? prev : saved)
+        setSaveLabel('저장됨')
+        return saved
+      } catch (err) {
+        setNotice(problemText(err))
+        setSaveLabel('저장 실패')
+        setReload(n => n + 1)
+        return base
+      } finally {
+        setSaving(n => n - 1)
+      }
+    })
+    return queue.current
+  }
+
+  function saveCompany() {
+    if (companyInput == null) return
+    const company = companyInput.value.trim()
+    setCompanyInput(null)
+    if (!company) return setNotice('기업명이 비어 있어 기존 이름을 유지했어요.')
+    if (companyInput.version !== policy.version) return setNotice('기업 정책이 변경됐어요. 기업명을 다시 확인해 주세요.')
+    if (company !== policy.company) persist('company', company)
+  }
+
+  async function changeApproval(approval) {
+    if (busy || approval === policy.approval) return
+    const message = approval === '자동 승인'
+      ? '회사 코드를 아는 신규 가입자가 관리자 확인 없이 로그인할 수 있어요. 기존 대기 신청은 그대로 유지돼요.'
+      : '앞으로 가입하는 직원은 관리자 승인 후 로그인할 수 있어요.'
+    setBusy(true)
+    try {
+      if (await confirmAction(message, approval + ' 적용', 'primary')) {
+        await persist('approval', approval)
+      }
+    } finally { setBusy(false) }
+  }
+
+  async function review(item, status) {
+    if (busy || !await confirmAction(
+      `${item.name} (${item.loginId})님의 가입을 ${status}할까요?`,
+      '가입 ' + status, status === '승인' ? 'primary' : 'danger',
+    )) return
+    setBusy(true)
+    setNotice('')
+    try {
+      await request('admin/review', 'POST', { id: item.id, status })
+      setRequests(prev => prev.map(row => row.id === item.id ? { ...row, status } : row))
+      notify('가입 신청을 ' + status + '했어요.')
+    } catch (err) { setNotice(problemText(err)) }
+    finally {
+      setBusy(false)
+      setReload(n => n + 1)
+    }
+  }
 
   return (
     <section className="account-area">
       <div className="account-content">
-        <button className="account-back" type="button" onClick={() => setPage('more')}>
-          ← 내 프로필
-        </button>
+        <div className="admin-toolbar">
+          <button className="account-back" type="button" onClick={() => setPage('more')}>
+            ← 내 프로필
+          </button>
+          <button className="account-back admin-refresh" type="button" disabled={busy || saving > 0}
+            aria-label="새로고침" title="새로고침" onClick={() => {
+              setSaveLabel('자동 저장')
+              setNotice('')
+              setReload(n => n + 1)
+            }}>
+            <img width="24" height="24" alt="" src={refresh24}
+              srcSet={`${refresh24} 1x, ${refresh30} 1.25x, ${refresh36} 1.5x, ${refresh48} 2x, ${refresh72} 3x`} />
+          </button>
+        </div>
         <h1>관리자 설정</h1>
 
-        <form
-          className="account-card"
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (!draft.company.trim()) {
-              setNotice('기업명을 입력해 주세요.')
-              return
-            }
-            onSavePolicy({ ...draft, company: draft.company.trim() })
-            setNotice('')
-            notify('설정을 저장했어요.')
-          }}
-        >
-          <h2>기업 정보 · 정책</h2>
+        {notice && <p role="alert">{notice}</p>}
+        {!draft && !notice && <p>기업 설정을 불러오는 중이에요.</p>}
+        {draft && <form className="account-card" onSubmit={event => { event.preventDefault(); saveCompany() }}>
+          <div className="policy-heading">
+            <h2>기업 정보 · 정책</h2>
+            <small role="status">{saving ? '저장 중…' : companyInput ? '입력 중' : saveLabel}</small>
+          </div>
           <div className="policy-fields">
             <label>
               기업명
-              <input required value={draft.company}
-                onChange={(e) => update('company', e.target.value)} />
+              <input required maxLength={50} disabled={busy} value={companyInput?.value ?? draft.company}
+                onBlur={saveCompany}
+                onChange={e => setCompanyInput({ value: e.target.value, version: companyInput?.version ?? policy.version })} />
             </label>
 
             <label>
               기업 유형
-              <select value={draft.companyType}
-                onChange={(e) => update('companyType', e.target.value)}>
+              <select disabled={busy} value={draft.companyType}
+                onChange={(e) => persist('companyType', e.target.value)}>
                 <option>일반기업</option>
                 <option>공공기관</option>
                 <option>교육기관</option>
@@ -195,8 +303,8 @@ const AccountPanel = ({
 
             <label>
               기본 문체
-              <select value={draft.defaultTone}
-                onChange={(e) => update('defaultTone', e.target.value)}>
+              <select disabled={busy} value={draft.defaultTone}
+                onChange={(e) => persist('defaultTone', e.target.value)}>
                 <option>해요체</option>
                 <option>합쇼체</option>
               </select>
@@ -204,26 +312,31 @@ const AccountPanel = ({
 
             <label>
               가입 승인
-              <select value={draft.approval}
-                onChange={(e) => update('approval', e.target.value)}>
+              <select disabled={busy} value={policy.approval}
+                onChange={(e) => changeApproval(e.target.value)}>
                 <option>관리자 승인</option>
                 <option>자동 승인</option>
               </select>
             </label>
           </div>
+          <small role="status">현재 가입 방식은 {policy.approval}입니다. 변경을 확인하면 새 신청부터 바로 적용돼요. 기존 대기 신청은 직접 처리해 주세요.</small>
+          <small>기본 문체는 말투 강도가 균형일 때 사용하며 상사·거래처에는 합쇼체를 유지해요.</small>
+        </form>}
 
-          
-          <button className="account-primary" type="submit">설정 저장</button>
-          {notice && <p role="alert">{notice}</p>}
-        </form>
-
-        <article className="account-card">
+        {draft && <article className="account-card">
           <h2>가입 승인 <small>대기 {pending.length}명</small></h2>
           {requests.length === 0 ? (
             <p>아직 접수된 가입 신청이 없어요.</p>
           ) : (
-            <div className="approval-scroll">
+            <div className="approval-scroll" role="region" aria-label="가입 신청 목록" tabIndex={0}>
               <table>
+                <colgroup>
+                  <col className="approval-name" />
+                  <col />
+                  <col className="approval-role" />
+                  <col className="approval-time" />
+                  <col className="approval-result" />
+                </colgroup>
                 <thead>
                   <tr>
                     {['이름', '이메일', '부서 · 직급', '요청 시각', '처리'].map((title) => (
@@ -234,17 +347,17 @@ const AccountPanel = ({
                 <tbody>
                   {requests.map((item) => (
                     <tr key={item.id}>
-                      <td>{item.name}</td>
-                      <td>{item.email}</td>
-                      <td>{item.department} · {item.position}</td>
-                      <td>{new Date(item.createdAt).toLocaleString('ko-KR')}</td>
+                      <td title={item.name}>{item.name}</td>
+                      <td title={item.email}>{item.email}</td>
+                      <td title={`${item.department} · ${item.position}`}>{item.department} · {item.position}</td>
+                      <td>{item.createdAt ? new Date(item.createdAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }) : '기록 없음'}</td>
                       <td>
                         {item.status === '대기' ? (
                           <div className="approval-actions">
-                            <button type="button" onClick={() => onReview(item.id, '승인')}>
+                            <button type="button" disabled={busy} onClick={() => review(item, '승인')}>
                               승인
                             </button>
-                            <button type="button" onClick={() => onReview(item.id, '거절')}>
+                            <button type="button" disabled={busy} onClick={() => review(item, '거절')}>
                               거절
                             </button>
                           </div>
@@ -256,7 +369,7 @@ const AccountPanel = ({
               </table>
             </div>
           )}
-        </article>
+        </article>}
       </div>
     </section>
   )

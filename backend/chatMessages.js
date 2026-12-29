@@ -5,7 +5,7 @@ const { check, validId } = require('./chatRooms')
 
 const uploadRoot = path.resolve(process.env.CHAT_UPLOAD_DIR || path.join(__dirname, 'chat-files'))
 const pageSize = 100
-const fields = `m.MESSAGE_ID id, m.ROOM_ID roomId, m.USER_ID userId, u.NAME senderName,
+const fields = `m.MESSAGE_ID id, m.ROOM_ID roomId, m.USER_ID userId, COALESCE(u.DISPLAY_NAME,u.NAME) senderName,
   IF(m.STATUS=2,NULL,m.CONTENT) text, m.STATUS status, m.SENT_AT sentAt,
   m.EDITED_AT editedAt, m.DELETED_AT deletedAt`
 

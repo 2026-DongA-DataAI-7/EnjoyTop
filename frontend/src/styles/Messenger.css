@@ -1,5 +1,4 @@
 /* styles/Messenger.css — Urban Modern 3-Column Shell for App.jsx */
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Noto+Sans+KR:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap');
 
 * {
   box-sizing: border-box;
@@ -17,7 +16,7 @@ body,
   display: block;
   background-color: #F4F5F7;
   color: #111318;
-  font-family: "Plus Jakarta Sans", "Noto Sans KR", sans-serif;
+  font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -45,7 +44,7 @@ body,
   padding: 0 10px 18px;
   margin-bottom: 10px;
   border-bottom: 1px solid #E3E6EC;
-  font-family: "Space Grotesk", "Noto Sans KR", sans-serif;
+  font-family: var(--sans);
   font-size: 22px;
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -91,7 +90,7 @@ body,
   margin: 0;
   padding: 24px 20px 16px;
   border-bottom: 1px solid #E3E6EC;
-  font-family: "Space Grotesk", "Noto Sans KR", sans-serif;
+  font-family: var(--sans);
   font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -201,7 +200,7 @@ body,
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: "Space Grotesk", "Noto Sans KR", sans-serif;
+  font-family: var(--sans);
   font-size: 22px;
   font-weight: 700;
 }
@@ -209,7 +208,7 @@ body,
 .employee-profile h2 {
   margin: 0;
   text-align: center;
-  font-family: "Space Grotesk", "Noto Sans KR", sans-serif;
+  font-family: var(--sans);
   font-size: 20px;
   font-weight: 700;
   color: #111318;
@@ -241,7 +240,7 @@ body,
 .employee-profile dd {
   margin: 0;
   text-align: right;
-  font-family: "JetBrains Mono", "Plus Jakarta Sans", monospace;
+  font-family: var(--sans);
   color: #111318;
 }
 

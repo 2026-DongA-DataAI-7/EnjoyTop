@@ -92,7 +92,7 @@ const RoomMembers = ({
         </p>
 
         <ul>
-          {room.members.map(({ userId, name: memberName }) => {
+          {room.members.map(({ userId, name: memberName, photo }) => {
 
             const isMe = currentUser.id === userId
 
@@ -113,7 +113,7 @@ const RoomMembers = ({
                   className="members-avatar"
                   aria-hidden="true"
                 >
-                  {name.slice(0, 1)}
+                  {photo ? <img src={photo} alt="" /> : name.slice(0, 1)}
                 </span>
 
                 <div className="members-person">

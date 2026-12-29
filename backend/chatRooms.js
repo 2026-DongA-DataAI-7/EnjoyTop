@@ -7,10 +7,14 @@ const validId = id => Number.isSafeInteger(id) && id > 0
 
 async function directory(db, { companyId, userId }) {
   const [people] = await db.query(
-    `SELECT u.USER_ID id, u.NAME name, u.LOGIN_ID loginId, u.EMAIL email,
+    `SELECT u.USER_ID id, COALESCE(u.DISPLAY_NAME,u.NAME) name, u.NAME realName,
+            u.DISPLAY_NAME displayName, u.STATUS_MESSAGE statusText, u.CONTACT_EMAIL contactEmail,
+            u.PROFILE_IMAGE photoKey, u.LOGIN_ID loginId, u.EMAIL email,
+            co.COMPANY_NAME company, co.DEFAULT_TONE defaultTone,
             u.DEPARTMENT_ID departmentId, d.DEPARTMENT_NAME department,
             u.POSITION_ID positionId, p.POSITION_NAME position
        FROM USERS u
+       JOIN COMPANIES co USING (COMPANY_ID)
        JOIN DEPARTMENTS d USING (COMPANY_ID, DEPARTMENT_ID)
        JOIN POSITIONS p USING (COMPANY_ID, DEPARTMENT_ID, POSITION_ID)
       WHERE u.COMPANY_ID=? AND u.IS_APPROVED=1 ORDER BY u.NAME, u.USER_ID`, [companyId])
@@ -22,7 +26,8 @@ async function listRooms(db, { companyId, userId }, people) {
   const [rows] = await db.query(
     `SELECT r.ROOM_ID id, r.ROOM_TYPE kind, r.ROOM_NAME name, r.ROOM_MAX maxMembers,
             r.ROOM_OWNER_ID ownerId, r.NOTICE notice, m.USER_ID userId, m.RM_PERMISSION rmPermission,
-            u.NAME memberName, m.OUT_TIME leftAt, mine.CHAT_MEMBER_ID membershipId
+            COALESCE(u.DISPLAY_NAME,u.NAME) memberName, m.OUT_TIME leftAt, mine.CHAT_MEMBER_ID membershipId,
+            m.CHAT_MEMBER_ID memberId, m.IN_TIME joinedAt, m.LAST_READ_MESSAGE_ID readId, u.IS_APPROVED approved
        FROM CHAT_MEMBERS mine
        JOIN CHAT_ROOMS r USING (COMPANY_ID, ROOM_ID)
        JOIN CHAT_MEMBERS m USING (COMPANY_ID, ROOM_ID)
@@ -38,7 +43,10 @@ async function listRooms(db, { companyId, userId }, people) {
         type: row.kind ? 'group' : 'direct', members: [] })
     }
     const room = rooms.get(id)
-    if (!row.leftAt) room.members.push({ userId: row.userId, name: row.memberName, rmPermission: !!row.rmPermission })
+    if (!row.leftAt) room.members.push({
+      userId: row.userId, name: row.memberName, rmPermission: !!row.rmPermission,
+      membershipId: row.memberId, joinedAt: row.joinedAt, readId: row.readId, approved: !!row.approved,
+    })
     if (!row.kind && row.userId !== userId) {
       const person = people.find(p => p.id === row.userId)
       room.employee = person || { id: row.userId, name: row.memberName, department: '', position: '' }

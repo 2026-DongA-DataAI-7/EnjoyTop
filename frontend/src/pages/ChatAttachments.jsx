@@ -71,7 +71,7 @@ const Attachment = ({ item, onRemove }) => {
   }, [item.file, pending, preview])
 
   return (
-    <li className="attachment-card">
+    <li className="attachment-card" data-file-id={item.id}>
       {preview ? (
         <button
           type="button"

@@ -7,6 +7,7 @@ import '../styles/Board.css'
 const pageSize = 8
 const dateFormat = new Intl.DateTimeFormat('ko-KR', {
   year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Seoul',
+  hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
 })
 const dateText = (date) => dateFormat.format(new Date(date))
 
@@ -291,7 +292,7 @@ const BoardView = ({ section, sectionTitle, initialPosts, isAdmin }) => {
             ) : (
               <>
                 <div className="board-row board-columns" aria-hidden="true">
-                  <span>번호</span><span>제목</span><span>댓글</span><span>작성자</span><span>등록일</span>
+                  <span>번호</span><span>제목</span><span>댓글</span><span>작성자</span><span>작성 일시</span>
                 </div>
                 <ul className="board-list">
                   {matches.slice(start, start + pageSize).map((post) => (

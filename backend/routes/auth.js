@@ -71,22 +71,26 @@ router.post('/join', async (req, res) => {
     const passwordHash = await bcrypt.hash(String(password), 10);
     const [result] = await pool.query(
       `INSERT INTO USERS
-       (COMPANY_ID, DEPARTMENT_ID, LOGIN_ID, NAME, EMAIL, POSITION_ID, PASSWORD_HASH, IS_AGREE, IS_APPROVED, IS_ADMIN)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 1, 0, 0)`,
+       (COMPANY_ID, DEPARTMENT_ID, LOGIN_ID, NAME, EMAIL, POSITION_ID, PASSWORD_HASH, IS_AGREE, IS_APPROVED, IS_ADMIN, SIGNUP_AT)
+       SELECT COMPANY_ID, ?, ?, ?, ?, ?, ?, 1, AUTO_APPROVE, 0, NOW() FROM COMPANIES
+       WHERE COMPANY_ID=? AND COMPANY_CODE=?`,
       [
-        companyId,
         validDepartmentId,
         loginId,
         userName,
         email,
         validPositionId,
         passwordHash,
+        companyId, inviteCode,
       ]
     );
+    if (!result.affectedRows) return res.status(400).json({ ok: false, message: '회사 코드를 확인해 주세요.' });
+    const [[joined]] = await pool.query('SELECT IS_APPROVED FROM USERS WHERE COMPANY_ID=? AND USER_ID=?', [companyId, result.insertId]);
+    req.app.locals.signupChanged(companyId, Boolean(joined.IS_APPROVED));
 
     return res.status(201).json({
       ok: true,
-      message: '회원가입 신청 완료. 관리자 승인 후 로그인할 수 있습니다.',
+      message: joined.IS_APPROVED ? '가입이 완료되었습니다. 로그인해 주세요.' : '회원가입 신청 완료. 관리자 승인 후 로그인할 수 있습니다.',
       user: { userId: result.insertId, loginId, userName },
     });
   } catch (err) {
@@ -121,6 +125,7 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ ok: false, message: '아이디 또는 비밀번호가 올바르지 않습니다.' });
     }
     if (!user.IS_APPROVED) {
+      if (user.REVIEWED_AT) return res.status(403).json({ ok: false, message: '가입 신청이 거절되었습니다. 회사 관리자에게 문의해 주세요.' });
       return res.status(403).json({ ok: false, message: '관리자 승인 후 로그인할 수 있습니다.' });
     }
 

@@ -41,7 +41,7 @@
 .sc-day[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #3967eb; background: #f1f6ff; }
 .sc-day span { width: 24px; line-height: 24px; text-align: center; border-radius: 50%; }
 .sc-day[aria-current] span { color: white; background: #315bdf; }
-.sc-day em { font: 11px sans-serif; color: #475673; }
+.sc-day em { font: 11px var(--sans); color: #475673; }
 .schedule [data-kind] { background: #e7efff; color: #2248a5; border-radius: 5px; padding: 1px 5px; font-size: 12px; }
 .schedule [data-kind="회의"] { background: #dff6ef; color: #076959; }
 .schedule [data-kind="마감"] { background: #ffebec; color: #a32539; }

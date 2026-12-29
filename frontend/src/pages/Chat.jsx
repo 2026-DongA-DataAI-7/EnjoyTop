@@ -1,4 +1,5 @@
 import { useSchedules } from '../api/scheduleApi'
+import { unreadPeople } from '../data/unread'
 import AiSuggestions from './AiSuggestions'
 import ScheduleDialog from './ScheduleDialog'
 import { readPreferences } from '../data/preferences'
@@ -35,7 +36,7 @@ const Chat = ({
     canSetLimit,
     onApplyInvite,
     messages,
-    setReadThrough,
+    markRead,
     searchTarget,
     clearSearchTarget,
     onSendMessage,
@@ -130,7 +131,7 @@ const Chat = ({
         const text = messageText(lastMessage)
         const formal = toneEnabled && (
             toneLevel === '격식 강조' ||
-            (toneLevel === '균형' && ['직속 상사', '거래처'].includes(relation))
+            (toneLevel === '균형' && (currentUser.defaultTone === '합쇼체' || ['직속 상사', '거래처'].includes(relation)))
         )
 
         if (text.includes('회의') && (text.includes('몇 시') || text.includes('시간'))) {
@@ -148,7 +149,7 @@ const Chat = ({
     const reply = preferences.replies ? suggestedReply : ''
     const panelText = !inputText.trim() && !room.closed ? reply : ''
     const aiEnabled = preferences.replies && toneEnabled && !room.closed && !sending
-    const contextKey = JSON.stringify(messages.slice(-5).map(m => [m.id, m.status, m.editedAt, m.text]))
+    const contextKey = JSON.stringify([currentUser.defaultTone, messages.slice(-5).map(m => [m.id, m.status, m.editedAt, m.text])])
     const aiRelation = isGroup ? '동료' : (selectedRelation === '직속 상사' ? '상사' : selectedRelation || '동료')
     const alreadyApplied = applied && applied.text === inputText && applied.level === toneLevel && applied.relation === aiRelation
     const chatListRef = useRef(null)
@@ -181,8 +182,16 @@ const Chat = ({
         pickFiles(event.clipboardData.files)
     }
 
+    const scrollbarTimer = useRef(null)
+    useEffect(() => () => clearTimeout(scrollbarTimer.current), [])
+
     const handleChatScroll = (e) => {
         const list = e.currentTarget
+        list.dataset.scrolling = 'true'
+        clearTimeout(scrollbarTimer.current)
+        scrollbarTimer.current = setTimeout(() => {
+            delete list.dataset.scrolling
+        }, 800)
         const distanceFromBottom =
             list.scrollHeight - list.scrollTop - list.clientHeight
 
@@ -197,11 +206,18 @@ const Chat = ({
         }
     }, [messages, pendingFiles.length, fileError, panelText])
 
+    const clearHighlight = useRef(null)
+    useEffect(() => () => clearHighlight.current?.(), [])
+
     useEffect(() => {
         if (!searchTarget) return
+        clearHighlight.current?.()
         const list = chatListRef.current
-        const target = Array.from(list.querySelectorAll('[data-message-id]'))
+        const row = Array.from(list.querySelectorAll('[data-message-id]'))
             .find(node => node.dataset.messageId === String(searchTarget.messageId))
+        const target = searchTarget.fileId == null
+            ? row?.querySelector('.chat-bubble')
+            : row?.querySelector(`[data-file-id="${searchTarget.fileId}"]`)
         followLatestRef.current = !target
         const frame = requestAnimationFrame(() => {
             setInviteOpen(false)
@@ -209,7 +225,12 @@ const Chat = ({
             if (target) {
                 target.scrollIntoView({ block: 'center', inline: 'nearest' })
                 target.classList.add('search-hit')
-                setTimeout(() => target.classList.remove('search-hit'), 2600)
+                const timer = setTimeout(() => clearHighlight.current?.(), 2600)
+                clearHighlight.current = () => {
+                    clearTimeout(timer)
+                    target.classList.remove('search-hit')
+                    clearHighlight.current = null
+                }
             } else {
                 list.scrollTop = list.scrollHeight
             }
@@ -217,15 +238,19 @@ const Chat = ({
         return () => cancelAnimationFrame(frame)
     }, [searchTarget, clearSearchTarget])
 
+    const readId = room.members.find(m => m.userId === currentUser.id)?.readId ?? 0
     useEffect(() => {
         const list = chatListRef.current
         const lastId = messages.at(-1)?.id
-        if (!list || lastId == null || inviteOpen || searchTarget) return
+        if (!list || lastId == null || lastId <= readId || inviteOpen || searchTarget) return
+        let requested = false
 
         const markVisible = () => {
             if (document.visibilityState !== 'visible' || !list.clientHeight) return
             if (list.scrollHeight - list.scrollTop - list.clientHeight > 24) return
-            setReadThrough(prev => prev[room.id] === lastId ? prev : { ...prev, [room.id]: lastId })
+            if (requested) return
+            requested = true
+            markRead(room.id, room.membershipId, lastId)
         }
 
         const frame = requestAnimationFrame(markVisible)
@@ -238,7 +263,7 @@ const Chat = ({
             document.removeEventListener('visibilitychange', markVisible)
             window.removeEventListener('resize', markVisible)
         }
-    }, [room.id, messages, inviteOpen, searchTarget, setReadThrough])
+    }, [room.id, room.membershipId, readId, messages, inviteOpen, searchTarget, markRead])
 
     const text = inputText.trim()
     const canSend = !sending && !room.closed && (text !== '' || pendingFiles.length > 0) && text.length <= MESSAGE_LIMIT
@@ -448,6 +473,7 @@ const Chat = ({
                                 {(!index || day(messages[index - 1]) !== day(item)) &&
                                     <li className="chat-day"><span className="chat-date">{day(item)}</span></li>}
                                 <ChatMessage
+                                    unread={unreadPeople(item, room.members)}
                                     item={{ ...item, meeting: meetings[item.id] }}
                                     timeHidden={continues(item, messages[index + 1])}
                                     isGroup={isGroup}

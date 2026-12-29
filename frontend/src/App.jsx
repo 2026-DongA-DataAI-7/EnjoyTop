@@ -1,8 +1,6 @@
-import { localId } from './data/localId'
 import { loadProfile } from './data/profile'
-import { unreadCount } from './data/unread'
 import RoomPicker from './pages/RoomPicker'
-import { useCallback, useContext, useEffect, useState } from 'react'
+import { useCallback, useContext, useEffect, useLayoutEffect, useState } from 'react'
 import { useChat } from './api/useChat'
 import { serverUrl } from './api/server'
 import { readRelations, readTones, saveRelations, saveTones } from './api/relationApi'
@@ -35,18 +33,6 @@ function account(user) {
   }
 }
 
-function readKey(user) {
-  return 'workfit.read.v1.' + user.companyId + '.' + user.id
-}
-
-function readMarkers(user) {
-  if (!user) return {}
-  try {
-    const value = JSON.parse(localStorage.getItem(readKey(user)))
-    return value && typeof value === 'object' ? value : {}
-  } catch { return {} }
-}
-
 function App() {
   const [initial, setInitial] = useState()
   const [generation, setGeneration] = useState(0)
@@ -70,19 +56,29 @@ function App() {
   return <Workspace key={generation} initial={initial} endSession={endSession} />
 }
 
+function restoreWorkspace(user) {
+  const saved = window.history.state?.workfitPage
+  if (!user || !saved || saved.companyId !== user.companyId || saved.userId !== user.userId) return {}
+  const pages = ['chat', 'employees', 'schedule', 'board', 'celebrations', 'condolences', 'more']
+  if (user.isAdmin) pages.push('admin')
+  return pages.includes(saved.page) ? saved : {}
+}
+
 function Workspace({ initial, endSession }) {
+  const [saved] = useState(() => restoreWorkspace(initial))
   const [accountInfo, setLoginUser] = useState(() => initial ? account(initial) : null)
   const chat = useChat(accountInfo?.id, accountInfo?.companyId, endSession)
   const { rooms, messagesByRoom, people } = chat
   const employees = people.filter(p => p.id !== accountInfo?.id)
   const me = people.find(p => p.id === accountInfo?.id)
   const loginUser = accountInfo && {
-    ...accountInfo, department: me?.department ?? '부서 조회 중', position: me?.position ?? '직급 조회 중',
+    ...accountInfo, ...(me?.displayName ? me : {}),
+    company: me?.company, defaultTone: me?.defaultTone, profileReady: !!me, department: me?.department ?? '부서 조회 중', position: me?.position ?? '직급 조회 중',
   }
   const { logout } = chat
 
   const entry = !initial && window.history.state?.workfitAuth
-  const [page, setPage] = useState(initial ? 'chat' : entry?.page ?? 'home')
+  const [page, setPage] = useState(initial ? saved.page ?? 'chat' : entry?.page ?? 'home')
   const [organizationCode, setOrganizationCode] = useState(initial?.organizationCode ?? entry?.code ?? '')
 
   useEffect(() => {
@@ -101,16 +97,10 @@ function Workspace({ initial, endSession }) {
     setPage(next)
   }
   const [pickerVersion, setPickerVersion] = useState(0)
-  const [profileEmployee, setProfileEmployee] = useState(null)
-  const [readThrough, setReadThrough] = useState(() => readMarkers(accountInfo))
-  useEffect(() => {
-    if (!accountInfo) return
-    try {
-      localStorage.setItem(readKey(accountInfo), JSON.stringify(readThrough))
-    } catch { /* 저장소 사용이 제한된 경우 현재 탭에서만 읽음 상태를 표시한다. */ }
-  }, [accountInfo, readThrough])
+  const [profileSelection, setProfileEmployee] = useState(saved.employeeId ? { id: saved.employeeId } : null)
+  const profileEmployee = employees.find(p => p.id === profileSelection?.id)
   const [searchTarget, setSearchTarget] = useState(null)
-  const [roomId, setRoomId] = useState(null)
+  const [roomId, setRoomId] = useState(saved.roomId ?? null)
 
   const selectedRoom = rooms.find((room) => room.id === roomId)
   const selectedEmployee = selectedRoom?.employee ?? null
@@ -176,7 +166,16 @@ function Workspace({ initial, endSession }) {
     saveTones(loginUser, tones)
   }
 
-  const [calendarDate, setCalendarDate] = useState(null)
+  const [calendarDate, setCalendarDate] = useState(saved.calendarDate ?? null)
+  // 현재 탭의 방문 기록만 갱신한다. 로그인·로그아웃 시에는 이 기록을 비운다.
+  useLayoutEffect(() => {
+    if (!accountInfo) return
+    const workfitPage = { page, userId: accountInfo.id, companyId: accountInfo.companyId }
+    if (page === 'chat') workfitPage.roomId = roomId
+    if (page === 'employees') workfitPage.employeeId = profileSelection?.id
+    if (page === 'schedule') workfitPage.calendarDate = calendarDate
+    window.history.replaceState({ workfitPage }, '')
+  }, [accountInfo, page, roomId, profileSelection, calendarDate])
   const openSchedule = (date) => {
     setCalendarDate(date)
     setPage('schedule')
@@ -211,7 +210,7 @@ function Workspace({ initial, endSession }) {
       localStorage.setItem(storage, JSON.stringify(withoutRoom(prefs, 'room-' + roomId)))
     } catch { /* 저장소가 차단된 브라우저에서도 나가기는 가능하다. */ }
     setPickerVersion(n => n + 1)
-    for (const update of [setDraftsByRoom, setFilesByRoom, setReadThrough, setToneEnabledByRoom]) {
+    for (const update of [setDraftsByRoom, setFilesByRoom, setToneEnabledByRoom]) {
       update(prev => withoutRoom(prev, roomId))
     }
     setSearchTarget(null)
@@ -226,38 +225,6 @@ function Workspace({ initial, endSession }) {
     if (!result) return
     setRoomId(result.roomId)
     setPage('chat')
-  }
-
-  const [policy, setPolicy] = useState({
-    company: '엔조이탑',
-    companyType: '일반기업',
-    defaultTone: '해요체',
-    approval: '관리자 승인',
-  })
-
-  const [requests, setRequests] = useState([])
-
-  const addSignupRequest = (applicant) => {
-    const status = policy.approval === '자동 승인' ? '승인' : '대기'
-    const request = {
-      ...applicant,
-      id: localId(),
-      createdAt: new Date().toISOString(),
-      status,
-    }
-
-    setRequests((prev) => [request, ...prev])
-    return status
-  }
-
-  const reviewRequest = (id, status) => {
-    if (!loginUser.isAdmin) return
-
-    setRequests((prev) => prev.map((item) =>
-      item.id === id && item.status === '대기'
-        ? { ...item, status }
-        : item
-    ))
   }
 
   if (page === 'home') {
@@ -275,7 +242,6 @@ function Workspace({ initial, endSession }) {
         onLogin={(user) => {
           window.history.replaceState(null, '')
           const next = account(user)
-          setReadThrough(readMarkers(next))
           setLoginUser(next)
           setPage('chat')
         }}
@@ -288,7 +254,6 @@ function Workspace({ initial, endSession }) {
       <Signup
         organizationCode={organizationCode}
         onGoLogin={() => window.history.back()}
-        onRequestSignup={addSignupRequest}
       />
     )
   }
@@ -304,10 +269,7 @@ function Workspace({ initial, endSession }) {
     { id: 'manual', label: '업무매뉴얼', planned: true },
     { id: 'approval', label: '전자결재', planned: true }
   ]
-  const unreadByRoom = new Map(rooms.map(({ id }) => [
-    id, unreadCount(messagesByRoom[id] ?? [], readThrough[id], loginUser?.id),
-  ]))
-  const unreadTotal = [...unreadByRoom.values()].reduce((sum, count) => sum + count, 0)
+  const unreadTotal = rooms.reduce((sum, room) => sum + (chat.counts[room.id] ?? 0), 0)
   const activeMenu = menus.find((menu) => menu.id === page)
 
   return (
@@ -361,7 +323,8 @@ function Workspace({ initial, endSession }) {
       </nav>
 
       {page === 'schedule' ? (
-        <Schedule initialDate={calendarDate} key={loginUser.companyId + '-' + loginUser.id} employees={employees} />
+        <Schedule initialDate={calendarDate} onDateChange={setCalendarDate}
+          key={loginUser.companyId + '-' + loginUser.id} employees={employees} />
       ) : activeMenu?.board ? (
         <Board
           section={page}
@@ -379,10 +342,6 @@ function Workspace({ initial, endSession }) {
           relations={relationsByEmployee}
           tones={toneLevels}
           onSaveRelations={changeRelations}
-          policy={policy}
-          onSavePolicy={setPolicy}
-          requests={requests}
-          onReview={reviewRequest}
           onLogout={logout}
         />
       ) : (
@@ -398,13 +357,13 @@ function Workspace({ initial, endSession }) {
                 )}
 
                 <RoomPicker key={JSON.stringify([loginUser.companyId,loginUser.id,pickerVersion])} user={loginUser} rooms={rooms} history={messagesByRoom}
-                  onOpen={(id, messageId) => {
+                  onOpen={(id, messageId, fileId) => {
                     setRoomId(id)
-                    setSearchTarget({ id, messageId })
+                    setSearchTarget({ id, messageId, fileId })
                   }}>
                 {({ id, employee, name }) => {
                   const messages = messagesByRoom[id] ?? []
-                  const unread = unreadByRoom.get(id)
+                  const unread = chat.counts[id] ?? 0
                   const lastMessage = messages[messages.length - 1]
                   const draft = draftsByRoom[id]?.trim() || attachmentSummary(filesByRoom[id])
 
@@ -417,7 +376,7 @@ function Workspace({ initial, endSession }) {
                       onClick={() => setRoomId(id)}
                     >
                       <span className={employee ? "room-avatar" : "room-avatar is-group"} aria-hidden="true">
-                        {employee ? employee.name.slice(0, 1) : '단체'}
+                        {employee?.photo ? <img src={employee.photo} alt="" /> : employee ? employee.name.slice(0, 1) : '단체'}
                       </span>
                       <strong>{name ?? employee?.name}</strong>
                       {lastMessage?.time && <time>{lastMessage.time}</time>}
@@ -458,7 +417,7 @@ function Workspace({ initial, endSession }) {
                   employees={employees}
                   hasOlder={chat.more.includes(roomId)}
                   loadOlder={() => chat.loadOlder(selectedRoom)}
-                  setReadThrough={setReadThrough}
+                  markRead={chat.markRead}
                   searchTarget={searchTarget?.id === roomId ? searchTarget : null}
                   clearSearchTarget={setSearchTarget}
                   onBackToList={() => setRoomId(null)}
@@ -502,16 +461,17 @@ function Workspace({ initial, endSession }) {
                   </button>
 
                   <div className="profile-avatar">
-                    {profileEmployee.name.slice(0, 1)}
+                    {profileEmployee.photo ? <img src={profileEmployee.photo} alt="" /> : profileEmployee.name.slice(0, 1)}
                   </div>
 
                   <h2>{profileEmployee.name}</h2>
+                  {profileEmployee.statusText && <p>{profileEmployee.statusText}</p>}
                   <p>{profileEmployee.department} · {profileEmployee.position}</p>
 
                   {page === 'employees' && (
                     <dl>
                       <dt>이메일</dt>
-                      <dd>{profileEmployee.email || '미등록'}</dd>
+                      <dd>{profileEmployee.contactEmail || profileEmployee.email || '미등록'}</dd>
                       <dt>연락처</dt>
                       <dd>{profileEmployee.loginId || '미등록'}</dd>
                     </dl>

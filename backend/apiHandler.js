@@ -13,6 +13,7 @@ function check(ok, status, message) {
 const createHandler = (pool, origin) => (operation) => async (req, res) => {
   res.set('Cache-Control', 'private, no-store')
   let db
+    const rollback = []
   try {
     const user = req.session?.user
     check(user, 401, '다시 로그인해 주세요.')
@@ -28,8 +29,9 @@ const createHandler = (pool, origin) => (operation) => async (req, res) => {
       'SELECT 1 FROM USERS WHERE COMPANY_ID=? AND USER_ID=? AND IS_APPROVED=1', [scope.companyId, scope.userId])
     check(member, 403, '승인된 계정으로 로그인해 주세요.')
     const callbacks = []
-    const result = await operation(db, scope, req, fn => callbacks.push(fn))
+    const result = await operation(db, scope, req, fn => callbacks.push(fn), fn => rollback.push(fn))
     await db.commit()
+    rollback.length = 0
     for (const fn of callbacks) {
       try { fn() } catch (error) { console.error('저장 후 알림 실패', error) }
     }
@@ -37,6 +39,7 @@ const createHandler = (pool, origin) => (operation) => async (req, res) => {
     else res.json(result)
   } catch (error) {
     await db?.rollback().catch(() => {})
+    await Promise.allSettled(rollback.map(fn => fn()))
     const known = error instanceof ApiError
     if (!known) console.error('API 오류', req.method, req.path, error)
     res.status(known ? error.status : 500)

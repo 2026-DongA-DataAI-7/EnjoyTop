@@ -13,11 +13,12 @@ function findMatches(rooms, history, query) {
     }
     for (const item of history[room.id] ?? []) {
       if (Number(item.status) === 2 || item.deletedAt || item.id == null) continue
-      const fields = [item.text, ...(item.attachments ?? []).map(file => file.name)]
-      const value = fields.find(field => field?.toLowerCase().includes(term))
-      if (!value) continue
-      const start = value.toLowerCase().indexOf(term)
-      hits.push({ room: room.id, title, item, value, start })
+      const addMatch = (value, fileId) => {
+        const start = value?.toLowerCase().indexOf(term) ?? -1
+        if (start >= 0) hits.push({ room: room.id, title, item, value, start, fileId })
+      }
+      addMatch(item.text)
+      for (const file of item.attachments ?? []) addMatch(file.name, file.id)
     }
   }
   hits.reverse().sort((a,b) => (Date.parse(b.item.sentAt) || 0) - (Date.parse(a.item.sentAt) || 0))
@@ -29,9 +30,9 @@ const ChatSearch = ({ rooms, history, onOpen, children }) => {
   const [limit, setLimit] = useState(30)
   const { names, hits } = findMatches(rooms, history, query)
   const term = query.trim()
-  const open = (id, messageId) => {
+  const open = (id, messageId, fileId) => {
     setQuery('')
-    onOpen(id, messageId)
+    onOpen(id, messageId, fileId)
   }
   return <>
     <div className="chat-search">
@@ -40,16 +41,16 @@ const ChatSearch = ({ rooms, history, onOpen, children }) => {
         onKeyDown={event => { if (event.key === 'Escape') setQuery('') }} />
     </div>
     {!term ? children : <section className="chat-results" aria-label="검색 결과">
-      <p role="status">채팅방 {names.length}개 · 메시지 {hits.length}건</p>
+      <p role="status">채팅방 {names.length}개 · 메시지 및 첨부파일 {hits.length}건</p>
       {!names.length && !hits.length && <p>검색 결과가 없어요.</p>}
       {names.map(room => <button type="button" key={room.id} onClick={() => open(room.id)}>
         <strong>{room.title}</strong> 열기
       </button>)}
       {hits.length > 0 && <h3>메시지 · 첨부파일</h3>}
-      {hits.slice(0, limit).map(({ room, title, item, value, start }) => {
+      {hits.slice(0, limit).map(({ room, title, item, value, start, fileId }) => {
         const end = start + term.length
-        return <button key={room + ':' + item.id} type="button" onClick={() => open(room, item.id)}>
-          <strong>{title}</strong> <small>{item.time}</small>
+        return <button key={[room, item.id, fileId].join(':')} type="button" onClick={() => open(room, item.id, fileId)}>
+          <strong>{title}</strong> <small>{fileId != null && '첨부파일 · '}{item.time}</small>
           <span>{start > 16 && '…'}{value.slice(Math.max(0, start - 16), start)}
             <mark>{value.slice(start, end)}</mark>{value.slice(end, end + 38)}{value.length > end + 38 && '…'}</span>
         </button>
