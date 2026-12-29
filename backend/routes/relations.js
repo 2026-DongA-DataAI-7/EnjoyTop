@@ -1,7 +1,5 @@
 const { check, createHandler } = require('../apiHandler')
-
-// RELATIONS.RELATION_TYPE 값. 순서를 바꾸면 이미 저장된 관계의 뜻이 달라지므로 뒤에만 추가한다.
-const relationNames = ['상사', '동료', '후배']
+const relationNames = require('../relationTypes')
 
 async function read(db, { companyId, userId }) {
   const [rows] = await db.query(

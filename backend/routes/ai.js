@@ -1,7 +1,8 @@
 const { createHash, randomUUID } = require('node:crypto')
+const relationTypes = require('../relationTypes')
 
 // Read-only. The browser supplies the draft, never the history or speaker identities.
-const tones = new Map([['높임말','합니다체'], ['편한 말투','해요체'], ['반말','해체']])
+const tones = new Map([['높임말','합니다체'], ['평이한 말','해요체'], ['반말','해체']])
 const historySql = `
  SELECT m.USER_ID AS author, m.CONTENT AS body, rel.RELATION_TYPE AS relationType
  FROM CHAT_MEMBERS c
@@ -74,8 +75,8 @@ module.exports = function registerAI(app, pool, origin) {
       if (res.destroyed) return
       if (!rows.length) return fail(403, '현재 참여 중인 대화방을 확인해 주세요.')
       // DB 관계를 확인한다. 단체방과 관계 미설정은 동료 존댓말만 허용한다.
-      const saved = ['상사','동료','후배'][rows[0].relationType]
-      if (relation !== (saved || '동료') || (level === '반말' && !['동료','후배'].includes(saved)))
+      const saved = relationTypes[rows[0].relationType]
+      if (saved ? saved !== `${relation} + ${level}` : relation !== '동료' || level === '반말')
         return fail(422, '관계 설정을 다시 확인해 주세요.')
       const history = rows.filter(x => x.body?.trim()).reverse().map(x => ({
         speaker: x.author === userId ? 'self' : 'other', text: [...x.body].slice(-240).join('')

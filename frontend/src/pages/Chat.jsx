@@ -1,4 +1,4 @@
-import { resolveTone } from '../api/relationApi'
+import { splitRelation } from '../data/relations'
 import { useSchedules } from '../api/scheduleApi'
 import { unreadPeople } from '../data/unread'
 import AiSuggestions from './AiSuggestions'
@@ -46,7 +46,6 @@ const Chat = ({
     notice,
     canManageNotice,
     onChangeNotice,
-    toneLevel: storedTone,
     inputText,
     toneEnabled,
     onToggleTone,
@@ -122,8 +121,8 @@ const Chat = ({
         <button type="button" onClick={openNotice}>{notice ? '공지 수정' : '공지 쓰기'}</button>
     )
     const { relationsByEmployee } = useContext(RelationContext)
-    const selectedRelation = !isGroup && employee ? relationsByEmployee[employee.id] : null
-    const toneLevel = resolveTone(selectedRelation, isGroup ? null : storedTone, currentUser.defaultTone)
+    const { relation: selectedRelation, tone: toneLevel } = splitRelation(
+        !isGroup && employee ? relationsByEmployee[employee.id] : null, currentUser.defaultTone)
     const relation = selectedRelation === '상사' ? '직속 상사' : selectedRelation
 
     const lastMessage = messages[messages.length - 1]

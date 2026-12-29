@@ -3,7 +3,7 @@ import RoomPicker from './pages/RoomPicker'
 import { useCallback, useContext, useEffect, useLayoutEffect, useState } from 'react'
 import { useChat } from './api/useChat'
 import { serverUrl } from './api/server'
-import { readRelations, readTones, saveRelations, saveTones } from './api/relationApi'
+import { readRelations, saveRelations } from './api/relationApi'
 import { notify } from './data/feedback'
 import { CalendarDays, FileCheck, BookOpen, ClipboardList, MessageCircle, Users, X } from 'lucide-react'
 import './App.css'
@@ -146,25 +146,21 @@ function Workspace({ initial, endSession }) {
   }
 
   const { relationsByEmployee, setRelationsByEmployee } = useContext(RelationContext)
-  const [toneLevels, setToneLevels] = useState({})
   const userId = accountInfo?.id
   const companyId = accountInfo?.companyId
 
-  // 로그인하면 저장해 둔 관계와 말투 강도를 불러와요.
+  // 로그인하면 저장해 둔 관계 설정을 불러와요.
   useEffect(() => {
     if (!userId) return
     let active = true
     readRelations()
       .then(relations => { if (active) setRelationsByEmployee(relations) })
       .catch(() => { if (active) notify('관계 설정을 불러오지 못했어요. 새로고침해 주세요.') })
-      .then(() => { if (active) setToneLevels(readTones({ id: userId, companyId })) })
     return () => { active = false }
   }, [userId, companyId, setRelationsByEmployee])
 
-  const changeRelations = async (relations, tones) => {
+  const changeRelations = async (relations) => {
     setRelationsByEmployee(await saveRelations(relations))
-    setToneLevels(tones)
-    saveTones(loginUser, tones)
   }
 
   const [calendarDate, setCalendarDate] = useState(saved.calendarDate ?? null)
@@ -345,7 +341,6 @@ function Workspace({ initial, endSession }) {
           user={loginUser}
           employees={employees}
           relations={relationsByEmployee}
-          tones={toneLevels}
           onSaveRelations={changeRelations}
           onLogout={logout}
         />
@@ -442,7 +437,6 @@ function Workspace({ initial, endSession }) {
                   onOpenSchedule={openSchedule}
                   onSendMessage={addMessage}
                   onChangeMessage={handleMessageChange}
-                  toneLevel={toneLevels[selectedEmployee?.id] ?? '균형'}
                   inputText={draftsByRoom[roomId] ?? ''}
                   onDraftChange={changeDraft}
                   pendingFiles={filesByRoom[roomId] ?? []}
