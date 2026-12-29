@@ -1,3 +1,4 @@
+import { resolveTone, toneOptions } from '../api/relationApi'
 import refresh24 from '../assets/refresh-24.png'
 import refresh30 from '../assets/refresh-30.png'
 import refresh36 from '../assets/refresh-36.png'
@@ -74,7 +75,7 @@ const AccountPanel = ({
           <div className="account-card account-links">
             <button type="button" aria-haspopup="dialog" onClick={openRelations}>
               <strong>관계 설정</strong>
-              <small>직원별 관계와 말투 강도</small>
+              <small>직원별 관계와 말투</small>
             </button>
 
             <button type="button" aria-haspopup="dialog" onClick={() => {
@@ -103,7 +104,7 @@ const AccountPanel = ({
               <header>
                 <div>
                   <h2 id="relation-heading">관계 설정</h2>
-                  <small>직원별 관계와 말투 강도를 선택하세요.</small>
+                  <small>직원별 관계와 말투를 선택하세요.</small>
                 </div>
                 <button type="button" aria-label="닫기" onClick={closeRelations}>×</button>
               </header>
@@ -116,16 +117,19 @@ const AccountPanel = ({
                       <select value={nextRelations[id] ?? ''} onChange={(event) => {
                         const value = event.target.value
                         setNextRelations({ ...nextRelations, [id]: value || null })
+                        if (nextTones[id] === '반말' && !toneOptions(value).includes('반말')) {
+                          setNextTones({ ...nextTones, [id]: '높임말' })
+                        }
                       }}>
                         <option value="">미설정</option>
                         {['상사', '동료', '후배'].map((item) => <option key={item}>{item}</option>)}
                       </select>
                     </label>
-                    <label>말투 강도
-                      <select value={nextTones[id] ?? '균형'} onChange={(event) =>
+                    <label>말투
+                      <select value={resolveTone(nextRelations[id], nextTones[id], user.defaultTone)} onChange={(event) =>
                         setNextTones({ ...nextTones, [id]: event.target.value })
                       }>
-                        {['격식 강조', '균형', '부드럽게'].map((item) => <option key={item}>{item}</option>)}
+                        {toneOptions(nextRelations[id]).map((item) => <option key={item}>{item}</option>)}
                       </select>
                     </label>
                   </div>
@@ -134,7 +138,7 @@ const AccountPanel = ({
               <footer>
                 {relationError
                   ? <small role="alert">{relationError}</small>
-                  : <small>말투 강도는 이 브라우저에만 저장돼요.</small>}
+                  : <small>말투는 이 브라우저에만 저장돼요.</small>}
                 <button type="button" className="account-back" onClick={closeRelations}>취소</button>
                 <button type="submit" className="account-primary" disabled={savingRelations}>
                   {savingRelations ? '저장 중…' : '저장'}
@@ -320,7 +324,7 @@ function AdminPanel({ setPage }) {
             </label>
           </div>
           <small role="status">현재 가입 방식은 {policy.approval}입니다. 변경을 확인하면 새 신청부터 바로 적용돼요. 기존 대기 신청은 직접 처리해 주세요.</small>
-          <small>기본 문체는 말투 강도가 균형일 때 사용하며 상사·거래처에는 합쇼체를 유지해요.</small>
+          <small>개인별 말투를 지정하지 않으면 회사 기본 문체를 사용해요. 상사는 높임말이 기본이에요.</small>
         </form>}
 
         {draft && <article className="account-card">

@@ -23,7 +23,7 @@ export default function AiSuggestions({ room, text, relation, level, contextKey,
             if (!abort.signal.aborted && seq.current === revision) setAnswer({ key, ...value })
         }
         const timer = setTimeout(async () => {
-            show({ message: '문장을 다듬고 있어요…' })
+            show({ loading: true })
             try {
                 const response = await fetch(serverUrl + '/api/ai/recommend', {
                     method: 'POST', credentials: 'include', signal: abort.signal,
@@ -51,6 +51,10 @@ export default function AiSuggestions({ room, text, relation, level, contextKey,
                 {visible?.error && <button type="button" onClick={() => setRetry(n => n + 1)}>다시 시도</button>}
             </div>
             {long ? <p>700자까지 추천할 수 있어요. 원문은 그대로 전송할 수 있어요.</p>
+                : visible.loading ? <p>
+                    문장을 다듬고 있어요<span className="wf-ai-dots" aria-hidden="true">.<span>.</span><span>.</span></span>
+                    <small className="wf-ai-hint">조금 더 입력하면 추천이 빨라질 수 있어요.</small>
+                </p>
                 : visible.message ? <p>{visible.message}</p>
                 : visible.items.map(item => (
                     <button key={item} className="wf-ai-pick" type="button" onClick={() => onPick(item)}>

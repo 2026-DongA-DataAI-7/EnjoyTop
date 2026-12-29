@@ -6,6 +6,13 @@
 .wf-ai .wf-ai-head { display: flex; gap: 10px; align-items: center; color: #525d78; }
 .wf-ai strong { color: #4438a3; }
 .wf-ai p { margin: 5px 0 0; }
+@media (prefers-reduced-motion: no-preference) {
+    .wf-ai-dots span { animation: wf-ai-dot 1.2s steps(1, end) infinite; }
+    .wf-ai-dots span:last-child { animation-name: wf-ai-last-dot; }
+    @keyframes wf-ai-dot { 0% { opacity: 0; } 33.333% { opacity: 1; } }
+    @keyframes wf-ai-last-dot { 0% { opacity: 0; } 66.667% { opacity: 1; } }
+}
+.wf-ai .wf-ai-hint { display: block; margin-top: 3px; color: #626879; font-size: 12px; line-height: 1.5; }
 .wf-ai button { font: inherit; cursor: pointer; color: #4337a1; border: none; background: transparent; }
 .wf-ai .wf-ai-pick {
     display: flex; gap: 10px; align-items: center; justify-content: space-between;

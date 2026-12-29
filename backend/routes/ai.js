@@ -1,12 +1,15 @@
 const { createHash, randomUUID } = require('node:crypto')
 
 // Read-only. The browser supplies the draft, never the history or speaker identities.
+const tones = new Map([['높임말','합니다체'], ['편한 말투','해요체'], ['반말','해체']])
 const historySql = `
- SELECT m.USER_ID AS author, m.CONTENT AS body, co.DEFAULT_TONE AS defaultTone
+ SELECT m.USER_ID AS author, m.CONTENT AS body, rel.RELATION_TYPE AS relationType
  FROM CHAT_MEMBERS c
- JOIN COMPANIES co ON co.COMPANY_ID=c.COMPANY_ID
  JOIN CHAT_ROOMS r ON r.COMPANY_ID=c.COMPANY_ID AND r.ROOM_ID=c.ROOM_ID
  JOIN USERS u ON u.COMPANY_ID=c.COMPANY_ID AND u.USER_ID=c.USER_ID
+ LEFT JOIN CHAT_MEMBERS peer ON r.ROOM_TYPE=0 AND peer.COMPANY_ID=c.COMPANY_ID
+   AND peer.ROOM_ID=c.ROOM_ID AND peer.USER_ID<>c.USER_ID AND peer.OUT_TIME IS NULL
+ LEFT JOIN RELATIONS rel ON rel.COMPANY_ID=c.COMPANY_ID AND rel.USER_ID=c.USER_ID AND rel.TARGET_ID=peer.USER_ID
  LEFT JOIN MESSAGES m ON m.COMPANY_ID=c.COMPANY_ID AND m.ROOM_ID=c.ROOM_ID
    AND m.SENT_AT>=c.IN_TIME AND m.STATUS IN (0,1) AND TRIM(m.CONTENT)<>''
  WHERE c.COMPANY_ID=? AND c.USER_ID=? AND c.ROOM_ID=? AND c.CHAT_MEMBER_ID=?
@@ -48,8 +51,8 @@ module.exports = function registerAI(app, pool, origin) {
     if (![roomId, membershipId, revision].every(x => Number.isSafeInteger(x) && x > 0) ||
         revision >= Number.MAX_SAFE_INTEGER || revision % 2 ||
         typeof draft !== 'string' || !/^[a-f0-9]{32}$/.test(draft) ||
-        !['상사','후배','동료','거래처'].includes(relation) ||
-        !['균형','부드럽게','격식 강조'].includes(level) ||
+        !['상사','후배','동료'].includes(relation) ||
+        !tones.has(level) ||
         typeof text !== 'string' || !text.trim() || [...text].length > 700)
       return fail(422, '추천할 문장이나 설정을 확인해 주세요.')
     const draft_id = createHash('sha256').update(JSON.stringify([req.sessionID,companyId,userId,roomId,membershipId,draft])).digest('hex')
@@ -70,15 +73,17 @@ module.exports = function registerAI(app, pool, origin) {
       const [rows] = await pool.query(historySql, [companyId,userId,roomId,membershipId])
       if (res.destroyed) return
       if (!rows.length) return fail(403, '현재 참여 중인 대화방을 확인해 주세요.')
-      const formal = level === '격식 강조' || (level === '균형' &&
-        (rows[0].defaultTone === '합쇼체' || ['상사','거래처'].includes(relation)))
+      // DB 관계를 확인한다. 단체방과 관계 미설정은 동료 존댓말만 허용한다.
+      const saved = ['상사','동료','후배'][rows[0].relationType]
+      if (relation !== (saved || '동료') || (level === '반말' && !['동료','후배'].includes(saved)))
+        return fail(422, '관계 설정을 다시 확인해 주세요.')
       const history = rows.filter(x => x.body?.trim()).reverse().map(x => ({
         speaker: x.author === userId ? 'self' : 'other', text: [...x.body].slice(-240).join('')
       }))
       pending = true
       timer = setTimeout(cancel, 60000)
       const result = await fetch(url, {method:'POST', headers, redirect:'error', signal:controller.signal,
-        body:JSON.stringify({draft_id, revision, text, history, limit:5, relation, tone:formal?'합니다체':'해요체'})})
+        body:JSON.stringify({draft_id, revision, text, history, limit:5, relation, tone:tones.get(level)})})
       const data = await result.json()
       pending = false
       if (res.destroyed) return

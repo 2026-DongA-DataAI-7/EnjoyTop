@@ -1,3 +1,4 @@
+import { resolveTone } from '../api/relationApi'
 import { useSchedules } from '../api/scheduleApi'
 import { unreadPeople } from '../data/unread'
 import AiSuggestions from './AiSuggestions'
@@ -45,7 +46,7 @@ const Chat = ({
     notice,
     canManageNotice,
     onChangeNotice,
-    toneLevel,
+    toneLevel: storedTone,
     inputText,
     toneEnabled,
     onToggleTone,
@@ -121,7 +122,8 @@ const Chat = ({
         <button type="button" onClick={openNotice}>{notice ? '공지 수정' : '공지 쓰기'}</button>
     )
     const { relationsByEmployee } = useContext(RelationContext)
-    const selectedRelation = employee ? relationsByEmployee[employee.id] : null
+    const selectedRelation = !isGroup && employee ? relationsByEmployee[employee.id] : null
+    const toneLevel = resolveTone(selectedRelation, isGroup ? null : storedTone, currentUser.defaultTone)
     const relation = selectedRelation === '상사' ? '직속 상사' : selectedRelation
 
     const lastMessage = messages[messages.length - 1]
@@ -129,19 +131,17 @@ const Chat = ({
 
     if (lastMessage?.sender === 'other' && lastMessage.status !== 2) {
         const text = messageText(lastMessage)
-        const formal = toneEnabled && (
-            toneLevel === '격식 강조' ||
-            (toneLevel === '균형' && (currentUser.defaultTone === '합쇼체' || ['직속 상사', '거래처'].includes(relation)))
-        )
+        const formal = toneEnabled && toneLevel === '높임말'
+        const casual = toneEnabled && toneLevel === '반말'
 
         if (text.includes('회의') && (text.includes('몇 시') || text.includes('시간'))) {
             suggestedReply = formal
                 ? '회의 시작 시간을 확인한 뒤 알려드리겠습니다.'
-                : '회의 시작 시간을 확인해서 알려드릴게요.'
+                : casual ? '회의 시작 시간을 확인하고 알려줄게.' : '회의 시작 시간을 확인해서 알려드릴게요.'
         } else if (text.includes('자료')) {
             suggestedReply = formal
                 ? '말씀하신 자료를 확인한 뒤 회신드리겠습니다.'
-                : '말씀하신 자료를 확인하고 답드릴게요.'
+                : casual ? '자료 확인하고 답할게.' : '말씀하신 자료를 확인하고 답드릴게요.'
         }
     }
 

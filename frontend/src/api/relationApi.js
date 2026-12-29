@@ -1,8 +1,21 @@
 import { request } from './request'
 
-// 관계는 DB에, 말투 강도는 DB에 칸이 없어 이 브라우저에 저장해요.
+// 관계는 DB에, 말투는 DB에 칸이 없어 이 브라우저에 저장해요.
 const toneKey = (user) => 'workfit.tones.v1.' + user.companyId + '.' + user.id
-const levels = ['격식 강조', '균형', '부드럽게']
+const polite = ['높임말', '편한 말투']
+const all = [...polite, '반말']
+const levels = [...all, '격식 강조', '균형', '부드럽게']
+
+export function toneOptions(relation) {
+  return ['동료', '후배'].includes(relation) ? all : polite
+}
+
+export function resolveTone(relation, level, defaultTone) {
+  if (toneOptions(relation).includes(level)) return level
+  if (level === '격식 강조') return '높임말'
+  if (level === '부드럽게') return '편한 말투'
+  return ['상사', '직속 상사'].includes(relation) || defaultTone === '합쇼체' ? '높임말' : '편한 말투'
+}
 
 export const readRelations = async () => (await request('relations')).relations
 export const saveRelations = async (relations) => (await request('relations', 'PUT', { relations })).relations
