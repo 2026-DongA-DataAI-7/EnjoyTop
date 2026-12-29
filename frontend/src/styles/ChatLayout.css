@@ -39,7 +39,7 @@ body:has(.workfit-shell[data-page="chat"]),
   flex: none;
   height: var(--bar-height);
   padding: 0 20px;
-  background: white;
+  background: var(--wf-bg);
 }
 
 /* 전체 메뉴 공통 로고 */
@@ -56,8 +56,8 @@ body:has(.workfit-shell[data-page="chat"]),
   flex-shrink: 0;
   border-radius: 10px;
   font: 700 19px/1 var(--sans);
-  background: #2F54EB;
-  color: white;
+  background: var(--wf-primary);
+  color: var(--wf-on-primary);
 }
 
 /* 가운데 목록은 각 대화의 미리보기는 한 줄만 표시 */
@@ -83,8 +83,8 @@ body:has(.workfit-shell[data-page="chat"]),
   place-items: center;
   width: 40px;
   height: 40px;
-  background: #e7efff;
-  color: #2648b5;
+  background: var(--wf-side);
+  color: var(--wf-primary);
   font-size: 16px;
   font-weight: 700;
   border-radius: 50%;
@@ -93,8 +93,8 @@ body:has(.workfit-shell[data-page="chat"]),
 .room-avatar.is-group {
   border-radius: 13px;
   font-size: 12px;
-  background: #dff4ef;
-  color: #11695e;
+  background: var(--wf-selected);
+  color: var(--wf-text);
 }
 
 [data-page="chat"] .room-row strong,
@@ -106,7 +106,7 @@ body:has(.workfit-shell[data-page="chat"]),
 
 [data-page="chat"] .room-row strong { font-size: 15px; }
 [data-page="chat"] .room-row small { grid-column: 2 / -1; font-size: 13px; }
-[data-page="chat"] .room-row time { font-size: 11px; color: #657185; }
+[data-page="chat"] .room-row time { font-size: 11px; color: var(--wf-text-sub); }
 
 /* 오른쪽 대화창은 남은 공간 전체를 사용 */
 [data-page="chat"] .workfit-detail {
@@ -178,9 +178,9 @@ body:has(.workfit-shell[data-page="chat"]),
   min-width: 168px;
   padding: 6px;
   border: 1px solid var(--urban-border);
-  border-radius: 14px;
-  background: white;
-  box-shadow: 0 12px 32px #2f2a5526;
+  border-radius: 12px;
+  background: var(--wf-bg);
+  box-shadow: var(--wf-shadow);
 }
 
 .room-menu-panel[data-open="false"] { visibility: hidden; }
@@ -198,7 +198,7 @@ body:has(.workfit-shell[data-page="chat"]),
 }
 
 #root .room-menu-panel > button:is(:hover, :focus-visible) { background: var(--wf-soft); transform: none; }
-#root .room-menu-panel > button.exit-room { color: #94294b; }
+#root .room-menu-panel > button.exit-room { color: var(--wf-danger); }
 
 .chat-header .chat-back { display: none; }
 
@@ -315,8 +315,8 @@ body:has(.workfit-shell[data-page="chat"]),
   height: 20px;
   padding-inline: 5px;
   border-radius: 20px;
-  background: linear-gradient(115deg, #7544bb, #435ac2);
-  color: white;
+  background: var(--wf-primary);
+  color: var(--wf-on-primary);
   font: 700 11px/1 var(--sans);
   vertical-align: middle;
 }
@@ -331,7 +331,7 @@ body:has(.workfit-shell[data-page="chat"]),
   flex: 1 1 0;
   min-width: 0;
   min-height: 0;
-  background-color: #f3f5fa;
+  background-color: var(--wf-ground);
 }
 [data-page="chat"] .workfit-detail .chat-window .chat-scene > .chat-list {
   background: transparent;
@@ -339,8 +339,8 @@ body:has(.workfit-shell[data-page="chat"]),
 }
 #root .chat-scene > .tone-preview {
   flex: none;
-  background: linear-gradient(110deg, rgba(255,246,220,.87), rgba(255,235,242,.84));
-  border: 1px solid rgba(255,255,255,.78);
-  box-shadow: 0 3px 14px rgba(48,40,76,.10);
-  backdrop-filter: blur(6px);
+  background: var(--wf-side);
+  border: 1px solid var(--wf-line);
+  box-shadow: none;
+  backdrop-filter: none;
 }

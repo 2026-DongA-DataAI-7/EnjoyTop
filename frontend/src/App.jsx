@@ -5,6 +5,7 @@ import { useChat } from './api/useChat'
 import { serverUrl } from './api/server'
 import { readRelations, readTones, saveRelations, saveTones } from './api/relationApi'
 import { notify } from './data/feedback'
+import { CalendarDays, FileCheck, BookOpen, ClipboardList, MessageCircle, Users, X } from 'lucide-react'
 import './App.css'
 import './styles/Messenger.css'
 import Home from './pages/Home'
@@ -259,15 +260,15 @@ function Workspace({ initial, endSession }) {
   }
 
   const menus = [
-    { id: 'chat', label: '채팅' },
-    { id: 'employees', label: '임직원조회' },
-    { id: 'schedule', label: '일정 관리' },
-    { id: 'boardToggle', label: '게시판' },
+    { id: 'chat', label: '채팅', icon: MessageCircle },
+    { id: 'employees', label: '임직원조회', icon: Users },
+    { id: 'schedule', label: '일정 관리', icon: CalendarDays },
+    { id: 'boardToggle', label: '게시판', icon: ClipboardList },
     { id: 'board', label: '일반게시판', board: true, child: true },
     { id: 'celebrations', label: '경사/희사', board: true, child: true },
     { id: 'condolences', label: '조사/애사', board: true, child: true },
-    { id: 'manual', label: '업무매뉴얼', planned: true },
-    { id: 'approval', label: '전자결재', planned: true }
+    { id: 'manual', label: '업무매뉴얼', icon: BookOpen, planned: true },
+    { id: 'approval', label: '전자결재', icon: FileCheck, planned: true }
   ]
   const unreadTotal = rooms.reduce((sum, room) => sum + (chat.counts[room.id] ?? 0), 0)
   const activeMenu = menus.find((menu) => menu.id === page)
@@ -281,6 +282,7 @@ function Workspace({ initial, endSession }) {
           <BoardMenu
             key={menu.id}
             label={menu.label}
+            icon={menu.icon}
             boards={menus.filter((item) => item.child)}
             page={page}
             onSelect={setPage}
@@ -294,13 +296,16 @@ function Workspace({ initial, endSession }) {
             aria-pressed={page === menu.id}
             onClick={() => menu.id === 'schedule' ? openSchedule(null) : setPage(menu.id)}
           >
-            {menu.label}
+            <menu.icon className="menu-icon" size={18} aria-hidden="true" />
+            <span>
+              {menu.label}
+              {menu.planned && <small>(추후 업데이트)</small>}
+            </span>
             {menu.id === 'chat' && unreadTotal > 0 && (
               <span className="unread-badge" aria-label={`읽지 않은 메시지 ${unreadTotal}개`}>
                 {unreadTotal > 99 ? '99+' : unreadTotal}
               </span>
             )}
-            {menu.planned && <small>(추후 업데이트)</small>}
           </button>
         ))}
 
@@ -457,7 +462,7 @@ function Workspace({ initial, endSession }) {
                     aria-label="직원 프로필 닫기"
                     onClick={() => setProfileEmployee(null)}
                   >
-                    ×
+                    <X size={18} aria-hidden="true" />
                   </button>
 
                   <div className="profile-avatar">

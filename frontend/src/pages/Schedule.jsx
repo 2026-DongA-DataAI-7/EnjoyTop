@@ -2,6 +2,7 @@ import { holidays } from '../data/holidays'
 import { notify } from '../data/feedback'
 import { useState } from 'react'
 import { saveSchedule, useSchedules } from '../api/scheduleApi'
+import ArrowIcon from './ArrowIcon'
 import MonthPicker from './MonthPicker'
 import ScheduleDialog from './ScheduleDialog'
 import '../styles/Schedule.css'
@@ -54,9 +55,9 @@ const Schedule = ({ employees, initialDate, onDateChange: setSelected }) => {
         <div className="sc-layout">
           <section className="sc-card">
             <div className="sc-bar sc-month">
-              <button aria-label="이전 달" disabled={year === 1000 && month === 1} onClick={() => goTo(year, month - 1)}>‹</button>
+              <button className="sc-arrow" aria-label="이전 달" disabled={year === 1000 && month === 1} onClick={() => goTo(year, month - 1)}><ArrowIcon /></button>
               <MonthPicker year={year} month={month} onPick={goTo} />
-              <button aria-label="다음 달" disabled={year === 9999 && month === 12} onClick={() => goTo(year, month + 1)}>›</button>
+              <button className="sc-arrow" aria-label="다음 달" disabled={year === 9999 && month === 12} onClick={() => goTo(year, month + 1)}><ArrowIcon next /></button>
               <button onClick={() => setSelected(today)}>오늘</button>
             </div>
             <div className="sc-grid">

@@ -19,7 +19,7 @@
   min-height: 0;
   grid-template-rows: minmax(0, 1fr);
   grid-template-columns: var(--nav-track) minmax(0, 1fr);
-  background: #f5f7fb;
+  background: var(--wf-side);
   overflow: hidden;
 }
 
@@ -129,7 +129,7 @@
     padding: 8px 12px;
     overflow: auto hidden;
     border: 0;
-    border-bottom: 1px solid #e3e6ec;
+    border-bottom: 1px solid var(--wf-line);
   }
 
   .workfit-shell.workspace>.workfit-nav>strong,
@@ -212,17 +212,17 @@
 #root :is(.workfit-nav, .board-menu-panel)>button[aria-pressed="false"]:not(.sidebar-account) {
   background: transparent;
   box-shadow: none;
-  color: #565470;
+  color: var(--wf-text-sub);
 }
 
 #root :is(.workfit-nav, .board-menu-panel)>button[aria-pressed="false"]:not(.sidebar-account):hover {
-  color: #5640aa;
+  color: var(--wf-primary);
 }
 
 #root :is(.workfit-nav, .board-menu-panel)>button[aria-pressed="true"]:not(.sidebar-account) {
-  background: var(--wf-active, linear-gradient(110deg, #e1d9ff, #d7eefc 70%, #d9f6ef));
-  color: #403585;
-  box-shadow: inset 0 0 0 1px #9685d344;
+  background: var(--wf-selected);
+  color: var(--wf-primary);
+  box-shadow: none;
 }
 
 /* 넓은 화면에서는 다른 메뉴와 같은 줄에 놓이도록 감싼 상자를 없앤 것처럼 처리 */
@@ -237,26 +237,16 @@
   justify-content: space-between;
   gap: 12px;
   background: transparent;
-  color: #565470;
+  color: var(--wf-text-sub);
   box-shadow: none;
 }
 
 #root .board-menu>button.board-toggle[data-current="true"][aria-expanded="false"] {
-  background: var(--wf-active);
-  color: #403585;
+  background: var(--wf-selected);
+  color: var(--wf-primary);
 }
 
-.board-toggle span {
-  width: 7px;
-  height: 7px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(45deg) translate(-1px, -1px);
-}
-
-.board-toggle[aria-expanded="true"] span {
-  transform: rotate(225deg);
-}
+.board-toggle[aria-expanded="true"] .board-arrow { transform: rotate(180deg); }
 
 #root .board-menu-panel>button.board-child {
   position: relative;
@@ -273,8 +263,8 @@
   top: -6px;
   height: calc(50% + 6px);
   width: 16px;
-  border-left: 2px solid #77649e;
-  border-bottom: 2px solid #77649e;
+  border-left: 2px solid var(--wf-line);
+  border-bottom: 2px solid var(--wf-line);
   border-bottom-left-radius: 4px;
 }
 
@@ -285,7 +275,7 @@
 
 #root .workfit-nav>button.menu-planned:disabled {
   background: transparent;
-  color: #676579;
+  color: var(--wf-text-sub);
   cursor: default;
   opacity: 1;
 }
@@ -293,7 +283,7 @@
 .menu-planned small {
   display: block;
   font-size: 11px;
-  color: #70678e;
+  color: var(--wf-text-sub);
   line-height: 1.5;
 }
 
@@ -307,7 +297,7 @@
   .board-child::before {
     position: static;
     content: "↳ ";
-    color: #645187;
+    color: var(--wf-text-sub);
     font-weight: 700;
     border: none;
   }
@@ -334,9 +324,9 @@
     min-width: 148px;
     padding: 6px;
     border: 1px solid var(--border);
-    border-radius: 14px;
-    background: white;
-    box-shadow: 0 12px 32px #2f2a5526;
+    border-radius: 12px;
+    background: var(--wf-bg);
+    box-shadow: var(--wf-shadow);
   }
 
   #root .workspace .board-menu-panel>button.board-child {
@@ -382,8 +372,8 @@
     max-height: 820px;
     margin: 8px 12px 16px;
     border: 1px solid var(--border);
-    border-radius: 16px;
-    box-shadow: 0 16px 40px #2f2a5533;
+    border-radius: 12px;
+    box-shadow: var(--wf-shadow);
   }
 
   .workfit-shell[data-page="chat"]>.workfit-detail:has(.chat-window) {
@@ -426,4 +416,16 @@
   .workfit-shell[data-page="chat"]>.workfit-detail:has(.chat-window) {
     grid-area: 2 / 1 / -1 / -1;
   }
+}
+
+/* 메뉴 아이콘과 이름을 한 줄로 맞춤 */
+#root .workfit-nav > button:not(.sidebar-account),
+#root .board-menu > button.board-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.board-toggle .board-arrow { margin-left: auto; }
+@media (max-width: 960px) {
+  .workfit-nav .menu-icon { display: none; }
 }

@@ -1,3 +1,4 @@
+import { Sparkles } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { serverUrl } from '../api/server'
 import '../styles/AiSuggestions.css'
@@ -46,6 +47,7 @@ export default function AiSuggestions({ room, text, relation, level, contextKey,
     return (
         <section className="wf-ai" aria-label="AI 문장 추천" aria-live="polite">
             <div className="wf-ai-head">
+                <Sparkles size={16} aria-hidden="true" />
                 <strong>AI 추천</strong>
                 <span>{relation} · {level}</span>
                 {visible?.error && <button type="button" onClick={() => setRetry(n => n + 1)}>다시 시도</button>}

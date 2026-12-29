@@ -1,3 +1,4 @@
+import { UserPlus, X } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 
 const normalize = (value) => String(value ?? '').toLowerCase().replace(/\s+/g, '')
@@ -29,7 +30,7 @@ const InviteView = ({ children, onClose }) => {
         if (event.key === 'Escape') onClose()
       }}>
       <button ref={closeButton} type="button" className="invite-close"
-        aria-label="채팅으로 돌아가기" onClick={onClose}>×</button>
+        aria-label="채팅으로 돌아가기" onClick={onClose}><X size={18} aria-hidden="true" /></button>
       {children}
     </section>
   )
@@ -96,7 +97,7 @@ const RoomInvite = ({ room, employees, canSetLimit, onApply, onClose }) => {
         {/* 상단 헤더 + 인원 배지 */}
         <div className="invite-header">
           <div className="invite-title-wrap">
-            <span className="invite-icon" aria-hidden="true">👤+</span>
+            <span className="invite-icon" aria-hidden="true"><UserPlus size={18} /></span>
             <strong id="invite-heading" className="invite-title">초대 및 인원 설정</strong>
           </div>
           <span className="invite-count-badge">

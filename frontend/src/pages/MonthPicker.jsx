@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import ArrowIcon from './ArrowIcon'
 
 const MIN_YEAR = 1000
 const MAX_YEAR = 9999
@@ -63,7 +64,7 @@ const MonthPicker = ({ year, month, onPick }) => {
       {open && (
         <div className="month-picker-panel" role="dialog" aria-label="연도와 월 선택">
           <div className="month-picker-year">
-            <button type="button" aria-label="이전 연도" disabled={valid && picked <= MIN_YEAR} onClick={() => step(-1)}>‹</button>
+            <button type="button" className="sc-arrow" aria-label="이전 연도" disabled={valid && picked <= MIN_YEAR} onClick={() => step(-1)}><ArrowIcon /></button>
             <label>
               <input inputMode="numeric" maxLength={4} aria-label="연도" aria-invalid={!valid} value={text}
                 onFocus={(event) => event.target.select()}
@@ -73,7 +74,7 @@ const MonthPicker = ({ year, month, onPick }) => {
                 }} />
               년
             </label>
-            <button type="button" aria-label="다음 연도" disabled={valid && picked >= MAX_YEAR} onClick={() => step(1)}>›</button>
+            <button type="button" className="sc-arrow" aria-label="다음 연도" disabled={valid && picked >= MAX_YEAR} onClick={() => step(1)}><ArrowIcon next /></button>
           </div>
           <div className="month-picker-grid">
             {Array.from({ length: 12 }, (_, index) => index + 1).map((value) => (

@@ -14,8 +14,8 @@ body,
   padding: 0;
   text-align: left;
   display: block;
-  background-color: #F4F5F7;
-  color: #111318;
+  background-color: var(--wf-ground);
+  color: var(--wf-text);
   font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
 }
@@ -26,7 +26,7 @@ body,
   grid-template-columns: 220px 320px 1fr;
   width: 100%;
   min-height: 100vh;
-  background-color: #F4F5F7;
+  background-color: var(--wf-ground);
 }
 
 /* Left Sidebar Navigation */
@@ -35,20 +35,20 @@ body,
   flex-direction: column;
   gap: 6px;
   padding: 24px 16px;
-  background-color: #FFFFFF;
-  border-right: 1px solid #E3E6EC;
+  background-color: var(--wf-bg);
+  border-right: 1px solid var(--wf-line);
 }
 
 .workfit-nav > strong {
   display: block;
   padding: 0 10px 18px;
   margin-bottom: 10px;
-  border-bottom: 1px solid #E3E6EC;
+  border-bottom: 1px solid var(--wf-line);
   font-family: var(--sans);
   font-size: 22px;
   font-weight: 700;
   letter-spacing: -0.03em;
-  color: #111318;
+  color: var(--wf-text);
 }
 
 .workfit-nav button {
@@ -58,7 +58,7 @@ body,
   border: none;
   border-radius: 10px;
   background: transparent;
-  color: #5F6672;
+  color: var(--wf-text-sub);
   font-family: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -67,13 +67,13 @@ body,
 }
 
 .workfit-nav button:hover {
-  background-color: #F8F9FB;
-  color: #111318;
+  background-color: var(--wf-side);
+  color: var(--wf-text);
 }
 
 .workfit-nav button[aria-pressed="true"] {
-  background-color: #EEF2FF;
-  color: #2F54EB;
+  background-color: var(--wf-side);
+  color: var(--wf-primary);
 }
 
 /* Middle List Pane (채팅 목록 / 조직도) */
@@ -81,29 +81,29 @@ body,
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background-color: #FFFFFF;
-  border-right: 1px solid #E3E6EC;
+  background-color: var(--wf-bg);
+  border-right: 1px solid var(--wf-line);
   overflow-y: auto;
 }
 
 .workfit-list>h2 {
   margin: 0;
   padding: 24px 20px 16px;
-  border-bottom: 1px solid #E3E6EC;
+  border-bottom: 1px solid var(--wf-line);
   font-family: var(--sans);
   font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: #111318;
+  color: var(--wf-text);
 }
 
 .workfit-list>button:not(.room-row) {
   margin: 16px;
   padding: 12px 16px;
   border-radius: 10px;
-  border: 1px dashed #CBD5E1;
-  background-color: #F8F9FB;
-  color: #2F54EB;
+  border: 1px dashed var(--wf-line);
+  background-color: var(--wf-side);
+  color: var(--wf-primary);
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -112,8 +112,8 @@ body,
 }
 
 .workfit-list>button:not(.room-row):hover {
-  border-color: #2F54EB;
-  background-color: #EEF2FF;
+  border-color: var(--wf-primary);
+  background-color: var(--wf-side);
 }
 
 .room-row {
@@ -132,27 +132,27 @@ body,
 }
 
 .room-row:hover {
-  background-color: #F8F9FB;
+  background-color: var(--wf-side);
 }
 
 .room-row[aria-pressed="true"] {
-  background-color: #EEF2FF;
-  border-color: rgba(47, 84, 235, 0.25);
+  background-color: var(--wf-side);
+  border-color: var(--wf-primary);
 }
 
 .room-row strong {
   font-size: 14px;
   font-weight: 600;
-  color: #111318;
+  color: var(--wf-text);
 }
 
 .room-row[aria-pressed="true"] strong {
-  color: #2F54EB;
+  color: var(--wf-primary);
 }
 
 .room-row small {
   font-size: 12px;
-  color: #5F6672;
+  color: var(--wf-text-sub);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -163,17 +163,17 @@ body,
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background-color: #F4F5F7;
+  background-color: var(--wf-ground);
 }
 
 .workfit-empty {
   margin: auto;
   padding: 16px 24px;
   border-radius: 12px;
-  background-color: #FFFFFF;
-  border: 1px solid #E3E6EC;
+  background-color: var(--wf-bg);
+  border: 1px solid var(--wf-line);
   font-size: 14px;
-  color: #5F6672;
+  color: var(--wf-text-sub);
 }
 
 /* Employee Profile & Relationship Card */
@@ -182,9 +182,9 @@ body,
   max-width: 380px;
   margin: auto;
   padding: 28px 24px;
-  border-radius: 14px;
-  background-color: #FFFFFF;
-  border: 1px solid #E3E6EC;
+  border-radius: 12px;
+  background-color: var(--wf-bg);
+  border: 1px solid var(--wf-line);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -195,8 +195,8 @@ body,
   height: 64px;
   margin: 0 auto;
   border-radius: 9999px;
-  background-color: #2F54EB;
-  color: #FFFFFF;
+  background-color: var(--wf-primary);
+  color: var(--wf-on-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -211,22 +211,22 @@ body,
   font-family: var(--sans);
   font-size: 20px;
   font-weight: 700;
-  color: #111318;
+  color: var(--wf-text);
 }
 
 .employee-profile>p {
   margin: -6px 0 4px;
   text-align: center;
   font-size: 13px;
-  color: #5F6672;
+  color: var(--wf-text-sub);
 }
 
 .employee-profile dl {
   margin: 0;
   padding: 12px 14px;
   border-radius: 10px;
-  background-color: #F8F9FB;
-  border: 1px solid #E3E6EC;
+  background-color: var(--wf-side);
+  border: 1px solid var(--wf-line);
   display: grid;
   grid-template-columns: 72px 1fr;
   row-gap: 8px;
@@ -234,20 +234,20 @@ body,
 }
 
 .employee-profile dt {
-  color: #5F6672;
+  color: var(--wf-text-sub);
 }
 
 .employee-profile dd {
   margin: 0;
   text-align: right;
   font-family: var(--sans);
-  color: #111318;
+  color: var(--wf-text);
 }
 
 .employee-profile label {
   font-size: 12px;
   font-weight: 600;
-  color: #5F6672;
+  color: var(--wf-text-sub);
   margin-bottom: -8px;
 }
 
@@ -255,16 +255,16 @@ body,
   width: 100%;
   padding: 10px 12px;
   border-radius: 8px;
-  border: 1px solid #E3E6EC;
-  background-color: #FFFFFF;
+  border: 1px solid var(--wf-line);
+  background-color: var(--wf-bg);
   font-family: inherit;
   font-size: 14px;
-  color: #111318;
+  color: var(--wf-text);
   outline: none;
 }
 
 .employee-profile select:focus {
-  border-color: #2F54EB;
+  border-color: var(--wf-primary);
 }
 
 .employee-profile button {
@@ -272,8 +272,8 @@ body,
   padding: 12px 16px;
   border-radius: 10px;
   border: none;
-  background-color: #2F54EB;
-  color: #FFFFFF;
+  background-color: var(--wf-primary);
+  color: var(--wf-on-primary);
   font-family: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -282,7 +282,7 @@ body,
 }
 
 .employee-profile button:hover {
-  background-color: #141821;
+  background-color: var(--wf-primary);
 }
 
 .employee-profile {
@@ -299,11 +299,11 @@ body,
   padding: 0;
   border-radius: 50%;
   background: transparent;
-  color: #59677a;
+  color: var(--wf-text-sub);
   font-size: 22px;
   line-height: 1;
 }
 
 .employee-profile .profile-close:hover {
-  background: #edf1f6;
+  background: var(--wf-side);
 }

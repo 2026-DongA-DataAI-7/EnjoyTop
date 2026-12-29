@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 
 // Workspace.css에서 메뉴가 위로 올라가는 너비와 같아요.
 const topMenu = '(max-width: 960px)'
 
 // 넓은 화면에서는 왼쪽 메뉴 안에 펼치고, 좁은 화면에서는 버튼 아래에 작은 창으로 띄워요.
-const BoardMenu = ({ label, boards, page, onSelect }) => {
+const BoardMenu = ({ label, icon: Icon, boards, page, onSelect }) => {
   const [open, setOpen] = useState(false)
   const menuRef = useRef(null)
   const toggleRef = useRef(null)
@@ -65,8 +66,9 @@ const BoardMenu = ({ label, boards, page, onSelect }) => {
         data-current={boards.some((board) => board.id === page)}
         onClick={() => setOpen((prev) => !prev)}
       >
+        <Icon className="menu-icon" size={18} aria-hidden="true" />
         {label}
-        <span aria-hidden="true" />
+        <ChevronDown className="board-arrow" size={16} aria-hidden="true" />
       </button>
       {open && (
         <div className="board-menu-panel" ref={panelRef}>
