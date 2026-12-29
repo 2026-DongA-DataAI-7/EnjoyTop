@@ -1,6 +1,6 @@
 
 :root {
-  --urban-ground: #F4F5F7;
+  --urban-ground: var(--wf-ground);
   --urban-surface: #FFFFFF;
   --urban-surface-subtle: #F8F9FB;
   --urban-ink: #111318;

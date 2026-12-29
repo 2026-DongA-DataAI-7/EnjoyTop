@@ -14,7 +14,7 @@ body,
   padding: 0;
   text-align: left;
   display: block;
-  background-color: #F4F5F7;
+  background-color: var(--wf-ground);
   color: #111318;
   font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
@@ -26,7 +26,7 @@ body,
   grid-template-columns: 220px 320px 1fr;
   width: 100%;
   min-height: 100vh;
-  background-color: #F4F5F7;
+  background-color: var(--wf-ground);
 }
 
 /* Left Sidebar Navigation */
@@ -163,7 +163,7 @@ body,
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background-color: #F4F5F7;
+  background-color: var(--wf-ground);
 }
 
 .workfit-empty {

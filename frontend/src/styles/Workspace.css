@@ -220,9 +220,9 @@
 }
 
 #root :is(.workfit-nav, .board-menu-panel)>button[aria-pressed="true"]:not(.sidebar-account) {
-  background: var(--wf-active, linear-gradient(110deg, #e1d9ff, #d7eefc 70%, #d9f6ef));
-  color: #403585;
-  box-shadow: inset 0 0 0 1px #9685d344;
+  background: var(--wf-mine);
+  color: white;
+  box-shadow: none;
 }
 
 /* 넓은 화면에서는 다른 메뉴와 같은 줄에 놓이도록 감싼 상자를 없앤 것처럼 처리 */
@@ -242,8 +242,8 @@
 }
 
 #root .board-menu>button.board-toggle[data-current="true"][aria-expanded="false"] {
-  background: var(--wf-active);
-  color: #403585;
+  background: var(--wf-mine);
+  color: white;
 }
 
 .board-toggle span {

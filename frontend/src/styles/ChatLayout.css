@@ -331,7 +331,7 @@ body:has(.workfit-shell[data-page="chat"]),
   flex: 1 1 0;
   min-width: 0;
   min-height: 0;
-  background-color: #f3f5fa;
+  background-color: var(--wf-ground);
 }
 [data-page="chat"] .workfit-detail .chat-window .chat-scene > .chat-list {
   background: transparent;
