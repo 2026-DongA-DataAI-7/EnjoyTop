@@ -16,9 +16,12 @@ router.use((req, res, next) => {
 // 회원가입
 router.post('/join', async (req, res) => {
   try {
-    const { inviteCode, loginId, password, userName, email, departmentId, positionId } = req.body || {};
+    const { password, departmentId, positionId } = req.body || {};
+    // 앞뒤 빈칸은 지우고 확인·저장한다. 비밀번호는 입력한 그대로 쓴다.
+    const [inviteCode, loginId, userName, email] = ['inviteCode', 'loginId', 'userName', 'email']
+      .map(key => typeof req.body?.[key] === 'string' ? req.body[key].trim() : '');
 
-    if (![inviteCode, loginId, password, userName, email].every(value => typeof value === 'string' && value.trim())) {
+    if (!inviteCode || !loginId || !userName || !email || typeof password !== 'string' || !password.trim()) {
       return res.status(400).json({ ok: false, message: '필수 정보를 모두 입력해 주세요.' });
     }
 
@@ -32,15 +35,15 @@ router.post('/join', async (req, res) => {
     }
     const companyId = companies[0].COMPANY_ID;
 
-    // 아이디/이메일 중복 확인
+    // 아이디/이메일 중복 확인. 대소문자를 구분하지 않는 DB 기준에 맞추려고 비교도 DB에서 한다.
     const [exists] = await pool.query(
-      'SELECT USER_ID, LOGIN_ID, EMAIL FROM USERS WHERE COMPANY_ID = ? AND (LOGIN_ID = ? OR EMAIL = ?)',
-      [companyId, loginId, email]
+      'SELECT LOGIN_ID = ? AS sameLoginId FROM USERS WHERE COMPANY_ID = ? AND (LOGIN_ID = ? OR EMAIL = ?)',
+      [loginId, companyId, loginId, email]
     );
-    if (exists.some((user) => user.LOGIN_ID === loginId)) {
+    if (exists.some((user) => user.sameLoginId)) {
       return res.status(409).json({ ok: false, message: '이미 사용 중인 아이디입니다.' });
     }
-    if (exists.some((user) => user.EMAIL === email)) {
+    if (exists.length > 0) {
       return res.status(409).json({ ok: false, message: '이미 가입된 이메일입니다.' });
     }
 
@@ -94,6 +97,10 @@ router.post('/join', async (req, res) => {
       user: { userId: result.insertId, loginId, userName },
     });
   } catch (err) {
+    // 위의 중복 확인을 동시에 통과한 가입은 DB의 중복 방지에서 걸린다.
+    if (err.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ ok: false, message: '이미 사용 중인 아이디 또는 이메일입니다.' });
+    }
     console.error(err);
     return res.status(500).json({ ok: false, message: '서버 오류가 발생했습니다.' });
   }

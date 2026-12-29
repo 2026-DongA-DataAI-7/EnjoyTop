@@ -25,7 +25,7 @@
   border: 0;
   border-radius: 50%;
 }
-/* 번호 순서대로 한 줄에 하나씩 */
+/* 한 줄에 하나씩 */
 .relation-start-options { display: grid; gap: 6px; }
 .relation-start-options button { padding: 8px 14px; line-height: 1.4; text-align: left; }
 /* 고른 항목은 색뿐 아니라 테두리로도 구분 */

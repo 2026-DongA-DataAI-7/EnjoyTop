@@ -39,10 +39,10 @@ export default function RelationStart({ name, onStart, onClose }) {
             onClick={() => dialog.current.close()}><X size={18} aria-hidden="true" /></button>
         </header>
         <div className="relation-start-options" role="group" aria-label="관계">
-          {/* 앞의 번호는 DB에 저장되는 RELATION_TYPE 값과 같아요. */}
-          {relationOptions.map((item, number) => (
+          {/* DB에 저장되는 RELATION_TYPE 값(0~7) 순서대로 보여줘요. */}
+          {relationOptions.map((item) => (
             <button key={item} type="button" disabled={saving} aria-pressed={relation === item}
-              onClick={() => setRelation(item)}>{number} : {item}</button>
+              onClick={() => setRelation(item)}>{item}</button>
           ))}
         </div>
         {error
