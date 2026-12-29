@@ -54,8 +54,8 @@ body:has(.workfit-shell[data-page="chat"]),
   width: 32px;
   height: 32px;
   flex-shrink: 0;
-  border-radius: 10px;
-  font: 700 19px/1 var(--sans);
+  border-radius: var(--wf-radius);
+  font: 600 19px/1 var(--sans);
   background: var(--wf-primary);
   color: var(--wf-on-primary);
 }
@@ -86,12 +86,12 @@ body:has(.workfit-shell[data-page="chat"]),
   background: var(--wf-side);
   color: var(--wf-primary);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   border-radius: 50%;
 }
 
 .room-avatar.is-group {
-  border-radius: 13px;
+  border-radius: var(--wf-radius-lg);
   font-size: 12px;
   background: var(--wf-selected);
   color: var(--wf-text);
@@ -106,7 +106,7 @@ body:has(.workfit-shell[data-page="chat"]),
 
 [data-page="chat"] .room-row strong { font-size: 15px; }
 [data-page="chat"] .room-row small { grid-column: 2 / -1; font-size: 13px; }
-[data-page="chat"] .room-row time { font-size: 11px; color: var(--wf-text-sub); }
+[data-page="chat"] .room-row time { font-size: 12px; color: var(--wf-text-sub); }
 
 /* 오른쪽 대화창은 남은 공간 전체를 사용 */
 [data-page="chat"] .workfit-detail {
@@ -178,7 +178,7 @@ body:has(.workfit-shell[data-page="chat"]),
   min-width: 168px;
   padding: 6px;
   border: 1px solid var(--urban-border);
-  border-radius: 12px;
+  border-radius: var(--wf-radius-lg);
   background: var(--wf-bg);
   box-shadow: var(--wf-shadow);
 }
@@ -317,7 +317,7 @@ body:has(.workfit-shell[data-page="chat"]),
   border-radius: 20px;
   background: var(--wf-primary);
   color: var(--wf-on-primary);
-  font: 700 11px/1 var(--sans);
+  font: 600 12px/1 var(--sans);
   vertical-align: middle;
 }
 .workfit-nav .unread-badge { margin-left: 7px; }

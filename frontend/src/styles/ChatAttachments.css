@@ -12,7 +12,7 @@
   background: transparent;
   color: var(--wf-text-sub);
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--wf-radius-lg);
   cursor: pointer;
 }
 
@@ -20,7 +20,7 @@
   content: "";
   position: absolute;
   inset: 4px;
-  border-radius: 11px;
+  border-radius: var(--wf-radius-lg);
   background: var(--wf-side);
   box-shadow: inset 0 0 0 1px var(--wf-line);
 }
@@ -103,7 +103,7 @@
   min-width: 0;
   padding: 8px;
   border: 1px solid var(--wf-line);
-  border-radius: 11px;
+  border-radius: var(--wf-radius-lg);
   background: var(--wf-bg);
   color: var(--wf-text);
 }
@@ -131,7 +131,7 @@
 
 .attachment-card .attachment-remove { font-size: 20px; }
 .attachment-card .attachment-remove:hover { color: var(--wf-danger); background: var(--wf-side); }
-.attachment-type { width: 38px; height: 38px; color: var(--wf-primary); font-size: 11px; font-weight: 700; }
+.attachment-type { width: 38px; height: 38px; color: var(--wf-primary); font-size: 12px; font-weight: 600; }
 .attachment-info { min-width: 0; }
 .attachment-info strong { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; }
 .attachment-info small { display: block; color: var(--wf-text-sub); font-size: 12px; }
@@ -156,7 +156,7 @@
   background: var(--wf-bg);
   color: var(--wf-text);
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--wf-radius-lg);
   padding: 12px;
 }
 
@@ -171,6 +171,6 @@
 
 @media (max-width: 440px) {
   [data-page="chat"] .chat-compose { gap: 7px; }
-  [data-page="chat"] .chat-compose .draft-status { font-size: 11px; }
+  [data-page="chat"] .chat-compose .draft-status { font-size: 12px; }
   [data-page="chat"] .chat-compose button[type="submit"] { padding-inline: 15px; }
 }

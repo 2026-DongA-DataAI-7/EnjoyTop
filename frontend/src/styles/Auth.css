@@ -16,7 +16,7 @@
   padding: 32px;
   background-color: var(--wf-bg);
   border: 1px solid var(--wf-line);
-  border-radius: 12px;
+  border-radius: var(--wf-radius-lg);
   color: var(--wf-text);
   font-family: var(--sans);
 }
@@ -25,7 +25,7 @@
   margin: 0 0 10px;
   font-family: var(--sans);
   font-size: 28px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 34px;
   letter-spacing: -0.03em;
   color: var(--wf-text);
@@ -36,7 +36,7 @@
   align-items: center;
   margin: 0 0 24px;
   padding: 4px 12px;
-  border-radius: 10px;
+  border-radius: var(--wf-radius);
   background-color: var(--wf-side);
   color: var(--wf-primary);
   font-family: var(--sans);
@@ -122,7 +122,7 @@
 
 .auth-card button[type="submit"]:not(.lux-btn) {
   border: none;
-  border-radius: 10px;
+  border-radius: var(--wf-radius);
   background-color: var(--wf-primary);
   color: var(--wf-on-primary);
   font-family: inherit;
@@ -149,7 +149,7 @@
 .auth-links button:not(.lux-btn) {
   padding: 8px 16px;
   border: 1px solid var(--wf-line);
-  border-radius: 10px;
+  border-radius: var(--wf-radius);
   background-color: var(--wf-bg);
   color: var(--wf-text);
   font-family: inherit;

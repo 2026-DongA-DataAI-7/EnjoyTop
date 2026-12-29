@@ -25,7 +25,7 @@
   margin-bottom: 16px;
   color: var(--wf-text);
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.05em;
 }
 
@@ -34,7 +34,7 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 11px;
+  border-radius: var(--wf-radius-lg);
   background: var(--wf-primary);
   color: var(--wf-on-primary);
   font-size: 22px;
@@ -50,7 +50,7 @@
   max-width: none;
   padding: clamp(24px, 5vw, 36px);
   border: 1px solid var(--wf-line);
-  border-radius: 12px;
+  border-radius: var(--wf-radius-lg);
   background: var(--wf-bg);
   box-shadow: none;
 }
@@ -68,7 +68,7 @@
   margin: 0 0 8px;
   color: var(--wf-text);
   font-size: 24px;
-  font-weight: 750;
+  font-weight: 600;
   letter-spacing: -0.05em;
 }
 
@@ -92,7 +92,7 @@
   min-height: 44px;
   padding: 8px 12px;
   border: 1px solid var(--wf-line);
-  border-radius: 10px;
+  border-radius: var(--wf-radius);
   background: var(--wf-bg);
   color: var(--wf-text);
   font-size: 16px;
@@ -129,11 +129,11 @@
   min-height: 44px;
   margin: 0;
   border: 1px solid var(--wf-primary);
-  border-radius: 10px;
+  border-radius: var(--wf-radius);
   background: var(--wf-primary);
   color: var(--wf-on-primary);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .signup-page .signup-card .primary-button:hover {
@@ -172,7 +172,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 15px;
     padding: 22px 18px;
-    border-radius: 12px;
+    border-radius: var(--wf-radius-lg);
   }
 }
 

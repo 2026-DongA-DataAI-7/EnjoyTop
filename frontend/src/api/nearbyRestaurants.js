@@ -19,12 +19,30 @@ const getLocation = () => new Promise((resolve, reject) => {
   )
 })
 
-const findRestaurants = async (signal) => {
+// 지도의 가게 종류를 화면의 분류와 이름으로 바꿔요.
+const kinds = {
+  restaurant: ['food', '음식점'],
+  fast_food: ['food', '간편식'],
+  cafe: ['cafe', '카페'],
+}
+
+// 가까운 순서로 정렬하고, 같은 가게가 겹치면 하나만 남겨 최대 5곳을 골라요.
+const nearest = (places) => {
+  const unique = []
+  for (const place of places.sort((a, b) => a.meters - b.meters)) {
+    if (!unique.some((p) => p.name === place.name && distance(p.point, place.point) < 30)) unique.push(place)
+    if (unique.length === 5) break
+  }
+  return unique
+}
+
+// 음식점과 카페를 한 번에 검색해요.
+const findNearby = async (signal) => {
   const here = await getLocation()
   signal.throwIfAborted()
   // 검색 범위의 중심은 반올림하고 실제 위치와의 거리는 기기에서 계산합니다.
   const center = [here.lat.toFixed(2), here.lon.toFixed(2)].join(',')
-  const data = '[out:json][timeout:15];nwr["amenity"~"^(restaurant|fast_food)$"]["name"](around:2000,' + center + ');out center;'
+  const data = '[out:json][timeout:15];nwr["amenity"~"^(restaurant|fast_food|cafe)$"]["name"](around:2000,' + center + ');out center;'
   const response = await fetch('https://overpass-api.de/api/interpreter', {
     method: 'POST', signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]),
     credentials: 'omit', referrerPolicy: 'no-referrer', body: new URLSearchParams({ data }),
@@ -32,25 +50,20 @@ const findRestaurants = async (signal) => {
   if (!response.ok) throw new Error('지도 검색이 지연되고 있어요. 잠시 후 다시 시도해 주세요.')
   const result = await response.json()
   if (result.remark || !Array.isArray(result.elements)) throw new Error('검색 결과를 불러오지 못했어요.')
-  const places = []
+  const places = { food: [], cafe: [] }
   for (const element of result.elements) {
     const point = element.center ?? element
     const tags = element.tags ?? {}
     const name = (tags['name:ko'] || tags.name || '').trim()
-    if (!name || !Number.isFinite(point.lat) || !Number.isFinite(point.lon)) continue
+    const [group, type] = kinds[tags.amenity] ?? []
+    if (!group || !name || !Number.isFinite(point.lat) || !Number.isFinite(point.lon)) continue
     if (!['node', 'way', 'relation'].includes(element.type) || !Number.isSafeInteger(element.id)) continue
     const meters = distance(here, point)
     if (meters > 1000) continue
     const url = 'https://www.openstreetmap.org/' + element.type + '/' + element.id
-    places.push({ name, meters, url, type: tags.amenity === 'fast_food' ? '간편식' : '음식점', point })
+    places[group].push({ name, meters, url, type, point })
   }
-  places.sort((a, b) => a.meters - b.meters)
-  const unique = []
-  for (const place of places) {
-    if (!unique.some((p) => p.name === place.name && distance(p.point, place.point) < 30)) unique.push(place)
-    if (unique.length === 5) break
-  }
-  return { places: unique, approximate: here.accuracy > 300 }
+  return { food: nearest(places.food), cafe: nearest(places.cafe), approximate: here.accuracy > 300 }
 }
 
-export { findRestaurants }
+export { findNearby }

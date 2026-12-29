@@ -1,0 +1,76 @@
+/* 오른쪽 아래에 뜨는 새 채팅 알림 */
+.chat-alerts {
+  position: fixed;
+  right: 20px;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 9000;
+  display: grid;
+  gap: 10px;
+  width: min(330px, calc(100vw - 24px));
+  pointer-events: none;
+}
+/* 채팅방에서는 입력창과 전송 버튼을 가리지 않게 위로 올림 */
+.workfit-shell[data-page="chat"]:has(.chat-window) .chat-alerts { bottom: 96px; }
+
+.chat-alert {
+  position: relative;
+  border: 1px solid var(--wf-line);
+  border-radius: var(--wf-radius-lg);
+  background: var(--wf-bg);
+  box-shadow: var(--wf-shadow);
+  pointer-events: auto;
+}
+#root .chat-alert-open {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 76px;
+  padding: 14px 42px 14px 14px;
+  border: 0;
+  border-radius: var(--wf-radius-lg);
+  color: var(--wf-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.chat-alert-text { display: grid; flex: 1; gap: 3px; min-width: 0; font-size: 14px; line-height: 1.45; }
+.chat-alert-text strong { overflow: hidden; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.chat-alert-text small { margin-left: 6px; font-size: 12px; font-weight: 400; color: var(--wf-text-sub); }
+/* 긴 메시지는 두 줄까지만 표시 */
+.chat-alert-text > span {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: var(--wf-text-sub);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+#root .chat-alert-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  color: var(--wf-text-sub);
+  cursor: pointer;
+}
+
+/* 윈도우 알림을 켤지 처음 한 번 묻는 칸 */
+.chat-alert-ask { padding: 16px; font-size: 14px; line-height: 1.5; text-align: left; }
+.chat-alert-ask strong { font-weight: 600; color: var(--wf-text); }
+.chat-alert-ask p { margin: 2px 0 12px; color: var(--wf-text-sub); }
+.chat-alert-ask > div { display: flex; justify-content: flex-end; gap: 8px; }
+.chat-alert-ask button { padding: 8px 14px; border: 1px solid var(--wf-line); border-radius: var(--wf-radius); font: inherit; font-weight: 600; cursor: pointer; }
+
+@media (max-width: 700px) {
+  .chat-alerts { right: 12px; bottom: 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chat-alert { animation: chat-alert-in 180ms ease-out; }
+  @keyframes chat-alert-in { from { opacity: 0; transform: translateY(12px); } }
+}

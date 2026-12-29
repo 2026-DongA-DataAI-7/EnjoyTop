@@ -1,6 +1,6 @@
 .room-filters { display: flex; gap: 6px; padding: 5px 12px; }
 .room-filters button { flex: 1; padding: 7px 2px; font-size: 13px; white-space: nowrap; }
-.room-filters button, .picker-actions button { border: 0; border-radius: 10px; cursor: pointer; }
+.room-filters button, .picker-actions button { border: 0; border-radius: var(--wf-radius); cursor: pointer; }
 #root .room-filters button[aria-pressed=true] { background: var(--wf-active); color: var(--wf-primary); }
 .picker-info { padding: 14px; color: var(--wf-text-sub); font-size: 13px; }
 .picker-row { position: relative; flex: none; }

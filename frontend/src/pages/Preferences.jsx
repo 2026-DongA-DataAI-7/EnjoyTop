@@ -2,12 +2,13 @@ import { backgroundStyle, loadBackground } from '../data/chatBackground'
 import { useState } from 'react'
 import { defaults, readPreferences, savePreferences } from '../data/preferences'
 import { notify } from '../data/feedback'
+import { askDesktop, desktopState, rememberAsked } from '../data/desktopNotice'
 import '../styles/Preferences.css'
 
 const options = [
   ['enter', 'Enter 키로 메시지 전송'],
   ['replies', '추천 답장 표시'],
-  ['nearby', '주변 음식점 추천 표시'],
+  ['nearby', '주변 음식점 · 카페 추천 표시'],
   ['schedule', '채팅 일정 추가 제안 표시']
 ]
 
@@ -15,6 +16,7 @@ function Preferences({ user, onClose }) {
   const [draft, setDraft] = useState(() => readPreferences(user))
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [desktop, setDesktop] = useState(desktopState)
   const [mode, setMode] = useState(() => !draft.urban ? 'off' : draft.wallpaper ? 'photo' : 'city')
   const preview = { transparency: draft.transparency, urban: mode !== 'off', wallpaper: mode === 'photo' ? draft.wallpaper : '' }
   const missing = mode === 'photo' && !draft.wallpaper
@@ -87,6 +89,14 @@ function Preferences({ user, onClose }) {
           <input type="checkbox" checked={draft[name]} onChange={e => update(name, e.target.checked)} />
         </label>
       ))}
+      <div className="wf-desktop">윈도우 채팅 알림
+        {desktop === 'default'
+          ? <button type="button" onClick={async () => { rememberAsked(); setDesktop(await askDesktop()) }}>켜기</button>
+          : <span>{{ granted: '켜짐', denied: '차단됨' }[desktop] ?? '사용할 수 없음'}</span>}
+      </div>
+      {desktop === 'granted' && <small>브라우저를 최소화해도 알려드려요. 끄려면 주소창 왼쪽의 사이트 설정에서 알림을 꺼 주세요.</small>}
+      {desktop === 'denied' && <small>주소창 왼쪽의 사이트 설정에서 알림을 허용한 뒤 새로고침해 주세요.</small>}
+      {desktop === 'unsupported' && <small>localhost 또는 https 주소로 접속해야 쓸 수 있어요.</small>}
       {!draft.enter && <small>메시지는 전송 버튼으로 보낼 수 있어요.</small>}
       {error && <p role="alert">{error}</p>}
       <div className="wf-actions">

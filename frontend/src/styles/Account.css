@@ -7,7 +7,7 @@
   gap: 10px;
   padding: 12px;
   line-height: 1.5;
-  border-radius: 12px;
+  border-radius: var(--wf-radius-lg);
   background: var(--wf-side);
 }
 
@@ -56,7 +56,7 @@
   background: var(--wf-primary);
   color: var(--wf-on-primary);
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .account-area {
@@ -90,7 +90,7 @@
   gap: 16px;
   padding: clamp(16px, 2vw, 26px);
   border: 1px solid var(--wf-line);
-  border-radius: 12px;
+  border-radius: var(--wf-radius-lg);
   background: var(--wf-bg);
 }
 
@@ -118,7 +118,7 @@
 }
 
 /* 기본 제목 글꼴은 굵은 글씨가 없는 PC가 있어 왼쪽 계정 카드와 같은 글꼴을 씁니다. */
-.account-identity h2 { font: 700 22px/1.2 var(--sans); }
+.account-identity h2 { font: 600 22px/1.2 var(--sans); }
 
 /* 항목 이름과 내용을 두 줄로 나란히 맞춥니다. */
 .account-identity dl {
@@ -318,7 +318,7 @@
   margin: auto;
   padding: 0;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--wf-radius-lg);
   color: var(--wf-text);
   background: var(--wf-bg);
   box-shadow: var(--wf-shadow);
@@ -373,7 +373,7 @@
   box-sizing: border-box;
   padding: 22px;
   border: 1px solid var(--wf-line);
-  border-radius: 12px;
+  border-radius: var(--wf-radius-lg);
   text-align: left;
   color: var(--wf-text);
 }
@@ -381,12 +381,12 @@
 .profile-dialog label { margin-top: 6px; }
 .profile-dialog input:not([hidden]) {
   width: 100%; min-width: 0; box-sizing: border-box; border: 1px solid var(--wf-line);
-  border-radius: 10px; padding: 11px; font: inherit;
+  border-radius: var(--wf-radius); padding: 11px; font: inherit;
 }
 .profile-photo, .profile-dialog footer { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
 .profile-dialog footer { justify-content: flex-end; }
 .profile-dialog button, .profile-edit {
-  cursor: pointer; border-radius: 10px; padding: 9px 13px; border: 0; font: inherit; font-size: 14px;
+  cursor: pointer; border-radius: var(--wf-radius); padding: 9px 13px; border: 0; font: inherit; font-size: 14px;
 }
 .profile-dialog [role="alert"] { color: var(--wf-danger); }
 

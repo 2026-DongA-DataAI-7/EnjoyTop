@@ -17,9 +17,9 @@
 .wf-ai .wf-ai-pick {
     display: flex; gap: 10px; align-items: center; justify-content: space-between;
     width: 100%; margin-top: 6px; padding: 9px 12px; border: 1px solid var(--wf-line);
-    border-radius: 12px; text-align: left; line-height: 1.5; background: var(--wf-bg);
+    border-radius: var(--wf-radius-lg); text-align: left; line-height: 1.5; background: var(--wf-bg);
 }
 .wf-ai-pick span { overflow-wrap: anywhere; color: var(--wf-text); }
 .wf-ai-pick b { flex-shrink: 0; font-size: 12px; }
 .wf-ai .wf-ai-pick:hover, .wf-ai button:focus-visible { border-color: var(--wf-line); background: var(--wf-side); }
-.wf-ai .wf-ai-head svg { color: var(--wf-primary); }
+.wf-ai .wf-ai-head svg { color: var(--wf-gold); }

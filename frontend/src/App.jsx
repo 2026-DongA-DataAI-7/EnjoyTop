@@ -15,9 +15,13 @@ import Chat from './pages/Chat'
 import EmployeeList from './pages/EmployeeList'
 import { RelationContext } from './context/relations'
 import AccountPanel from './pages/AccountPanel'
+import RelationStart from './pages/RelationStart'
+import ChatAlerts from './pages/ChatAlerts'
 import Board from './pages/Board'
 import BoardMenu from './pages/BoardMenu'
 import Schedule from './pages/Schedule'
+import CompanyLogo from './pages/CompanyLogo'
+import { companyLogo } from './data/companyLogos'
 import './styles/ChatLayout.css'
 import './styles/Workspace.css'
 
@@ -149,12 +153,21 @@ function Workspace({ initial, endSession }) {
   const userId = accountInfo?.id
   const companyId = accountInfo?.companyId
 
+  // 관계를 불러오지 못했을 때 이미 정한 관계를 다시 묻지 않게 해요.
+  const [relationsReady, setRelationsReady] = useState(false)
+  // 대화를 시작하려고 관계를 고르는 중인 직원
+  const [relationTarget, setRelationTarget] = useState(null)
+
   // 로그인하면 저장해 둔 관계 설정을 불러와요.
   useEffect(() => {
     if (!userId) return
     let active = true
     readRelations()
-      .then(relations => { if (active) setRelationsByEmployee(relations) })
+      .then(relations => {
+        if (!active) return
+        setRelationsByEmployee(relations)
+        setRelationsReady(true)
+      })
       .catch(() => { if (active) notify('관계 설정을 불러오지 못했어요. 새로고침해 주세요.') })
     return () => { active = false }
   }, [userId, companyId, setRelationsByEmployee])
@@ -224,6 +237,19 @@ function Workspace({ initial, endSession }) {
     setPage('chat')
   }
 
+  // 관계를 정하지 않은 직원이면 관계부터 고르고 대화를 시작해요.
+  const startEmployeeChat = employee => {
+    if (relationsReady && !relationsByEmployee[employee.id]) setRelationTarget(employee)
+    else openEmployeeChat(employee)
+  }
+  const startWithRelation = async relation => {
+    const saved = await saveRelations({ [relationTarget.id]: relation })
+    if (!saved[relationTarget.id]) throw new Error('관계를 저장하지 못했어요. 상대방의 계정 상태를 확인해 주세요.')
+    setRelationsByEmployee(saved)
+    setRelationTarget(null)
+    await openEmployeeChat(relationTarget)
+  }
+
   if (page === 'home') {
     return (
       <Home onEnterOrganization={(code) => enterAuth('login', code)} />
@@ -267,12 +293,13 @@ function Workspace({ initial, endSession }) {
     { id: 'approval', label: '전자결재', icon: FileCheck, planned: true }
   ]
   const unreadTotal = rooms.reduce((sum, room) => sum + (chat.counts[room.id] ?? 0), 0)
+  const logo = companyLogo(organizationCode)
   const activeMenu = menus.find((menu) => menu.id === page)
 
   return (
     <main className={activeMenu ? "workfit-shell workspace" : "workfit-shell"} data-page={page}>
       <nav className="workfit-nav" aria-label="워크스페이스 메뉴">
-        <strong>work-fit</strong>
+        <strong className={logo && 'has-company-logo'}>{logo ? <CompanyLogo logo={logo} /> : 'work-fit'}</strong>
 
         {menus.filter((menu) => !menu.child).map((menu) => menu.id === 'boardToggle' ? (
           <BoardMenu
@@ -478,7 +505,7 @@ function Workspace({ initial, endSession }) {
 
                   <button
                     type="button"
-                    onClick={() => openEmployeeChat(profileEmployee)}
+                    onClick={() => startEmployeeChat(profileEmployee)}
                   >
                     1:1 대화 시작
                   </button>
@@ -489,6 +516,17 @@ function Workspace({ initial, endSession }) {
             )}
           </section>
         </>
+      )}
+
+      <ChatAlerts rooms={rooms} people={people} openRoomId={page === 'chat' ? roomId : null}
+        onOpen={id => {
+          setRoomId(id)
+          setPage('chat')
+        }} />
+
+      {relationTarget && (
+        <RelationStart name={relationTarget.name} onStart={startWithRelation}
+          onClose={() => setRelationTarget(null)} />
       )}
     </main>
   )

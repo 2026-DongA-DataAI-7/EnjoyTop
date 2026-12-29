@@ -69,7 +69,7 @@ const AccountPanel = ({
           <div className="account-card account-links">
             <button type="button" aria-haspopup="dialog" onClick={openRelations}>
               <strong>관계 설정</strong>
-              <small>직원별 관계와 말투</small>
+              <small>직원별 관계</small>
             </button>
 
             <button type="button" aria-haspopup="dialog" onClick={() => {
@@ -98,7 +98,7 @@ const AccountPanel = ({
               <header>
                 <div>
                   <h2 id="relation-heading">관계 설정</h2>
-                  <small>직원별 관계와 말투를 선택하세요.</small>
+                  <small>직원별 관계를 선택하세요.</small>
                 </div>
                 <button type="button" aria-label="닫기" onClick={closeRelations}><X size={18} aria-hidden="true" /></button>
               </header>
@@ -112,7 +112,8 @@ const AccountPanel = ({
                         const value = event.target.value
                         setNextRelations({ ...nextRelations, [id]: value || null })
                       }}>
-                        <option value="">미설정</option>
+                        {/* 아직 정하지 않은 직원의 표시용이라 고를 수는 없어요. */}
+                        <option value="" disabled hidden>미설정</option>
                         {relationOptions.map((item) => <option key={item}>{item}</option>)}
                       </select>
                     </label>

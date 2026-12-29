@@ -16,7 +16,7 @@
   border-radius: 9px;
   cursor: pointer;
 }
-.food-tools .food-open { display: inline-flex; align-items: center; gap: 6px; border-radius: 12px; }
+.food-tools .food-open { display: inline-flex; align-items: center; gap: 6px; border-radius: var(--wf-radius-lg); }
 .food-tools button:hover { background: var(--wf-selected); }
 .food-tools dialog {
   margin: auto;
@@ -24,7 +24,7 @@
   width: min(460px, 94vw);
   max-height: 85dvh;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--wf-radius-lg);
   color: var(--wf-text);
   background: var(--wf-bg);
   box-shadow: var(--wf-shadow);
@@ -40,7 +40,12 @@
 .food-tools .food-search { background: var(--wf-primary); color: var(--wf-on-primary); width: 100%; padding: 10px; margin: 5px 0 12px; }
 .food-tools .food-search:hover { background: var(--wf-primary); }
 .food-tools button:disabled { opacity: .65; cursor: wait; }
-.food-row { border-top: 1px solid var(--wf-line); padding: 12px 0; }
+/* 음식점과 카페 전환 버튼 */
+.food-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+#root .food-tabs button { border: 1px solid var(--wf-line); }
+/* 공통 테마가 버튼 배경을 흰색으로 바꾸므로 검색 버튼은 주요 버튼 색을 다시 지정 */
+#root .food-tools .food-search { background: var(--wf-primary); color: var(--wf-on-primary); }
+.food-row { border-top: 1px solid var(--wf-line); padding: 12px; }
 .food-row > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .food-row small { display: block; color: var(--wf-text-sub); }
 .food-tools a { font-size: 13px; color: var(--wf-primary); }

@@ -197,7 +197,7 @@
   padding: 20px 16px;
   list-style: none;
   background: var(--wf-side);
-  border-radius: 12px;
+  border-radius: var(--wf-radius-lg);
 }
 
 .chat-bubble {
@@ -206,7 +206,7 @@
   max-width: 80%;
   padding: 10px 14px;
   border: 1px solid var(--wf-line);
-  border-radius: 12px 12px 12px 4px;
+  border-radius: var(--wf-radius-lg) var(--wf-radius-lg) var(--wf-radius-lg) 4px;
   background: var(--wf-bg);
   color: var(--wf-text);
   text-align: left;
@@ -218,7 +218,7 @@
   align-self: flex-end;
   background: var(--wf-primary);
   border-color: var(--wf-primary);
-  border-radius: 12px 12px 4px 12px;
+  border-radius: var(--wf-radius-lg) var(--wf-radius-lg) 4px var(--wf-radius-lg);
   color: var(--wf-on-primary);
 }
 
@@ -257,7 +257,7 @@
 .relation-options button {
   padding: 6px 12px;
   border: 1px solid var(--wf-line);
-  border-radius: 12px;
+  border-radius: var(--wf-radius-lg);
   background: var(--wf-bg);
   color: var(--wf-text);
   cursor: pointer;
@@ -279,7 +279,7 @@
   margin: 12px 0;
   padding: 12px 16px;
   border: 1px solid var(--wf-line);
-  border-radius: 12px;
+  border-radius: var(--wf-radius-lg);
   background: var(--wf-selected);
   color: var(--wf-text);
   text-align: left;
@@ -322,7 +322,7 @@
   height: 48px;
   padding: 0 14px;
   border: 1px solid var(--wf-line);
-  border-radius: 12px;
+  border-radius: var(--wf-radius-lg);
   background: var(--wf-side);
   color: var(--wf-text);
   font: inherit;
@@ -332,7 +332,7 @@
   height: 44px;
   padding: 0 18px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--wf-radius);
   background: var(--wf-primary);
   color: var(--wf-on-primary);
   font: inherit;
@@ -352,7 +352,7 @@
   max-width: 390px;
   margin-inline: auto;
   border: 1px solid var(--wf-primary);
-  border-radius: 12px;
+  border-radius: var(--wf-radius-lg);
   overflow: hidden;
 }
 
@@ -405,7 +405,7 @@ body:has(.chat-window),
   align-self: center;
   padding: 4px 12px;
   border: 1px solid var(--wf-line);
-  border-radius: 12px;
+  border-radius: var(--wf-radius-lg);
   background: var(--wf-selected);
   color: var(--wf-text);
   font-size: 12px;
@@ -465,7 +465,7 @@ body:has(.chat-window),
   height: 30px;
   border-radius: 50%;
   background: var(--wf-selected);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .employee-info {
@@ -481,7 +481,7 @@ body:has(.chat-window),
   grid-column: 2;
   justify-self: start;
   padding: 2px 7px;
-  border-radius: 12px;
+  border-radius: var(--wf-radius-lg);
   background: var(--wf-selected);
   color: var(--wf-text-sub);
   font-size: 12px;
@@ -569,7 +569,7 @@ body:has(.chat-window),
   justify-content: center;
   gap: 6px;
   padding: 8px 16px;
-  border-radius: 10px;
+  border-radius: var(--wf-radius);
   font-family: var(--sans);
   font-size: 13px;
   font-weight: 600;

@@ -1,36 +1,42 @@
-/* WORKFIT 프로스트 블루 테마.
+/* WORKFIT 미드나이트 네이비 & 골드 테마.
    공통 색상, 둥글기, 버튼 모양은 여기서 관리하고 크기와 배치는 각 화면 CSS에 둡니다. */
 :root {
   color-scheme: light;
 
   /* 배경 */
-  --wf-bg: #ffffff; /* 전체 배경, 카드, 창 */
-  --wf-side: #f3f6fa; /* 사이드바, 표 머리글 */
-  --wf-ai: #f5f8fc; /* AI 추천 영역, 마우스를 올린 항목 */
-  --wf-selected: #e4edf7; /* 선택된 메뉴, 내 메시지 */
-  --wf-bubble: #f3f4f6; /* 상대방 메시지 */
+  --wf-bg: #f8f9fb; /* 전체 배경, 카드, 창 */
+  --wf-side: #e9edf2; /* 사이드바, 표 머리글 */
+  --wf-ai: #f1f4f8; /* AI 추천 영역, 마우스를 올린 항목 */
+  --wf-selected: #dce3ec; /* 선택된 버튼과 항목, 프로필 원 */
+  --wf-bubble: #e9edf2; /* 상대방 메시지 */
 
   /* 포인트 */
-  --wf-primary: #42658f;
-  --wf-primary-hover: #375579;
-  --wf-on-primary: #ffffff;
+  --wf-primary: #1d3048;
+  --wf-primary-hover: #2a4260;
+  --wf-on-primary: #f8f9fb;
+
+  /* 골드: 로고, 선택된 메뉴의 아이콘, 안 읽은 메시지 숫자, AI 아이콘, 구분선에만 씁니다.
+     밝은 바탕에서 글자색으로 쓰면 잘 안 보이므로 글자에는 네이비 위에서만 사용 */
+  --wf-gold: #bca16a;
+  --wf-menu-active: #1d3048; /* 선택된 메뉴 바탕 */
+  --wf-saturday: #2f5f9e; /* 달력의 토요일 */
 
   /* 글자와 선 */
-  --wf-text: #1e293b;
-  --wf-text-sub: #64748b;
-  --wf-line: #e2e8f0;
+  --wf-text: #202b39;
+  --wf-text-sub: #546071;
+  --wf-line: #d3dae3;
 
   /* 삭제, 거절, 오류 */
-  --wf-danger: #b4303f;
-  --wf-danger-soft: #fdf2f3;
-  --wf-danger-line: #f3d3d7;
+  --wf-danger: #a8323e;
+  --wf-danger-soft: #faf0f1;
+  --wf-danger-line: #e9ccd0;
 
   /* 창 뒤 가림막과 떠 있는 창의 그림자 */
-  --wf-overlay: rgba(30, 41, 59, 0.36);
-  --wf-shadow: 0 8px 24px rgba(30, 41, 59, 0.1);
+  --wf-overlay: rgba(32, 43, 57, 0.4);
+  --wf-shadow: 0 6px 18px rgba(32, 43, 57, 0.1);
 
-  --wf-radius: 10px;
-  --wf-radius-lg: 12px;
+  --wf-radius: 6px;
+  --wf-radius-lg: 8px;
 
   /* 화면 CSS에서 함께 쓰는 이름 */
   --wf-ground: var(--wf-bg);
@@ -91,7 +97,23 @@ body, #root, #root:has(.home-page), #root:has(.signup-page), #root :where(.workf
   outline-offset: 2px;
 }
 
-/* 버튼: 기본은 흰색, 주요 동작만 포인트 색상 */
+/* 글씨 굵기는 600까지만 */
+:where(h1, h2, h3, strong, b, th) { font-weight: 600; }
+/* 작은 글씨도 12px 밑으로 내려가지 않게 함 */
+:where(small) { font-size: max(12px, 0.8333em); }
+
+/* 로고 */
+#root .workfit-nav > strong::before, #root .signup-brand span, #root .home-brand {
+  background: var(--wf-primary);
+  color: var(--wf-gold);
+}
+/* 로고 아래 구분선 */
+#root .workfit-nav > strong { border-color: var(--wf-gold); }
+/* 선택된 메뉴의 아이콘과 메뉴의 안 읽은 메시지 숫자 */
+#root :is(.workfit-nav, .board-menu-panel) > button[aria-pressed="true"]:not(.sidebar-account) svg { color: var(--wf-gold); }
+#root .workfit-nav .unread-badge { background: var(--wf-gold); color: var(--wf-text); }
+
+/* 버튼: 기본은 밝은 바탕, 주요 동작만 포인트 색상 */
 #root :where(button) {
   background: var(--wf-bg);
   color: var(--wf-text);
@@ -141,8 +163,9 @@ body, #root, #root:has(.home-page), #root:has(.signup-page), #root :where(.workf
   color: var(--wf-text);
   box-shadow: none;
 }
-#root :where(.chat-bubble.me:not([data-deleted="true"])) { background: var(--wf-selected); }
+#root :where(.chat-bubble.me:not([data-deleted="true"])) { background: var(--wf-primary); color: var(--wf-on-primary); }
 #root .chat-bubble a { color: var(--wf-primary); }
+#root .chat-bubble.me:not([data-deleted="true"]) > a { color: var(--wf-on-primary); }
 
 @media (hover:hover) {
   #root button:enabled:hover { filter: brightness(.97); }
@@ -157,155 +180,15 @@ body, #root, #root:has(.home-page), #root:has(.signup-page), #root :where(.workf
 
 /* 달력의 일요일과 토요일 */
 #root .sc-grid > :nth-child(7n+1) { color: var(--wf-danger); }
-#root .sc-grid > :nth-child(7n) { color: var(--wf-primary); }
+#root .sc-grid > :nth-child(7n) { color: var(--wf-saturday); }
 #root .sc-grid .sc-day[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--wf-primary); }
 
-
-/* =====================================================================
-   프리미엄 테마: 짙은 남색 + 아이보리 + 금색
-   위쪽 내용은 그대로 두고, 여기서 색상과 모양을 덮어씁니다.
-   되돌리려면 이 줄부터 파일 끝까지 지우면 됩니다.
-   ===================================================================== */
-
-/* 1. 색상표: 화면 전체가 이 값을 함께 씁니다. */
-:root {
-  /* 이 테마의 대표 색 */
-  --wf-navy: #151d2e; /* 왼쪽 메뉴, 첫 화면 WORKFIT 칸 */
-  --wf-navy-card: #1d273c; /* 메뉴 아래 내 프로필 칸 */
-  --wf-navy-active: #28344d; /* 선택한 메뉴 */
-  --wf-gold: #dcc08a; /* 남색 위에 쓰는 밝은 금색 */
-  --wf-gold-deep: #86662f; /* 아이보리 위에 쓰는 진한 금색 */
-  --wf-saturday: #3b5f96; /* 달력의 토요일 */
-
-  /* 배경 */
-  --wf-side: #f8f6f2; /* 표 머리글처럼 옅은 바탕 */
-  --wf-soft: #f8f6f2; /* 마우스를 올린 항목 */
-  --wf-ai: #f5efe2; /* AI 추천 영역 */
-  --wf-selected: #ece7dd; /* 본문에서 선택된 버튼과 항목 */
-  --wf-bubble: #f3f1ec; /* 상대 메시지 */
-
-  /* 주요 버튼과 내 메시지 */
-  --wf-primary: #1d2942;
-  --wf-primary-hover: #28344d;
-
-  /* 글씨와 선 */
-  --wf-text: #1b202c;
-  --wf-text-sub: #5d6270;
-  --wf-line: #e6e1d8;
-
-  /* 삭제와 오류 */
-  --wf-danger: #a2323c;
-  --wf-danger-soft: #fbf1f1;
-  --wf-danger-line: #ebcfd1;
-
-  /* 창 뒤 가림막과 그림자 */
-  --wf-overlay: rgba(21, 29, 46, 0.42);
-  --wf-shadow: 0 8px 24px rgba(21, 29, 46, 0.12);
-
-  /* 모서리: 버튼과 입력칸 8px, 카드와 말풍선 12px */
-  --wf-radius: 8px;
-  --wf-radius-lg: 12px;
-}
-
-/* 2. 왼쪽 메뉴: 메뉴 안에서만 색상표를 어두운 색으로 바꿉니다. */
-#root .workfit-nav {
-  --wf-side: var(--wf-navy);
-  --wf-bg: var(--wf-navy-card);
-  --wf-selected: var(--wf-navy-active);
-  --wf-primary: var(--wf-gold);
-  --wf-on-primary: var(--wf-navy);
-  --wf-text: #f4f1ea;
-  --wf-text-sub: #aeb6c6;
-  --wf-line: #35415a;
-  --border: #35415a;
-  scrollbar-color: #35415a transparent;
-}
-/* 내 프로필 칸: 선택했을 때만 한 단계 밝게 표시 */
-#root .workfit-nav .sidebar-account { border-radius: var(--wf-radius-lg); color: var(--wf-text-sub); }
-#root .workfit-nav .sidebar-account strong { color: var(--wf-text); }
-/* 접속 상태까지 금색이면 눈에 띄므로 메뉴 글씨색을 씁니다. */
-#root .workfit-nav .account-online { color: var(--wf-text-sub); }
-
-/* 3. 로고: 첫 화면의 WORKFIT 칸과 회원가입의 W 네모 */
-#root .home-brand { background: var(--wf-navy); color: var(--wf-gold); }
-#root .signup-brand span { background: var(--wf-gold); color: var(--wf-navy); }
-
-/* 4. 본문에서 옅은 바탕을 쓰는 항목 (AI 영역의 아이보리와 구분) */
-#root :where(.sc-agenda button,.board-row:hover,.directory-row:hover,.room-row:not([aria-pressed=true]):hover,.room-notice) { background: var(--wf-soft); }
-#root .month-picker-grid button[aria-pressed="true"] { background: var(--wf-selected); color: var(--wf-primary); }
-
-/* 표 머리글 */
-#root :is(.board-page .board-columns, .account-content th) { background: var(--wf-side); }
-
-/* 5. 말풍선: 내 메시지는 남색 바탕에 흰 글씨 */
-#root .chat-bubble { border-radius: var(--wf-radius-lg); }
-#root :where(.chat-bubble.me:not([data-deleted="true"])) { background: var(--wf-primary); color: var(--wf-on-primary); }
-#root .chat-bubble.me:not([data-deleted="true"]) > a { color: var(--wf-on-primary); }
-/* 글씨 크기를 '작게'나 '크게'로 고른 사람의 설정은 그대로 지킵니다. */
-#root .chat-list .chat-bubble { font-size: 15px; }
-.wf-sample { font-size: 15px; }
-
-/* 6. AI 추천: 아이보리 바탕, 진한 금색 제목, 흰색 문장 칸 */
-#root .wf-ai :is(.wf-ai-head svg, .wf-ai-head strong) { color: var(--wf-gold-deep); }
-#root .wf-ai .wf-ai-pick { background: var(--wf-bg); }
-#root .wf-ai .wf-ai-pick:hover { border-color: var(--wf-gold-deep); }
-#root .wf-ai .wf-ai-pick span { font-size: 15px; }
-#root .wf-ai .wf-ai-pick b {
-  padding: 5px 12px;
-  border-radius: var(--wf-radius);
-  background: var(--wf-primary);
-  color: var(--wf-on-primary);
-}
-
-/* 7. 채팅 날짜: 상자 없이 가로선 가운데에 글자만 표시 */
-#root .chat-day { grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
-#root .chat-day::before { content: ""; height: 1px; background: var(--wf-line); }
-#root .chat-day::before, #root .chat-day::after { width: 100%; }
-#root .chat-day .chat-date { padding: 0; border: 0; border-radius: 0; background: transparent; }
-
-/* 8. 달력의 토요일 */
-#root .sc-grid > :nth-child(7n) { color: var(--wf-saturday); }
-
-/* 9. 게시판: 표가 화면 오른쪽 끝에 붙지 않게 여백 */
-#root .workfit-shell.workspace > .board-page { padding-right: 24px; }
-/* 메뉴가 위로 올라가는 좁은 화면은 왼쪽도 붙으므로 양쪽을 똑같이 띄웁니다. */
+/* 게시판과 일정이 화면 끝에 붙지 않게 여백 */
+#root .workfit-shell.workspace > :is(.board-page, .schedule) { padding-right: 24px; }
 @media (max-width: 960px) {
-  #root .workfit-shell.workspace > .board-page { padding-left: 24px; }
+  #root .workfit-shell.workspace > :is(.board-page, .schedule) { padding-inline: 16px; }
 }
 
-/* 10. 버튼 모서리 8px. 동그란 버튼, 달력 칸, 프로필 칸은 원래 모양을 지킵니다. */
-#root button:not(.sc-day, .message-more, .stepper-btn, .invite-close, .admin-refresh, .profile-close, .sidebar-account, .relation-modal header button, .account-links button),
-#root .chat-compose .attach-button,
-#root .chat-compose .attach-button::before {
-  border-radius: var(--wf-radius);
-}
-
-/* 11. 11px 이하였던 작은 글씨를 12px로 키움 */
-#root :is(.chat-date, .chat-time, .tone-preview strong, .attachment-type, .menu-planned small, .unread-badge),
-#root .chat-compose .draft-status,
-#root .room-row time,
-#root .sc-day em {
-  font-size: 12px;
-}
-
-/* 크기를 따로 정하지 않은 작은 글씨도 12px 밑으로 내려가지 않게 함 */
-small { font-size: max(12px, 0.8333em); }
-
-/* 12. 글씨 굵기는 600까지만.
-   화면마다 굵기를 따로 정해 두어서 한 번에 낮추려고 !important를 씁니다. */
-#root :is(
-  strong, b, th, h3,
-  .account-avatar, .account-identity h2, .auth-card > h1,
-  .board-heading h1, .board-columns, .board-form label, .board-page h2, .notice-badge,
-  .chat-header h1, .room-notice label, .invite-title, .stepper-pill input, .chat-send-btn,
-  .member-avatar, .member-check-circle, .members-avatar, .members-heading h2, .members-person [data-role],
-  .attachment-type, .room-avatar, .unread-badge, .message-unread, .message-tools button, .message-dialog h2,
-  .wf-toast span, .wf-confirm h2, .home-brand, .workfit-list > h2, .profile-avatar, .employee-profile h2,
-  .directory-header h1, .directory-tabs button, .directory-group, .employee-avatar,
-  .sc-primary, .sc-day span, .sc-holiday, .sc-holiday-note, .month-picker-year input, .month-picker-grid button,
-  .signup-brand, .signup-heading h1, .primary-button
-),
-#root .workfit-nav > strong::before,
-#root .board-child::before {
-  font-weight: 600 !important;
-}
+/* 관계 설정 창의 제목을 안내 문구와 같은 왼쪽에 맞춤 */
+#root .relation-modal header { text-align: left; }
+#root .sc-day em { font-size: 12px; }

@@ -1,0 +1,7 @@
+/* 회사 코드에 맞춰 바뀌는 회사 로고 */
+.company-logo { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.company-logo-icon { flex: none; width: 32px; height: 32px; border-radius: var(--wf-radius); }
+.company-logo-wordmark { min-width: 0; width: auto; }
+
+/* 회사 로고가 있으면 기본 W 네모를 숨김 */
+.workfit-nav > strong.has-company-logo::before { display: none; }

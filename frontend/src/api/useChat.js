@@ -161,6 +161,10 @@ export function useChat(userId, companyId, endSession) {
       pending?.push(event)
       setState(prev => applyChange(prev, event, userId))
       if (event.receipt ? event.receipt.userId === userId : event.action !== 'edit') refreshCounts()
+      // 다른 사람이 새로 보낸 메시지만 화면 알림으로 알려요.
+      if (event.action === 'send' && event.message.userId !== userId) {
+        window.dispatchEvent(new CustomEvent('chat:incoming', { detail: event }))
+      }
     }
     socket.on('message:changed', changed)
     socket.on('chat:read', changed)

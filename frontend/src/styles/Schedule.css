@@ -27,10 +27,10 @@
 }
 :is(.schedule, .sc-dialog) button:hover { background: var(--wf-side); }
 :is(.schedule, .sc-dialog) button:focus-visible { outline: 2px solid var(--wf-primary); outline-offset: -2px; }
-:is(.schedule, .sc-dialog) .sc-primary { background: var(--wf-primary); color: var(--wf-on-primary); border-color: transparent; font-weight: 700; }
+:is(.schedule, .sc-dialog) .sc-primary { background: var(--wf-primary); color: var(--wf-on-primary); border-color: transparent; font-weight: 600; }
 :is(.schedule, .sc-dialog) .sc-primary:hover { background: var(--wf-primary); }
 .sc-layout { margin: 18px 0; display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 18px; align-items: start; }
-.sc-card { background: var(--wf-bg); border: 1px solid var(--wf-line); border-radius: 12px; overflow: hidden; }
+.sc-card { background: var(--wf-bg); border: 1px solid var(--wf-line); border-radius: var(--wf-radius-lg); overflow: hidden; }
 /* 양 끝 칸의 폭을 같게 해서 "오늘" 버튼과 관계없이 화살표와 연월을 가운데에 둡니다. */
 .sc-month { display: grid; grid-template-columns: 1fr auto auto auto 1fr; padding: 16px; }
 .sc-month > button:first-child { grid-column: 2; }
@@ -54,7 +54,7 @@
 .sc-agenda button { width: 100%; text-align: left; margin-top: 12px; overflow-wrap: anywhere; }
 .sc-agenda strong, .sc-agenda span { display: block; margin-top: 6px; }
 .sc-agenda span { color: var(--wf-text-sub); white-space: pre-wrap; font-size: 13px; }
-.sc-dialog { font: 14px/1.5 var(--sans, sans-serif); color-scheme: light; width: min(420px,94vw); margin: auto; border: 0; border-radius: 12px; padding: 22px; color: var(--wf-text); background: var(--wf-bg); max-height: 90dvh; }
+.sc-dialog { font: 14px/1.5 var(--sans, sans-serif); color-scheme: light; width: min(420px,94vw); margin: auto; border: 0; border-radius: var(--wf-radius-lg); padding: 22px; color: var(--wf-text); background: var(--wf-bg); max-height: 90dvh; }
 .sc-dialog::backdrop { background: var(--wf-overlay); }
 .sc-dialog form, .sc-dialog label { display: grid; gap: 12px; }
 .sc-dialog label { gap: 5px; }
@@ -62,7 +62,7 @@
 .sc-times { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
 .sc-dialog small { color: var(--wf-text-sub); }
 .sc-selected { display: flex; flex-wrap: wrap; gap: 6px; }
-.sc-dialog .sc-selected button { padding: 4px 9px; border-radius: 12px; background: var(--wf-side); color: var(--wf-primary); font-size: 13px; }
+.sc-dialog .sc-selected button { padding: 4px 9px; border-radius: var(--wf-radius-lg); background: var(--wf-side); color: var(--wf-primary); font-size: 13px; }
 .sc-invite { margin-top: 6px; line-height: 1.6; overflow-wrap: anywhere; }
 .sc-invite button { margin: 6px 6px 0 0; padding: 5px 12px; background: var(--wf-bg); color: var(--wf-primary); border: 1px solid var(--wf-line); border-radius: 8px; cursor: pointer; }
 .sc-invite button:first-of-type { background: var(--wf-primary); color: var(--wf-on-primary); }
@@ -143,7 +143,7 @@
     background: currentColor;
   }
   .sc-day [data-kind] + [data-kind] { left: 18px; }
-  .sc-day em { font-size: 10px; top: auto; bottom: 2px; right: 3px; }
+  .sc-day em { font-size: 12px; top: auto; bottom: 2px; right: 3px; }
 }
 @container day (max-height: 32px) {
   .sc-day [data-kind] { left: auto; right: 5px; top: 6px; }
@@ -167,7 +167,7 @@
 /* 공휴일은 날짜와 같은 줄에 두어 일정 표시 공간을 유지 */
 #root .sc-day[data-holiday]:not([aria-current]) > span,
 #root .sc-grid .sc-day:nth-child(7n+1):not([aria-current]) > span,
-.sc-holiday, .sc-holiday-note { color: var(--wf-danger); font-weight: 700; }
+.sc-holiday, .sc-holiday-note { color: var(--wf-danger); font-weight: 600; }
 #root .sc-day[data-holiday][aria-current] > span { background: var(--wf-danger); color: var(--wf-on-primary); }
 .sc-holiday {
   position: absolute; top: 2px; left: 30px; right: 3px;
@@ -176,7 +176,7 @@
 }
 .sc-day:has(em) .sc-holiday { right: 27px; }
 .sc-holiday-note {
-  background: var(--wf-side); padding: 7px 12px; font-size: 14px; border-radius: 10px;
+  background: var(--wf-side); padding: 7px 12px; font-size: 14px; border-radius: var(--wf-radius);
 }
 @container day (max-width: 74px) or ((max-width: 98px) and (min-height: 69px)) {
   .sc-day .sc-holiday, .sc-day:has(em) .sc-holiday {
@@ -228,19 +228,19 @@
   box-sizing: border-box;
   padding: 12px;
   border: 1px solid var(--wf-line);
-  border-radius: 12px;
+  border-radius: var(--wf-radius-lg);
   background: var(--wf-bg);
   box-shadow: var(--wf-shadow);
 }
 .month-picker-year { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 #root .month-picker-year label { display: flex; align-items: center; gap: 6px; font-size: 15px; }
-#root .month-picker-year input { width: 68px; padding: 6px; text-align: center; font-weight: 700; }
+#root .month-picker-year input { width: 68px; padding: 6px; text-align: center; font-weight: 600; }
 #root .month-picker-year input[aria-invalid="true"] { border-color: var(--wf-danger); }
 .month-picker-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 #root .month-picker-grid button { padding: 8px 0; border-color: transparent; background: transparent; box-shadow: none; }
 #root .month-picker-grid button:hover:enabled { background: var(--wf-soft); }
 #root .month-picker-grid button[aria-current] { border-color: var(--wf-primary); }
-#root .month-picker-grid button[aria-pressed="true"] { background: var(--wf-primary); color: var(--wf-on-primary); font-weight: 700; }
+#root .month-picker-grid button[aria-pressed="true"] { background: var(--wf-primary); color: var(--wf-on-primary); font-weight: 600; }
 .month-picker button:disabled { opacity: .4; cursor: default; }
 @media (prefers-reduced-motion: no-preference) {
   .month-picker-panel { transform-origin: top; animation: menu-open 160ms ease-out; }
