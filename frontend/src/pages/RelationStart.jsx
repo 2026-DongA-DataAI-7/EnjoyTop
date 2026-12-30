@@ -5,7 +5,7 @@ import { relationOptions } from '../data/relations'
 import '../styles/RelationStart.css'
 
 // 관계를 정하지 않은 직원과 1:1 대화를 시작할 때 뜨는 팝업이에요.
-export default function RelationStart({ name, onStart, onClose }) {
+export default function RelationStart({ name, onStart, onSkip, onClose }) {
   const dialog = useRef(null)
   const [relation, setRelation] = useState('')
   const [saving, setSaving] = useState(false)
@@ -47,9 +47,10 @@ export default function RelationStart({ name, onStart, onClose }) {
         </div>
         {error
           ? <small role="alert">{error}</small>
-          : <small>나중에 내 프로필 › 관계 설정에서 바꿀 수 있어요.</small>}
+          : <small>설정하지 않으면 관계 말투가 꺼진 채로 시작해요. 나중에 내 프로필 › 관계 설정에서 바꿀 수 있어요.</small>}
         <footer>
           <button type="button" disabled={saving} onClick={() => dialog.current.close()}>취소</button>
+          <button type="button" disabled={saving} onClick={onSkip}>관계 설정 안 함</button>
           <button type="submit" disabled={saving || !relation}>{saving ? '저장 중…' : '대화 시작'}</button>
         </footer>
       </form>

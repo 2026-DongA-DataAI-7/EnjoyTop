@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from 'react'
 import '../styles/Account.css'
 
 const AccountPanel = ({
-  onProfileSave, employees, relations, onSaveRelations,
+  onProfileSave, employees, relations, chatEmployeeIds, onSaveRelations,
   page, setPage, user, onLogout, logo, onLogoChange,
 }) => {
   const preferencesRef = useRef(null)
@@ -19,8 +19,8 @@ const AccountPanel = ({
   const [nextRelations, setNextRelations] = useState({})
   const [savingRelations, setSavingRelations] = useState(false)
   const [relationError, setRelationError] = useState('')
-  // 관계를 정한 직원만 보여줘요. 새 관계는 1:1 대화를 시작할 때 정해요.
-  const relatedEmployees = employees.filter(({ id }) => relations[id])
+  // 관계를 정했거나 1:1 채팅방이 있는 직원만 보여줘요.
+  const relatedEmployees = employees.filter(({ id }) => relations[id] || chatEmployeeIds.includes(id))
   const openRelations = () => {
     setNextRelations(relations)
     setRelationError('')
@@ -102,19 +102,20 @@ const AccountPanel = ({
               <header>
                 <div>
                   <h2 id="relation-heading">관계 설정</h2>
-                  <small>관계를 설정한 직원만 표시돼요.</small>
+                  <small>관계를 설정했거나 1:1 채팅방이 있는 직원이 표시돼요.</small>
                 </div>
                 <button type="button" aria-label="닫기" onClick={closeRelations}><X size={18} aria-hidden="true" /></button>
               </header>
               <div className="relation-list">
-                {relatedEmployees.length === 0 && <p>아직 관계를 설정한 직원이 없어요. 직원과 1:1 대화를 시작할 때 설정할 수 있어요.</p>}
+                {relatedEmployees.length === 0 && <p>아직 표시할 직원이 없어요. 직원과 1:1 대화를 시작하면 여기에 나와요.</p>}
                 {relatedEmployees.map(({ id, name }) => (
                   <div key={id} className="relation-person" role="group" aria-label={name}>
                     <strong>{name}</strong>
                     <label>관계
-                      <select value={nextRelations[id] ?? relations[id]} onChange={(event) => {
-                        setNextRelations({ ...nextRelations, [id]: event.target.value })
+                      <select value={nextRelations[id] ?? ''} onChange={(event) => {
+                        setNextRelations({ ...nextRelations, [id]: event.target.value || null })
                       }}>
+                        <option value="">설정 안 함</option>
                         {relationOptions.map((item) => <option key={item}>{item}</option>)}
                       </select>
                     </label>

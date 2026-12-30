@@ -131,13 +131,6 @@ function Workspace({ initial, endSession }) {
 
   const [toneEnabledByRoom, setToneEnabledByRoom] = useState({})
 
-  const toggleRoomTone = () => {
-    setToneEnabledByRoom((prev) => ({
-      ...prev,
-      [roomId]: !(prev[roomId] ?? true),
-    }))
-  }
-
   // 작성 중인 첨부파일도 방마다 별도로 보관해요.
   const changeFiles = (items) => {
     setFilesByRoom((prev) => ({ ...prev, [roomId]: items }))
@@ -193,8 +186,19 @@ function Workspace({ initial, endSession }) {
     }
   }, [userId, companyId])
 
+  const directRooms = rooms.filter(room => room.type === 'direct')
+
+  // 직접 켜고 끄기 전에는 단체방과 관계를 정한 1:1 방만 말투를 켜요.
+  const toneEnabled = toneEnabledByRoom[roomId]
+    ?? (selectedRoom?.type !== 'direct' || Boolean(relationsByEmployee[selectedRoom.employee.id]))
+  const toggleRoomTone = () => setToneEnabledByRoom(prev => ({ ...prev, [roomId]: !toneEnabled }))
+
   const changeRelations = async (relations) => {
-    setRelationsByEmployee(await saveRelations(relations))
+    const saved = await saveRelations(relations)
+    // 관계가 바뀐 방은 직접 켜고 끈 기록을 지워 새 관계에 맞는 기본값으로 돌려요.
+    const changed = directRooms.filter(({ employee }) => saved[employee.id] !== relationsByEmployee[employee.id])
+    setToneEnabledByRoom(prev => changed.reduce((next, room) => withoutRoom(next, room.id), prev))
+    setRelationsByEmployee(saved)
   }
 
   const [calendarDate, setCalendarDate] = useState(saved.calendarDate ?? null)
@@ -258,10 +262,15 @@ function Workspace({ initial, endSession }) {
     setPage('chat')
   }
 
-  // 관계를 정하지 않은 직원이면 관계부터 고르고 대화를 시작해요.
+  // 관계를 정하지 않은 직원과 처음 대화할 때만 관계를 물어봐요.
   const startEmployeeChat = employee => {
-    if (relationsReady && !relationsByEmployee[employee.id]) setRelationTarget(employee)
+    const hasRoom = directRooms.some(room => room.employee.id === employee.id && !room.closed)
+    if (relationsReady && !hasRoom && !relationsByEmployee[employee.id]) setRelationTarget(employee)
     else openEmployeeChat(employee)
+  }
+  const startWithoutRelation = () => {
+    setRelationTarget(null)
+    openEmployeeChat(relationTarget)
   }
   const startWithRelation = async relation => {
     const saved = await saveRelations({ [relationTarget.id]: relation })
@@ -393,6 +402,7 @@ function Workspace({ initial, endSession }) {
           onLogoChange={setLogoImage}
           employees={employees}
           relations={relationsByEmployee}
+          chatEmployeeIds={directRooms.map(room => room.employee.id)}
           onSaveRelations={changeRelations}
           onLogout={logout}
         />
@@ -482,7 +492,7 @@ function Workspace({ initial, endSession }) {
                   notice={selectedRoom.notice ?? ''}
                   canManageNotice={!selectedRoom.closed}
                   onChangeNotice={changeNotice}
-                  toneEnabled={toneEnabledByRoom[roomId] ?? true}
+                  toneEnabled={toneEnabled}
                   onToggleTone={toggleRoomTone}
                   employee={selectedEmployee}
                   messages={messagesByRoom[roomId] ?? []}
@@ -550,7 +560,7 @@ function Workspace({ initial, endSession }) {
         }} />
 
       {relationTarget && (
-        <RelationStart name={relationTarget.name} onStart={startWithRelation}
+        <RelationStart name={relationTarget.name} onStart={startWithRelation} onSkip={startWithoutRelation}
           onClose={() => setRelationTarget(null)} />
       )}
     </main>
