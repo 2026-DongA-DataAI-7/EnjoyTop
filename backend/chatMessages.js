@@ -1,9 +1,7 @@
 const { randomUUID } = require('node:crypto')
 const path = require('node:path')
-const fs = require('node:fs/promises')
 const { check, validId } = require('./chatRooms')
 
-const uploadRoot = path.resolve(process.env.CHAT_UPLOAD_DIR || path.join(__dirname, 'chat-files'))
 const pageSize = 100
 const fields = `m.MESSAGE_ID id, m.ROOM_ID roomId, m.USER_ID userId, COALESCE(u.DISPLAY_NAME,u.NAME) senderName,
   IF(m.STATUS=2,NULL,m.CONTENT) text, m.STATUS status, m.SENT_AT sentAt,
@@ -64,9 +62,8 @@ async function history(db, { companyId, userId }, cursor) {
   return { items, more }
 }
 
-async function saveFiles(db, id, files, created) {
-  if (!files.length) return
-  await fs.mkdir(uploadRoot, { recursive: true })
+// 첨부파일은 모든 PC에서 열 수 있게 내용까지 DB에 저장한다.
+async function saveFiles(db, id, files) {
   let size = 0
   for (const file of files) {
     check(typeof file?.name === 'string' && file.name.trim() && file.name.length <= 255 &&
@@ -75,18 +72,15 @@ async function saveFiles(db, id, files, created) {
     check(size <= 5 * 1024 * 1024, '한 번에 5MB까지 전송할 수 있습니다.')
     const ext = path.extname(file.name).slice(1)
     check(ext.length <= 20, '파일 확장자가 너무 깁니다.')
-    const key = randomUUID()
-    const filename = path.join(uploadRoot, key)
-    await fs.writeFile(filename, file.bytes, { flag: 'wx' })
-    created.push(filename)
-    await db.query(
+    const [{ insertId }] = await db.query(
       `INSERT INTO ATTACHMENTS (MESSAGE_ID, ATTACHMENT_NAME, ATTACHMENT_EXT, ATTACHMENT_SIZE,
          ATTACHMENT_PATH, ATTACHMENT_SERVER_NAME) VALUES (?,?,?,?,?,?)`,
-      [id, file.name, ext || null, file.bytes.length, 'chat-files/', key])
+      [id, file.name, ext || null, file.bytes.length, 'db/', randomUUID()])
+    await db.query('INSERT INTO ATTACHMENT_FILES (ATTACHMENT_ID, FILE_DATA) VALUES (?, ?)', [insertId, file.bytes])
   }
 }
 
-async function writeMessage(db, { companyId, userId }, room, payload, created) {
+async function writeMessage(db, { companyId, userId }, room, payload) {
   const { roomId, action, files = [] } = payload
   let id = payload.messageId
   check(Array.isArray(files) && files.length <= 10, '파일은 한 번에 10개까지 전송할 수 있습니다.')
@@ -102,7 +96,7 @@ async function writeMessage(db, { companyId, userId }, room, payload, created) {
         WHERE COMPANY_ID=? AND ROOM_ID=? AND OUT_TIME IS NULL`,
       [companyId, roomId, userId, text || null, companyId, roomId])
     id = result.insertId
-    await saveFiles(db, id, files, created)
+    await saveFiles(db, id, files)
   } else {
     check(validId(id) && ['edit', 'delete'].includes(action))
     const [result] = await db.query(
@@ -133,19 +127,18 @@ function download(pool) {
     const user = req.session.user
     if (!user) return res.sendStatus(401)
     const [[file]] = await pool.query(
-      `SELECT a.ATTACHMENT_SERVER_NAME fileKey, a.ATTACHMENT_NAME name FROM ATTACHMENTS a
+      `SELECT f.FILE_DATA bytes, a.ATTACHMENT_NAME name FROM ATTACHMENTS a
+         JOIN ATTACHMENT_FILES f USING (ATTACHMENT_ID)
          JOIN MESSAGES m USING (MESSAGE_ID)
          JOIN CHAT_MEMBERS c ON c.COMPANY_ID=m.COMPANY_ID AND c.ROOM_ID=m.ROOM_ID
          JOIN USERS u ON u.COMPANY_ID=c.COMPANY_ID AND u.USER_ID=c.USER_ID
         WHERE a.ATTACHMENT_ID=? AND c.COMPANY_ID=? AND c.USER_ID=? AND c.OUT_TIME IS NULL
           AND u.IS_APPROVED=1 AND m.STATUS<>2 AND m.SENT_AT>=c.IN_TIME`,
       [Number(req.params.id), user.companyId, user.userId])
-    if (!file || !/^[a-f0-9-]{36}$/.test(file.fileKey)) return res.sendStatus(404)
+    if (!file) return res.sendStatus(404)
     res.set({ 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'private, no-store',
       'Content-Security-Policy': "default-src 'none'; sandbox" })
-    res.download(path.join(uploadRoot, file.fileKey), file.name, {
-      headers: { 'Content-Type': 'application/octet-stream' },
-    }, err => { if (err && !res.headersSent) res.sendStatus(404) })
+    return res.attachment(file.name).set('Content-Type', 'application/octet-stream').send(file.bytes)
   }
 }
 

@@ -1,5 +1,4 @@
 const { Server } = require('socket.io')
-const fs = require('node:fs/promises')
 const { ChatError, check, directory, listRooms, openDirect, lockRoom, invite, changeMember, changeNotice } = require('./chatRooms')
 const { history, writeMessage, download } = require('./chatMessages')
 const { unreadCounts, markRead } = require('./readReceipts')
@@ -7,7 +6,7 @@ const { unreadCounts, markRead } = require('./readReceipts')
 const userChannel = (companyId, userId) => 'user:' + companyId + ':' + userId
 const sessionChannel = id => 'session:' + id
 
-async function execute(db, user, event, data, created) {
+async function execute(db, user, event, data) {
   if (event === 'chat:sync') {
     const people = await directory(db, user)
     const rooms = await listRooms(db, user, people)
@@ -21,20 +20,18 @@ async function execute(db, user, event, data, created) {
   if (event === 'room:member') return changeMember(db, user, room, data)
   if (event === 'room:notice') return changeNotice(db, user, room, data)
   if (event === 'chat:history') return history(db, user, data)
-  return writeMessage(db, user, room, data, created)
+  return writeMessage(db, user, room, data)
 }
 
 async function transact(pool, user, event, data) {
   const db = await pool.getConnection()
-  const created = []
   try {
     await db.beginTransaction()
-    const result = await execute(db, user, event, data, created)
+    const result = await execute(db, user, event, data)
     await db.commit()
     return result
   } catch (error) {
     await db.rollback()
-    await Promise.allSettled(created.map(file => fs.unlink(file)))
     throw error
   } finally {
     db.release()
