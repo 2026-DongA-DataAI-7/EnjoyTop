@@ -1,8 +1,11 @@
 import { serverUrl } from '../api/server'
 import { useState } from 'react'
+import CompanyLogo from './CompanyLogo'
+import { companyLogo } from '../data/companyLogos'
 import '../styles/Auth.css'
 
 const Login = ({ organizationCode, onGoHome, onGoSignup, onLogin }) => {
+    const logo = companyLogo(organizationCode)
     const [loginId, setLoginId] = useState('')
     const [password, setPassword] = useState('')
     const [showPassword, setShowPassword] = useState(false)
@@ -39,8 +42,9 @@ const Login = ({ organizationCode, onGoHome, onGoSignup, onLogin }) => {
 
     return (
         <main className='auth-card'>
+            {logo && <div className="auth-company-logo"><CompanyLogo logo={logo} /></div>}
             <h1>로그인</h1>
-            {organizationCode && <p>{organizationCode} 워크스페이스</p>}
+            {organizationCode && !logo && <p>{organizationCode} 워크스페이스</p>}
             <form onSubmit={handleLogin}>
                 <label htmlFor="loginId">아이디</label>
                 <input id="loginId"

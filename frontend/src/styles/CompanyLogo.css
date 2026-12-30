@@ -24,3 +24,6 @@
   background: var(--wf-side);
   font-weight: 600;
 }
+
+/* 로그인 화면의 회사 로고 */
+.auth-company-logo { margin-bottom: 20px; }
