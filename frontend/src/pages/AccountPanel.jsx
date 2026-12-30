@@ -19,6 +19,8 @@ const AccountPanel = ({
   const [nextRelations, setNextRelations] = useState({})
   const [savingRelations, setSavingRelations] = useState(false)
   const [relationError, setRelationError] = useState('')
+  // 관계를 정한 직원만 보여줘요. 새 관계는 1:1 대화를 시작할 때 정해요.
+  const relatedEmployees = employees.filter(({ id }) => relations[id])
   const openRelations = () => {
     setNextRelations(relations)
     setRelationError('')
@@ -100,22 +102,19 @@ const AccountPanel = ({
               <header>
                 <div>
                   <h2 id="relation-heading">관계 설정</h2>
-                  <small>직원별 관계를 선택하세요.</small>
+                  <small>관계를 설정한 직원만 표시돼요.</small>
                 </div>
                 <button type="button" aria-label="닫기" onClick={closeRelations}><X size={18} aria-hidden="true" /></button>
               </header>
               <div className="relation-list">
-                {employees.length === 0 && <p>표시할 직원이 없습니다.</p>}
-                {employees.map(({ id, name }) => (
+                {relatedEmployees.length === 0 && <p>아직 관계를 설정한 직원이 없어요. 직원과 1:1 대화를 시작할 때 설정할 수 있어요.</p>}
+                {relatedEmployees.map(({ id, name }) => (
                   <div key={id} className="relation-person" role="group" aria-label={name}>
                     <strong>{name}</strong>
                     <label>관계
-                      <select value={nextRelations[id] ?? ''} onChange={(event) => {
-                        const value = event.target.value
-                        setNextRelations({ ...nextRelations, [id]: value || null })
+                      <select value={nextRelations[id] ?? relations[id]} onChange={(event) => {
+                        setNextRelations({ ...nextRelations, [id]: event.target.value })
                       }}>
-                        {/* 아직 정하지 않은 직원의 표시용이라 고를 수는 없어요. */}
-                        <option value="" disabled hidden>미설정</option>
                         {relationOptions.map((item) => <option key={item}>{item}</option>)}
                       </select>
                     </label>
