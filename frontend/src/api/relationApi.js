@@ -1,33 +1,26 @@
+import { confirmAction } from '../data/feedback'
 import { request } from './request'
+import { migrateTones } from './legacyTones'
 
-// 관계는 DB에, 말투는 DB에 칸이 없어 이 브라우저에 저장해요.
-const toneKey = (user) => 'workfit.tones.v1.' + user.companyId + '.' + user.id
-const polite = ['높임말', '편한 말투']
-const all = [...polite, '반말']
-const levels = [...all, '격식 강조', '균형', '부드럽게']
-
-export function toneOptions(relation) {
-  return ['동료', '후배'].includes(relation) ? all : polite
+export function saveRelations(scope, relations, tones, expected) {
+  const ids = new Set([...Object.keys(relations), ...Object.keys(tones)])
+  const subset = values => Object.fromEntries([...ids].map(id => [id, values[id]]))
+  return request('relations', 'PUT', { ...scope, relations, tones,
+    expected: { relations: subset(expected.relations), tones: subset(expected.tones) },
+  })
 }
 
-export function resolveTone(relation, level, defaultTone) {
-  if (toneOptions(relation).includes(level)) return level
-  if (level === '격식 강조') return '높임말'
-  if (level === '부드럽게') return '편한 말투'
-  return ['상사', '직속 상사'].includes(relation) || defaultTone === '합쇼체' ? '높임말' : '편한 말투'
-}
-
-export const readRelations = async () => (await request('relations')).relations
-export const saveRelations = async (relations) => (await request('relations', 'PUT', { relations })).relations
-
-export function readTones(user) {
-  try {
-    const saved = JSON.parse(localStorage.getItem(toneKey(user))) ?? {}
-    return Object.fromEntries(Object.entries(saved).filter(([, level]) => levels.includes(level)))
-  } catch { return {} }
-}
-
-export function saveTones(user, tones) {
-  try { localStorage.setItem(toneKey(user), JSON.stringify(tones)) }
-  catch { /* 저장소가 막힌 브라우저에서는 지금 화면에서만 적용해요. */ }
+export async function readRelations(scope, active) {
+  const data = await request('relations')
+  if (data.companyId !== scope.companyId || data.userId !== scope.userId || !data.tones) {
+    throw new Error('관계 설정 계정을 확인해 주세요.')
+  }
+  if (data.legacy || !active()) return data
+  return migrateTones(data, (tones, expected) => saveRelations(scope, {}, tones, expected), async count => {
+    const accepted = await confirmAction(
+      '이 브라우저에 저장된 말투 ' + count + '건이 계정 설정과 달라요. 브라우저 말투로 바꿀까요? 취소하면 계정 설정을 유지해요.',
+      '말투 이전', 'primary')
+    if (!active()) throw new Error('로그인 계정이 변경됐어요.')
+    return accepted
+  })
 }

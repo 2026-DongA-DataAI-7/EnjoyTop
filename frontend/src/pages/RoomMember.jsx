@@ -1,3 +1,4 @@
+import ProfilePhoto from './ProfilePhoto'
 import { confirmAction } from '../data/feedback'
 import { useRef } from 'react'
 import { canLeaveRoom, getMemberActions, getRoomRole } from '../data/roomMembers'
@@ -113,7 +114,7 @@ const RoomMembers = ({
                   className="members-avatar"
                   aria-hidden="true"
                 >
-                  {photo ? <img src={photo} alt="" /> : name.slice(0, 1)}
+                  <ProfilePhoto src={photo} fallback={name.slice(0, 1)} />
                 </span>
 
                 <div className="members-person">

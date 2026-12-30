@@ -1,3 +1,4 @@
+import ProfilePhoto from './ProfilePhoto'
 import { useRef, useState } from 'react'
 import { resizePhoto, saveProfile } from '../data/profile'
 import { problemText } from '../api/request'
@@ -58,7 +59,7 @@ const ProfileEditor = ({ user, onSave }) => {
         <small>저장하면 같은 회사 직원에게 프로필이 표시돼요. 로그인 정보는 그대로 유지돼요.</small>
         <div className="profile-photo">
           <span className="account-avatar">
-            {draft.photo ? <img src={draft.photo} alt="사진 미리보기" /> : draft.displayName?.trim()[0] || '나'}
+            <ProfilePhoto src={draft.photo} fallback={draft.displayName?.trim()[0] || '나'} alt="사진 미리보기" />
           </span>
           <input hidden ref={picker} type="file" accept="image/png,image/jpeg,image/webp" onChange={pick} />
           <button type="button" disabled={busy} onClick={() => picker.current.click()}>

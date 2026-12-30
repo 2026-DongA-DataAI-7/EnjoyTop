@@ -1,4 +1,4 @@
-import { resolveTone } from '../api/relationApi'
+import { resolveTone, toneLabel } from '../data/tones'
 import { useSchedules } from '../api/scheduleApi'
 import { unreadPeople } from '../data/unread'
 import AiSuggestions from './AiSuggestions'
@@ -46,7 +46,8 @@ const Chat = ({
     notice,
     canManageNotice,
     onChangeNotice,
-    toneLevel: storedTone,
+    tone: storedTone,
+    relationsReady,
     inputText,
     toneEnabled,
     onToggleTone,
@@ -123,16 +124,15 @@ const Chat = ({
     )
     const { relationsByEmployee } = useContext(RelationContext)
     const selectedRelation = !isGroup && employee ? relationsByEmployee[employee.id] : null
-    const toneLevel = resolveTone(selectedRelation, isGroup ? null : storedTone, currentUser.defaultTone)
-    const relation = selectedRelation === '상사' ? '직속 상사' : selectedRelation
+    const tone = resolveTone(selectedRelation, selectedRelation ? storedTone : null, currentUser.defaultTone)
 
     const lastMessage = messages[messages.length - 1]
     let suggestedReply = ''
 
     if (lastMessage?.sender === 'other' && lastMessage.status !== 2) {
         const text = messageText(lastMessage)
-        const formal = toneEnabled && toneLevel === '높임말'
-        const casual = toneEnabled && toneLevel === '반말'
+        const formal = toneEnabled && tone === '높임말'
+        const casual = toneEnabled && tone === '반말'
 
         if (text.includes('회의') && (text.includes('몇 시') || text.includes('시간'))) {
             suggestedReply = formal
@@ -145,13 +145,13 @@ const Chat = ({
         }
     }
 
-    const hasTone = toneEnabled && relation != null
+    const hasTone = toneEnabled && selectedRelation != null
     const reply = preferences.replies ? suggestedReply : ''
     const panelText = !inputText.trim() && !room.closed ? reply : ''
-    const aiEnabled = preferences.replies && toneEnabled && !room.closed && !sending
+    const aiEnabled = (isGroup || relationsReady) && preferences.replies && toneEnabled && !room.closed && !sending
     const contextKey = JSON.stringify([currentUser.defaultTone, messages.slice(-5).map(m => [m.id, m.status, m.editedAt, m.text])])
-    const aiRelation = isGroup ? '동료' : (selectedRelation === '직속 상사' ? '상사' : selectedRelation || '동료')
-    const alreadyApplied = applied && applied.text === inputText && applied.level === toneLevel && applied.relation === aiRelation
+    const aiRelation = selectedRelation || '동료'
+    const alreadyApplied = applied && applied.text === inputText && applied.tone === tone && applied.relation === aiRelation
     const chatListRef = useRef(null)
     const inputRef = useRef(null)
     const followLatestRef = useRef(true)
@@ -336,6 +336,7 @@ const Chat = ({
                         type="button"
                         className={`lux-btn ${toneEnabled ? 'lux-btn-cobalt' : 'lux-btn-soft'}`}
                         aria-label="관계 말투"
+                        title={toneEnabled ? aiRelation + ' · ' + toneLabel(tone) : undefined}
                         aria-pressed={toneEnabled}
                         onClick={onToggleTone}
                     >
@@ -491,7 +492,7 @@ const Chat = ({
                     {panelText && (
                         <section className="tone-preview" aria-label="추천 답장">
                             <strong>
-                                {hasTone && <>{relation} · {toneLevel} · </>}
+                                {hasTone && <>{aiRelation} · {toneLabel(tone)} · </>}
                                 추천 답장
                             </strong>
                             <p>{panelText}</p>
@@ -525,10 +526,10 @@ const Chat = ({
                         room={room}
                         text={inputText}
                         relation={aiRelation}
-                        level={toneLevel}
+                        tone={tone}
                         contextKey={contextKey}
                         onPick={value => {
-                            setApplied({ text: value, level: toneLevel, relation: aiRelation })
+                            setApplied({ text: value, tone, relation: aiRelation })
                             setInputText(value)
                             inputRef.current?.focus({ preventScroll: true })
                         }}

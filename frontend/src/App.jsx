@@ -1,9 +1,10 @@
+import ProfilePhoto from './pages/ProfilePhoto'
 import { loadProfile } from './data/profile'
 import RoomPicker from './pages/RoomPicker'
 import { useCallback, useContext, useEffect, useLayoutEffect, useState } from 'react'
 import { useChat } from './api/useChat'
 import { serverUrl } from './api/server'
-import { readRelations, readTones, saveRelations, saveTones } from './api/relationApi'
+import { readRelations, saveRelations } from './api/relationApi'
 import { notify } from './data/feedback'
 import { CalendarDays, FileCheck, BookOpen, ClipboardList, MessageCircle, Users, X } from 'lucide-react'
 import './App.css'
@@ -146,25 +147,33 @@ function Workspace({ initial, endSession }) {
   }
 
   const { relationsByEmployee, setRelationsByEmployee } = useContext(RelationContext)
-  const [toneLevels, setToneLevels] = useState({})
+  const [legacyRelations, setLegacyRelations] = useState(false)
+  const [employeeTones, setEmployeeTones] = useState(null)
   const userId = accountInfo?.id
   const companyId = accountInfo?.companyId
 
-  // 로그인하면 저장해 둔 관계와 말투 강도를 불러와요.
+  // 로그인하면 저장해 둔 관계와 말투를 불러와요.
   useEffect(() => {
     if (!userId) return
     let active = true
-    readRelations()
-      .then(relations => { if (active) setRelationsByEmployee(relations) })
+    readRelations({ userId, companyId }, () => active)
+      .then(data => {
+        if (!active) return
+        setRelationsByEmployee(data.relations)
+        setLegacyRelations(data.legacy)
+        setEmployeeTones(data.tones)
+        if (data.pending) notify('이전하지 못한 말투는 이 브라우저에 남겨두었어요.')
+      })
       .catch(() => { if (active) notify('관계 설정을 불러오지 못했어요. 새로고침해 주세요.') })
-      .then(() => { if (active) setToneLevels(readTones({ id: userId, companyId })) })
     return () => { active = false }
   }, [userId, companyId, setRelationsByEmployee])
 
   const changeRelations = async (relations, tones) => {
-    setRelationsByEmployee(await saveRelations(relations))
-    setToneLevels(tones)
-    saveTones(loginUser, tones)
+    const saved = await saveRelations({ companyId, userId }, relations, tones, {
+      relations: relationsByEmployee, tones: employeeTones,
+    })
+    setRelationsByEmployee(saved.relations)
+    setEmployeeTones(saved.tones)
   }
 
   const [calendarDate, setCalendarDate] = useState(saved.calendarDate ?? null)
@@ -299,7 +308,6 @@ function Workspace({ initial, endSession }) {
             <menu.icon className="menu-icon" size={18} aria-hidden="true" />
             <span>
               {menu.label}
-              {menu.planned && <small>(추후 업데이트)</small>}
             </span>
             {menu.id === 'chat' && unreadTotal > 0 && (
               <span className="unread-badge" aria-label={`읽지 않은 메시지 ${unreadTotal}개`}>
@@ -317,7 +325,7 @@ function Workspace({ initial, endSession }) {
           onClick={() => setPage('more')}
         >
           <span className="sidebar-account-name">
-            <span className="account-avatar">{loginUser.photo ? <img src={loginUser.photo} alt="" /> : (loginUser.displayName || loginUser.name).slice(0, 1)}</span>
+            <span className="account-avatar"><ProfilePhoto src={loginUser.photo} fallback={(loginUser.displayName || loginUser.name).slice(0, 1)} /></span>
             <strong>{loginUser.displayName || loginUser.name}</strong>
           </span>
           <span className="sidebar-account-info">
@@ -345,7 +353,8 @@ function Workspace({ initial, endSession }) {
           user={loginUser}
           employees={employees}
           relations={relationsByEmployee}
-          tones={toneLevels}
+          legacyRelations={legacyRelations}
+          tones={employeeTones}
           onSaveRelations={changeRelations}
           onLogout={logout}
         />
@@ -381,7 +390,7 @@ function Workspace({ initial, endSession }) {
                       onClick={() => setRoomId(id)}
                     >
                       <span className={employee ? "room-avatar" : "room-avatar is-group"} aria-hidden="true">
-                        {employee?.photo ? <img src={employee.photo} alt="" /> : employee ? employee.name.slice(0, 1) : '단체'}
+                        <ProfilePhoto src={employee?.photo} fallback={employee ? employee.name.slice(0, 1) : '단체'} />
                       </span>
                       <strong>{name ?? employee?.name}</strong>
                       {lastMessage?.time && <time>{lastMessage.time}</time>}
@@ -442,7 +451,8 @@ function Workspace({ initial, endSession }) {
                   onOpenSchedule={openSchedule}
                   onSendMessage={addMessage}
                   onChangeMessage={handleMessageChange}
-                  toneLevel={toneLevels[selectedEmployee?.id] ?? '균형'}
+                  relationsReady={employeeTones !== null && (!legacyRelations || !relationsByEmployee[selectedEmployee?.id])}
+                  tone={employeeTones?.[selectedEmployee?.id]}
                   inputText={draftsByRoom[roomId] ?? ''}
                   onDraftChange={changeDraft}
                   pendingFiles={filesByRoom[roomId] ?? []}
@@ -466,7 +476,7 @@ function Workspace({ initial, endSession }) {
                   </button>
 
                   <div className="profile-avatar">
-                    {profileEmployee.photo ? <img src={profileEmployee.photo} alt="" /> : profileEmployee.name.slice(0, 1)}
+                    <ProfilePhoto src={profileEmployee.photo} fallback={profileEmployee.name.slice(0, 1)} />
                   </div>
 
                   <h2>{profileEmployee.name}</h2>
