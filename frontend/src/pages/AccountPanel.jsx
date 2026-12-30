@@ -1,4 +1,4 @@
-import { relationOptions } from '../data/relations'
+import { resolveTone, toneOptions, toneLabel } from '../data/tones'
 import { RefreshCw, X } from 'lucide-react'
 import Preferences from './Preferences'
 import { notify, confirmAction } from '../data/feedback'
@@ -10,12 +10,13 @@ import { useEffect, useRef, useState } from 'react'
 import '../styles/Account.css'
 
 const AccountPanel = ({
-  onProfileSave, employees, relations, chatEmployeeIds, onSaveRelations,
+  onProfileSave, employees, relations, chatEmployeeIds, tones, legacyRelations, onSaveRelations,
   page, setPage, user, onLogout, logo, onLogoChange,
 }) => {
   const preferencesRef = useRef(null)
   const [showPreferences, setShowPreferences] = useState(false)
   const dialogRef = useRef(null)
+  const [nextTones, setNextTones] = useState({})
   const [nextRelations, setNextRelations] = useState({})
   const [savingRelations, setSavingRelations] = useState(false)
   const [relationError, setRelationError] = useState('')
@@ -23,17 +24,23 @@ const AccountPanel = ({
   const relatedEmployees = employees.filter(({ id }) => relations[id] || chatEmployeeIds.includes(id))
   const openRelations = () => {
     setNextRelations(relations)
+    setNextTones(tones)
     setRelationError('')
     dialogRef.current.showModal()
   }
   const closeRelations = () => dialogRef.current.close()
   const submitRelations = async (event) => {
     event.preventDefault()
-    if (savingRelations) return
+    if (savingRelations || legacyRelations) return
     setSavingRelations(true)
     setRelationError('')
     try {
-      await onSaveRelations(nextRelations)
+      const changedRelations = {}, changedTones = {}
+      for (const [id, relation] of Object.entries(nextRelations)) {
+        if (relation !== (relations[id] ?? null)) changedRelations[id] = relation
+        if (relation && nextTones[id] !== tones[id]) changedTones[id] = nextTones[id]
+      }
+      await onSaveRelations(changedRelations, changedTones)
       notify('관계 설정을 저장했어요.')
       dialogRef.current?.close()
     } catch (error) {
@@ -71,7 +78,7 @@ const AccountPanel = ({
           </article>
 
           <div className="account-card account-links">
-            <button type="button" aria-haspopup="dialog" onClick={openRelations}>
+            <button type="button" aria-haspopup="dialog" disabled={!tones} onClick={openRelations}>
               <strong>관계 설정</strong>
               <small>직원별 관계</small>
             </button>
@@ -87,7 +94,7 @@ const AccountPanel = ({
             {user.isAdmin && (
               <button type="button" onClick={() => setPage('admin')}>
                 <strong>관리자 설정</strong>
-                <small>기업 정보 · 로고 · 기본 문체 · 가입 승인</small>
+                <small>기업 정보 · 로고 · 기본 말투 · 가입 승인</small>
               </button>
             )}
           </div>
@@ -112,20 +119,32 @@ const AccountPanel = ({
                   <div key={id} className="relation-person" role="group" aria-label={name}>
                     <strong>{name}</strong>
                     <label>관계
-                      <select value={nextRelations[id] ?? ''} onChange={(event) => {
-                        setNextRelations({ ...nextRelations, [id]: event.target.value || null })
+                      <select disabled={legacyRelations} value={nextRelations[id] ?? ''} onChange={(event) => {
+                        const value = event.target.value
+                        setNextRelations({ ...nextRelations, [id]: value || null })
+                        setNextTones({ ...nextTones, [id]: value
+                          ? resolveTone(value, nextTones[id], user.defaultTone) : undefined })
                       }}>
-                        <option value="">설정 안 함</option>
-                        {relationOptions.map((item) => <option key={item}>{item}</option>)}
+                        <option value="">미설정</option>
+                        {['상사', '동료', '후배'].map((item) => <option key={item}>{item}</option>)}
+                      </select>
+                    </label>
+                    <label>말투
+                      <select disabled={legacyRelations || !nextRelations[id]} value={resolveTone(nextRelations[id], nextTones[id], user.defaultTone)} onChange={(event) =>
+                        setNextTones({ ...nextTones, [id]: event.target.value })
+                      }>
+                        {toneOptions(nextRelations[id]).map((item) => <option key={item} value={item}>{toneLabel(item)}</option>)}
                       </select>
                     </label>
                   </div>
                 ))}
               </div>
               <footer>
-                {relationError && <small role="alert">{relationError}</small>}
+                {relationError
+                  ? <small role="alert">{relationError}</small>
+                  : <small>{legacyRelations ? 'DB 이전 전에는 조회만 가능해요. 말투는 기본값으로 표시돼요.' : '관계를 선택하면 말투를 설정할 수 있어요.'}</small>}
                 <button type="button" className="account-back" onClick={closeRelations}>취소</button>
-                <button type="submit" className="account-primary" disabled={savingRelations}>
+                <button type="submit" className="account-primary" disabled={savingRelations || legacyRelations}>
                   {savingRelations ? '저장 중…' : '저장'}
                 </button>
               </footer>
@@ -291,11 +310,11 @@ function AdminPanel({ setPage, logo, onLogoChange }) {
             </label>
 
             <label>
-              기본 문체
+              기본 말투
               <select disabled={busy} value={draft.defaultTone}
                 onChange={(e) => persist('defaultTone', e.target.value)}>
-                <option>해요체</option>
-                <option>합쇼체</option>
+                <option value="해요체">{toneLabel('평이한 말')}</option>
+                <option value="합쇼체">{toneLabel('높임말')}</option>
               </select>
             </label>
 
@@ -309,7 +328,7 @@ function AdminPanel({ setPage, logo, onLogoChange }) {
             </label>
           </div>
           <small role="status">현재 가입 방식은 {policy.approval}입니다. 변경을 확인하면 새 신청부터 바로 적용돼요. 기존 대기 신청은 직접 처리해 주세요.</small>
-          <small>관계를 설정하지 않은 직원과 단체방에는 회사 기본 문체를 사용해요.</small>
+          <small>개인별 말투를 지정하지 않으면 회사 기본 말투를 사용해요. 상사는 높임말이 기본이에요.</small>
         </form>}
 
         {draft && <article className="account-card">

@@ -4,6 +4,7 @@ import { useCallback, useContext, useEffect, useLayoutEffect, useState } from 'r
 import { useChat } from './api/useChat'
 import { serverUrl } from './api/server'
 import { request } from './api/request'
+import { splitRelation } from './data/relations'
 import { readRelations, saveRelations } from './api/relationApi'
 import { notify } from './data/feedback'
 import { CalendarDays, FileCheck, BookOpen, ClipboardList, MessageCircle, Users, X } from 'lucide-react'
@@ -145,23 +146,23 @@ function Workspace({ initial, endSession }) {
   }
 
   const { relationsByEmployee, setRelationsByEmployee } = useContext(RelationContext)
+  const [relationTarget, setRelationTarget] = useState(null)
+  const [legacyRelations, setLegacyRelations] = useState(false)
+  const [employeeTones, setEmployeeTones] = useState(null)
   const userId = accountInfo?.id
   const companyId = accountInfo?.companyId
 
-  // 관계를 불러오지 못했을 때 이미 정한 관계를 다시 묻지 않게 해요.
-  const [relationsReady, setRelationsReady] = useState(false)
-  // 대화를 시작하려고 관계를 고르는 중인 직원
-  const [relationTarget, setRelationTarget] = useState(null)
-
-  // 로그인하면 저장해 둔 관계 설정을 불러와요.
+  // 로그인하면 저장해 둔 관계와 말투를 불러와요.
   useEffect(() => {
     if (!userId) return
     let active = true
-    readRelations()
-      .then(relations => {
+    readRelations({ userId, companyId }, () => active)
+      .then(data => {
         if (!active) return
-        setRelationsByEmployee(relations)
-        setRelationsReady(true)
+        setRelationsByEmployee(data.relations)
+        setLegacyRelations(data.legacy)
+        setEmployeeTones(data.tones)
+        if (data.pending) notify('이전하지 못한 말투는 이 브라우저에 남겨두었어요.')
       })
       .catch(() => { if (active) notify('관계 설정을 불러오지 못했어요. 새로고침해 주세요.') })
     return () => { active = false }
@@ -194,12 +195,16 @@ function Workspace({ initial, endSession }) {
     ?? (selectedRoom?.type !== 'direct' || Boolean(relationsByEmployee[selectedRoom.employee.id]))
   const toggleRoomTone = () => setToneEnabledByRoom(prev => ({ ...prev, [roomId]: !toneEnabled }))
 
-  const changeRelations = async (relations) => {
-    const saved = await saveRelations(relations)
-    // 관계가 바뀐 방은 직접 켜고 끈 기록을 지워 새 관계에 맞는 기본값으로 돌려요.
-    const changed = directRooms.filter(({ employee }) => saved[employee.id] !== relationsByEmployee[employee.id])
+  const changeRelations = async (relations, tones) => {
+    const saved = await saveRelations({ companyId, userId }, relations, tones, {
+      relations: relationsByEmployee, tones: employeeTones,
+    })
+    const changed = directRooms.filter(({ employee: { id } }) =>
+      saved.relations[id] !== relationsByEmployee[id] || saved.tones[id] !== employeeTones[id])
     setToneEnabledByRoom(prev => changed.reduce((next, room) => withoutRoom(next, room.id), prev))
-    setRelationsByEmployee(saved)
+    setRelationsByEmployee(saved.relations)
+    setEmployeeTones(saved.tones)
+    return saved.relations
   }
 
   const [calendarDate, setCalendarDate] = useState(saved.calendarDate ?? null)
@@ -266,17 +271,17 @@ function Workspace({ initial, endSession }) {
   // 관계를 정하지 않은 직원과 처음 대화할 때만 관계를 물어봐요.
   const startEmployeeChat = employee => {
     const hasRoom = directRooms.some(room => room.employee.id === employee.id && !room.closed)
-    if (relationsReady && !hasRoom && !relationsByEmployee[employee.id]) setRelationTarget(employee)
+    if (employeeTones && !legacyRelations && !hasRoom && !relationsByEmployee[employee.id]) setRelationTarget(employee)
     else openEmployeeChat(employee)
   }
   const startWithoutRelation = () => {
     setRelationTarget(null)
     openEmployeeChat(relationTarget)
   }
-  const startWithRelation = async relation => {
-    const saved = await saveRelations({ [relationTarget.id]: relation })
+  const startWithRelation = async value => {
+    const { relation, tone } = splitRelation(value)
+    const saved = await changeRelations({ [relationTarget.id]: relation }, { [relationTarget.id]: tone })
     if (!saved[relationTarget.id]) throw new Error('관계를 저장하지 못했어요. 상대방의 계정 상태를 확인해 주세요.')
-    setRelationsByEmployee(saved)
     setRelationTarget(null)
     await openEmployeeChat(relationTarget)
   }
@@ -355,7 +360,6 @@ function Workspace({ initial, endSession }) {
             <menu.icon className="menu-icon" size={18} aria-hidden="true" />
             <span>
               {menu.label}
-              {menu.planned && <small>(추후 업데이트)</small>}
             </span>
             {menu.id === 'chat' && unreadTotal > 0 && (
               <span className="unread-badge" aria-label={`읽지 않은 메시지 ${unreadTotal}개`}>
@@ -404,6 +408,8 @@ function Workspace({ initial, endSession }) {
           employees={employees}
           relations={relationsByEmployee}
           chatEmployeeIds={directRooms.map(room => room.employee.id)}
+          legacyRelations={legacyRelations}
+          tones={employeeTones}
           onSaveRelations={changeRelations}
           onLogout={logout}
         />
@@ -500,6 +506,8 @@ function Workspace({ initial, endSession }) {
                   onOpenSchedule={openSchedule}
                   onSendMessage={addMessage}
                   onChangeMessage={handleMessageChange}
+                  relationsReady={employeeTones !== null && (!legacyRelations || !relationsByEmployee[selectedEmployee?.id])}
+                  tone={employeeTones?.[selectedEmployee?.id]}
                   inputText={draftsByRoom[roomId] ?? ''}
                   onDraftChange={changeDraft}
                   pendingFiles={filesByRoom[roomId] ?? []}

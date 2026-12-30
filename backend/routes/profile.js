@@ -52,7 +52,7 @@ async function save(db, { companyId, userId }, req, afterCommit) {
 
 module.exports = (app, pool, origin) => {
   app.put('/api/profile', createHandler(pool, origin)(save))
-  app.get('/api/profile/images/:key', async (req, res) => {
+  app.get('/api/profile/images/:key', async (req, res, next) => {
     const user = req.session?.user
     const { key } = req.params
     res.set({ 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' })
@@ -60,11 +60,12 @@ module.exports = (app, pool, origin) => {
     if (!validKey(key)) return res.sendStatus(404)
     const [[photo]] = await pool.query(
       `SELECT p.IMAGE image FROM USERS viewer JOIN USERS owner USING (COMPANY_ID)
-       JOIN PROFILE_PHOTOS p ON p.COMPANY_ID=owner.COMPANY_ID AND p.USER_ID=owner.USER_ID AND p.PHOTO_KEY=owner.PROFILE_IMAGE
+       LEFT JOIN PROFILE_PHOTOS p ON p.COMPANY_ID=owner.COMPANY_ID AND p.USER_ID=owner.USER_ID AND p.PHOTO_KEY=owner.PROFILE_IMAGE
        WHERE viewer.COMPANY_ID=? AND viewer.USER_ID=? AND viewer.IS_APPROVED=1
        AND owner.IS_APPROVED=1 AND owner.PROFILE_IMAGE=? LIMIT 1`,
       [user.companyId, user.userId, key])
     if (!photo) return res.sendStatus(404)
+    if (!photo.image) return res.sendFile(require('node:path').resolve(__dirname, '../assets/default-profile.svg'), { cacheControl: false })
     return res.type('jpeg').send(photo.image)
   })
 }

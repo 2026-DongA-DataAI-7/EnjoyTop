@@ -1,3 +1,4 @@
+import { toneLabel } from '../data/tones'
 import { Sparkles } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { serverUrl } from '../api/server'
@@ -7,13 +8,13 @@ function makeDraft() {
     return Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('')
 }
 
-export default function AiSuggestions({ room, text, relation, level, contextKey, onPick }) {
+export default function AiSuggestions({ room, text, relation, tone, contextKey, onPick }) {
     const [draft] = useState(makeDraft)
     const seq = useRef(0)
     const [answer, setAnswer] = useState(null)
     const [retry, setRetry] = useState(0)
     const { id: roomId, membershipId } = room
-    const key = JSON.stringify([roomId, membershipId, text, relation, level, contextKey, retry])
+    const key = JSON.stringify([roomId, membershipId, text, relation, tone, contextKey, retry])
     const long = [...text].length > 700
 
     useEffect(() => {
@@ -29,7 +30,7 @@ export default function AiSuggestions({ room, text, relation, level, contextKey,
                 const response = await fetch(serverUrl + '/api/ai/recommend', {
                     method: 'POST', credentials: 'include', signal: abort.signal,
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ roomId, membershipId, draft, revision, text, relation, level })
+                    body: JSON.stringify({ roomId, membershipId, draft, revision, text, relation, tone })
                 })
                 const data = await response.json()
                 if (!response.ok) return show({ message: data.message || '추천을 불러오지 못했어요.', error: true })
@@ -40,7 +41,7 @@ export default function AiSuggestions({ room, text, relation, level, contextKey,
             }
         }, 600)
         return () => { clearTimeout(timer); abort.abort() }
-    }, [key, draft, long, roomId, membershipId, text, relation, level])
+    }, [key, draft, long, roomId, membershipId, text, relation, tone])
 
     const visible = answer?.key === key ? answer : null
     if (!long && !visible) return null
@@ -49,7 +50,7 @@ export default function AiSuggestions({ room, text, relation, level, contextKey,
             <div className="wf-ai-head">
                 <Sparkles size={16} aria-hidden="true" />
                 <strong>AI 추천</strong>
-                <span>{relation} · {level}</span>
+                <span>{relation} · {toneLabel(tone)}</span>
                 {visible?.error && <button type="button" onClick={() => setRetry(n => n + 1)}>다시 시도</button>}
             </div>
             {long ? <p>700자까지 추천할 수 있어요. 원문은 그대로 전송할 수 있어요.</p>

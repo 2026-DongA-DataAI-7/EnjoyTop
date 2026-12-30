@@ -1,8 +1,7 @@
 const { createHash, randomUUID } = require('node:crypto')
-const relationTypes = require('../relationTypes')
 
 // Read-only. The browser supplies the draft, never the history or speaker identities.
-const tones = new Map([['높임말','합니다체'], ['평이한 말','해요체'], ['반말','해체']])
+const { encode, decode, tones, schemaReady } = require('../relationCodec')
 const historySql = `
  SELECT m.USER_ID AS author, m.CONTENT AS body, rel.RELATION_TYPE AS relationType
  FROM CHAT_MEMBERS c
@@ -48,12 +47,11 @@ module.exports = function registerAI(app, pool, origin) {
     if (req.headers.origin && req.headers.origin !== origin) return fail(403, '접속 주소를 확인해 주세요.')
     if (!req.is('application/json')) return fail(415, 'JSON 요청이 필요해요.')
     const { companyId, userId } = req.session.user
-    const { roomId, membershipId, text, relation, level, draft, revision } = req.body || {}
+    const { roomId, membershipId, text, relation, tone, draft, revision } = req.body || {}
     if (![roomId, membershipId, revision].every(x => Number.isSafeInteger(x) && x > 0) ||
         revision >= Number.MAX_SAFE_INTEGER || revision % 2 ||
         typeof draft !== 'string' || !/^[a-f0-9]{32}$/.test(draft) ||
-        !['상사','후배','동료'].includes(relation) ||
-        !tones.has(level) ||
+        encode(relation, tone) < 0 || !tones.has(tone) ||
         typeof text !== 'string' || !text.trim() || [...text].length > 700)
       return fail(422, '추천할 문장이나 설정을 확인해 주세요.')
     const draft_id = createHash('sha256').update(JSON.stringify([req.sessionID,companyId,userId,roomId,membershipId,draft])).digest('hex')
@@ -75,8 +73,10 @@ module.exports = function registerAI(app, pool, origin) {
       if (res.destroyed) return
       if (!rows.length) return fail(403, '현재 참여 중인 대화방을 확인해 주세요.')
       // DB 관계를 확인한다. 단체방과 관계 미설정은 동료 존댓말만 허용한다.
-      const saved = relationTypes[rows[0].relationType]
-      if (saved ? saved !== `${relation} + ${level}` : relation !== '동료' || level === '반말')
+      const code = rows[0].relationType
+      if (code != null && !await schemaReady(pool)) return fail(503, '관계 설정 DB 이전이 필요해요.')
+      const saved = code == null ? null : decode(code)
+      if (saved ? relation !== saved.relation || tone !== saved.tone : relation !== '동료' || tone === '반말')
         return fail(422, '관계 설정을 다시 확인해 주세요.')
       const history = rows.filter(x => x.body?.trim()).reverse().map(x => ({
         speaker: x.author === userId ? 'self' : 'other', text: [...x.body].slice(-240).join('')
@@ -84,7 +84,7 @@ module.exports = function registerAI(app, pool, origin) {
       pending = true
       timer = setTimeout(cancel, 60000)
       const result = await fetch(url, {method:'POST', headers, redirect:'error', signal:controller.signal,
-        body:JSON.stringify({draft_id, revision, text, history, limit:5, relation, tone:tones.get(level)})})
+        body:JSON.stringify({draft_id, revision, text, history, limit:5, relation:saved?.relation ?? relation, tone:tones.get(saved?.tone ?? tone)})})
       const data = await result.json()
       pending = false
       if (res.destroyed) return
