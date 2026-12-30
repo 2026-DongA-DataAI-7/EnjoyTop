@@ -1,5 +1,6 @@
 import { UserPlus, X } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
+import Photo from './Photo'
 
 const normalize = (value) => String(value ?? '').toLowerCase().replace(/\s+/g, '')
 
@@ -209,7 +210,7 @@ const RoomInvite = ({ room, employees, canSetLimit, onApply, onClose }) => {
                       onChange={() => toggleEmployee(person.id)}
                     />
                     <div className="member-info">
-                      <span className="member-avatar">{person.photo ? <img src={person.photo} alt="" /> : person.name?.[0] || '?'}</span>
+                      <span className="member-avatar"><Photo src={person.photo}>{person.name?.[0] || '?'}</Photo></span>
                       <div className="member-text">
                         <strong>{person.name}</strong>
                         {meta && <span>{meta}</span>}

@@ -3,6 +3,7 @@ import { X } from 'lucide-react'
 import { messagePreview } from '../data/messages'
 import { askDesktop, desktopState, rememberAsked, shouldAskDesktop, showDesktop } from '../data/desktopNotice'
 import { notify } from '../data/feedback'
+import Photo from './Photo'
 import '../styles/ChatAlerts.css'
 
 const SHOW_MS = 5000
@@ -110,7 +111,7 @@ function ChatAlert({ name, photo, roomName, text, onOpen, onClose }) {
       onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
       <button type="button" className="chat-alert-open" onClick={onOpen}>
         <span className="account-avatar" aria-hidden="true">
-          {photo ? <img src={photo} alt="" /> : name.slice(0, 1)}
+          <Photo src={photo}>{name.slice(0, 1)}</Photo>
         </span>
         <span className="chat-alert-text">
           <strong>{name}{roomName && <small>{roomName}</small>}</strong>

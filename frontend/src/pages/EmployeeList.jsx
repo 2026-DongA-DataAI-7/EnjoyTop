@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Photo from './Photo'
 import '../styles/Organization.css'
 
 
@@ -49,7 +50,7 @@ const EmployeeList = ({
                 onClick={() => onSelectEmployee(employee)}
             >
                 <span className="directory-avatar" aria-hidden="true">
-                    {employee.photo ? <img src={employee.photo} alt="" /> : employee.name.slice(0, 1)}
+                    <Photo src={employee.photo}>{employee.name.slice(0, 1)}</Photo>
                 </span>
 
                 <span className="directory-person">

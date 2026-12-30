@@ -1,5 +1,6 @@
 import { confirmAction } from '../data/feedback'
 import { useRef } from 'react'
+import Photo from './Photo'
 import { canLeaveRoom, getMemberActions, getRoomRole } from '../data/roomMembers'
 import '../styles/RoomMembers.css'
 
@@ -113,7 +114,7 @@ const RoomMembers = ({
                   className="members-avatar"
                   aria-hidden="true"
                 >
-                  {photo ? <img src={photo} alt="" /> : name.slice(0, 1)}
+                  <Photo src={photo}>{name.slice(0, 1)}</Photo>
                 </span>
 
                 <div className="members-person">

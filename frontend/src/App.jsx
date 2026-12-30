@@ -10,6 +10,7 @@ import { CalendarDays, FileCheck, BookOpen, ClipboardList, MessageCircle, Users,
 import './App.css'
 import './styles/Messenger.css'
 import Home from './pages/Home'
+import Photo from './pages/Photo'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
 import Chat from './pages/Chat'
@@ -372,7 +373,7 @@ function Workspace({ initial, endSession }) {
           onClick={() => setPage('more')}
         >
           <span className="sidebar-account-name">
-            <span className="account-avatar">{loginUser.photo ? <img src={loginUser.photo} alt="" /> : (loginUser.displayName || loginUser.name).slice(0, 1)}</span>
+            <span className="account-avatar"><Photo src={loginUser.photo}>{(loginUser.displayName || loginUser.name).slice(0, 1)}</Photo></span>
             <strong>{loginUser.displayName || loginUser.name}</strong>
           </span>
           <span className="sidebar-account-info">
@@ -438,7 +439,7 @@ function Workspace({ initial, endSession }) {
                       onClick={() => setRoomId(id)}
                     >
                       <span className={employee ? "room-avatar" : "room-avatar is-group"} aria-hidden="true">
-                        {employee?.photo ? <img src={employee.photo} alt="" /> : employee ? employee.name.slice(0, 1) : '단체'}
+                        <Photo src={employee?.photo}>{employee ? employee.name.slice(0, 1) : '단체'}</Photo>
                       </span>
                       <strong>{name ?? employee?.name}</strong>
                       {lastMessage?.time && <time>{lastMessage.time}</time>}
@@ -522,7 +523,7 @@ function Workspace({ initial, endSession }) {
                   </button>
 
                   <div className="profile-avatar">
-                    {profileEmployee.photo ? <img src={profileEmployee.photo} alt="" /> : profileEmployee.name.slice(0, 1)}
+                    <Photo src={profileEmployee.photo}>{profileEmployee.name.slice(0, 1)}</Photo>
                   </div>
 
                   <h2>{profileEmployee.name}</h2>
