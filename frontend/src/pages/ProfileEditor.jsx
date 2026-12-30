@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { resizePhoto, saveProfile } from '../data/profile'
 import { problemText } from '../api/request'
+import ProfileAvatar from './ProfileAvatar'
 
 const ProfileEditor = ({ user, onSave }) => {
   const dialog = useRef(null)
@@ -57,9 +58,7 @@ const ProfileEditor = ({ user, onSave }) => {
         <h2 id="profile-title">프로필 수정</h2>
         <small>저장하면 같은 회사 직원에게 프로필이 표시돼요. 로그인 정보는 그대로 유지돼요.</small>
         <div className="profile-photo">
-          <span className="account-avatar">
-            {draft.photo ? <img src={draft.photo} alt="사진 미리보기" /> : draft.displayName?.trim()[0] || '나'}
-          </span>
+          <ProfileAvatar photo={draft.photo} name={draft.displayName?.trim() || '나'} alt="사진 미리보기" />
           <input hidden ref={picker} type="file" accept="image/png,image/jpeg,image/webp" onChange={pick} />
           <button type="button" disabled={busy} onClick={() => picker.current.click()}>
             {busy ? '처리 중' : draft.photo ? '사진 변경' : '사진 등록'}

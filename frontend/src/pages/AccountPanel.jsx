@@ -4,6 +4,7 @@ import Preferences from './Preferences'
 import { notify, confirmAction } from '../data/feedback'
 import { request, problemText } from '../api/request'
 import ProfileEditor from './ProfileEditor'
+import ProfileAvatar from './ProfileAvatar'
 import LogoEditor from './LogoEditor'
 import { useEffect, useRef, useState } from 'react'
 import '../styles/Account.css'
@@ -47,7 +48,7 @@ const AccountPanel = ({
           <h1>내 프로필</h1>
 
           <article className="account-card account-identity">
-            <span className="account-avatar">{user.photo ? <img src={user.photo} alt="" /> : (user.displayName || user.name).slice(0, 1)}</span>
+            <ProfileAvatar photo={user.photo} name={user.displayName || user.name} />
             <div>
               <h2>{user.displayName || user.name}</h2>
               {user.statusText && <p>{user.statusText}</p>}
